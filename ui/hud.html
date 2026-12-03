@@ -1,0 +1,320 @@
+  <div id="hud">
+    <div class="line1">步行中</div>
+    <div class="line2" id="hintText">WASD/方向键 移动　·　鼠标左键 攻击（准心跟随鼠标）　·　空格 跳跃　·　E 上车　·　B 商店　·　驾驶直升机/坦克时左键射击</div>
+    <div id="stars"></div>
+    <div id="crosshair"></div>
+  </div>
+  <!-- 血量/耐力：独立右上角面板，不与顶部任务追踪条重叠 -->
+  <div id="vitals">
+    <div class="vlabel">生命</div>
+    <div id="hpbar"><div id="hpfill"></div></div>
+    <div id="stwrap">
+      <div class="vlabel">耐力</div>
+      <div id="stbar"><div id="stfill"></div></div>
+    </div>
+    <!-- 车辆耐久：上车后才显示（自行车没有耐久，见 isBicycle） -->
+    <div id="cardur">
+      <div class="vlabel">车辆耐久 <span id="cardurtxt">100%</span></div>
+      <div id="cardurbar"><div id="cardurfill"></div></div>
+    </div>
+  </div>
+  <div id="build">v?</div>
+  <div id="atk">攻击</div>
+  <div id="jump">跳</div>
+  <div id="scopeBtn">瞄准</div>
+  <div id="salvoBtn">连发</div>
+  <div id="scopeOverlay"></div>
+  <canvas id="nvCanvas"></canvas>
+  <div id="weaponBtn">拳头</div>
+  <div id="grappleBtn">钩爪</div>
+  <div id="kickBtn">踢飞</div>
+  <div id="sprintBtn">疾跑</div>
+
+  <div id="btn">上车</div>
+  <div id="gasBtn">前进</div>
+  <div id="reverseBtn">后退</div>
+  <div id="heliUpBtn">升</div>
+  <div id="heliDownBtn">降</div>
+  <div id="steerPad"><div id="steerThumb">转向</div></div>
+  <div id="joy"><div class="thumb" id="thumb"></div><div class="jArrow up"></div><div class="jArrow down"></div><div class="jArrow left"></div><div class="jArrow right"></div></div>
+  <div id="overlay"><span id="overlayText"></span></div>
+  <div id="ferrisBtn">乘坐摩天轮</div>
+  <div id="ferrisOffBtn">马上下来</div>
+  <div id="ferrisPanel" style="display:none">
+    <div class="fp-box">
+      <div class="fp-title">摩天轮</div>
+      <div class="fp-desc" id="fpDesc"></div>
+      <input class="fp-input" id="fpInput" type="text" maxlength="20" placeholder="写下你的祝福（不超过20字）">
+      <div class="fp-count" id="fpCount">0 / 20</div>
+      <div class="fp-row">
+        <button class="fp-btn fp-pay" id="fpPay">支付并乘坐</button>
+        <button class="fp-btn fp-cancel" id="fpCancel">再逛逛</button>
+      </div>
+    </div>
+  </div>
+  <div id="islandBtn">编辑立牌</div>
+  <div id="islandPanel" style="display:none">
+    <div class="is-box">
+      <div class="is-title">南岛立牌</div>
+      <div class="is-desc">写句话挂在大牌上，字会发光。牌面和文字颜色都能换。</div>
+      <input class="is-input" id="isInput" type="text" maxlength="12" placeholder="写点什么（不超过12字）">
+      <div class="is-count" id="isCount">0 / 12</div>
+      <div class="is-label">牌面颜色</div>
+      <div class="is-sw" id="isBoardSw"></div>
+      <div class="is-label">文字颜色</div>
+      <div class="is-sw" id="isTextSw"></div>
+      <div class="is-row">
+        <button class="is-btn is-toggle" id="isGlow">文字发光：开</button>
+      </div>
+      <div class="is-row">
+        <button class="is-btn is-ok" id="isOk">确定</button>
+        <button class="is-btn is-cancel" id="isCancel">取消</button>
+      </div>
+    </div>
+  </div>
+  <div id="devBtn">开发者模式</div>
+<div id="signThemeBtn" onclick="cycleSignTheme()" style="display:none;position:fixed;left:12px;top:206px;z-index:85;padding:6px 12px;border-radius:8px;background:rgba(20,26,34,.92);color:#eaf4ff;font-size:14px;cursor:pointer;user-select:none;touch-action:manipulation;pointer-events:auto">🎨 路牌配色</div>
+<!-- 【fix119】一键切白天/夜晚：专门用来看新城区的夜间灯光 -->
+<!-- 【fix128】用户要求去掉一键切昼夜按钮：让昼夜自然循环（updateDayNight 本来每帧都在跑） -->
+<!-- ==================== 【fix47】机票对话面板 ====================
+     用户要求：手机版登不了机（没有键盘 E），改成"在大飞机旁边立一根光柱，
+     走到那里问'少年，你愿意解锁新的旅途吗'，三个选项：永久往返 / 单次前往 / 暂时不了"。
+     为什么这样就修好了手机端：面板是普通 HTML，手机上直接点按钮即可 ——
+     而 fix43 的登机触发是**键盘 E 键**，手机没有键盘，那条路永远走不通。
+     样式全部内联，避免去动已有的 CSS 表。 -->
+<div id="flightPanel" style="display:none;position:fixed;left:0;top:0;width:100%;height:100%;z-index:70;align-items:center;justify-content:center;background:rgba(4,10,18,0.55)">
+  <div style="width:min(92vw,430px);box-sizing:border-box;background:linear-gradient(180deg,#0e2233,#0a1620);border:1px solid #2f6d8f;border-radius:14px;padding:18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.65);color:#dff2ff">
+    <div style="font-size:19px;font-weight:700;color:#8fe3ff;margin-bottom:9px">✈ 新的旅途</div>
+    <div id="flDesc" style="font-size:14px;line-height:1.65;margin-bottom:9px">少年，你愿意解锁新的旅途吗？</div>
+    <div id="flNote" style="font-size:12px;color:#9fc4d8;margin-bottom:14px"></div>
+    <button id="flBuyPerm" style="display:block;width:100%;margin-bottom:9px;padding:12px;border:0;border-radius:10px;font-size:15px;font-weight:700;color:#08202c;background:linear-gradient(180deg,#ffe9a3,#f5c542);cursor:pointer">永久往返机票　10000 金币</button>
+    <button id="flBuyOnce" style="display:block;width:100%;margin-bottom:9px;padding:12px;border:0;border-radius:10px;font-size:15px;font-weight:700;color:#062018;background:linear-gradient(180deg,#a9f0c8,#4fd08a);cursor:pointer">单次前往机票　500 金币</button>
+    <button id="flCancel" style="display:block;width:100%;padding:11px;border:1px solid #3a6076;border-radius:10px;font-size:14px;color:#b7d6e6;background:#12283a;cursor:pointer">暂时不了</button>
+  </div>
+</div>
+  <!-- 【2026-10-21·fix31 移植】开发者模式常驻退出按钮 -->
+  <div id="devExitBtn">退出开发者模式</div>
+  <div id="devPanel" style="display:none">
+    <div class="dv-box">
+      <div class="dv-title">开发者模式</div>
+      <div class="dv-desc" id="dvDesc"></div>
+      <input class="dv-input" id="dvInput" type="password" placeholder="请输入内测密码" autocomplete="off">
+      <div class="dv-row">
+        <button class="dv-btn dv-ok" id="dvOk">确认</button>
+        <button class="dv-btn dv-cancel" id="dvCancel">取消</button>
+      </div>
+      <div class="dv-row" id="dvExitRow" style="display:none">
+        <button class="dv-btn dv-exit" id="dvExit">退出开发者模式</button>
+      </div>
+    </div>
+  </div>
+  <div id="rotate"><div>请横屏游玩<br><small style="font-size:14px;opacity:.7">把手机转过来</small></div></div>
+  <div id="shopBtn">商店</div>
+  <div id="musicBtn" onclick="toggleCarMusic()">♫</div>
+  <div id="skipBtn" onclick="skipMusic()">⏭</div>
+  <canvas id="minimap" width="110" height="110"></canvas>
+  <div id="shop" style="display:none">
+    <div class="shop-head">商店 <span class="shop-close" id="shopClose">×</span></div>
+    <div class="shop-gold">💰 <span id="shopGold">0</span></div>
+    <div class="shop-body">
+      <div class="shop-cats" id="shopCats"></div>
+      <div class="shop-mid" id="shopList"></div>
+      <div class="shop-detail" id="shopDetail"><div class="shop-empty">← 选择一个物品查看详情</div></div>
+    </div>
+  </div>
+  <div id="xpwrap"><div class="xpline" id="xpLine">Lv.1</div><div id="xpbar"><div id="xpfill"></div></div></div>
+  <div id="ammoHud">弹药：--</div>
+  <div id="mapPanel" style="display:none">
+    <div class="map-head">
+      <div class="map-ava" id="mapAvatar" title="点击查看人物属性">
+        <canvas id="avaCanvas" width="152" height="152"></canvas>
+        <div class="ava-pts" id="avaPts" style="display:none">0</div>
+        <div class="ava-lv" id="avaLv">Lv.1</div>
+      </div>
+      <span>🗺️ 城市地图</span><span id="mapClose">×</span>
+    </div>
+    <canvas id="mapCanvas" width="800" height="520"></canvas>
+    <div class="map-foot">
+      <div class="map-btn" id="statsBtn">🧍 人物属性</div>
+      <div class="map-btn" id="achvBtn">🏆 成就</div>
+      <div class="map-btn" id="settingsBtn">⚙️ 设置</div>
+      <span class="map-hint">👆 拖动移动地图</span>
+    </div>
+  </div>
+  <!-- 【fix507】成就面板：点地图底栏「🏆 成就」打开，列出全部 20 个小成就的达成状态 -->
+  <div id="achvPanel" style="display:none">
+    <div class="st-head"><span>🏆 成就</span><span class="st-close" id="achvClose">×</span></div>
+    <div class="achv-progress" id="achvProgress"></div>
+    <div class="achv-summary">完成成就可获得金币与经验，部分成就还有特殊奖励。</div>
+    <div class="achv-list" id="achvList"></div>
+  </div>
+  <div id="achvToast"><div class="at-top">🏆 成就达成</div><div class="at-name" id="achvToastName"></div><div class="at-rew" id="achvToastRew"></div></div>
+  <div id="statsPanel" style="display:none">
+    <div class="st-head"><span>🧍 角色属性</span><span class="st-close" id="statsClose">×</span></div>
+    <div class="st-xp" id="statsXp"></div>
+    <div class="st-base"><h4>人物属性（基础值 + 技能加成 + 装备加成）</h4><div class="st-bgrid" id="statsBase"></div></div>
+    <div id="statsList"></div>
+  </div>
+  <!-- 【2026-10-21·fix38 用户要求】"除了人物属性，再弄一个设置，设置里边可以调整
+       手机界面的那些按钮的位置还有大小，可以根据个人的喜好调整" -->
+  <div id="setPanel" style="display:none">
+    <div class="st-head"><span>⚙️ 设置</span><span class="st-close" id="setClose">×</span></div>
+  <!-- 【fix180】用户："我的意思是在设置这个页面出现开发者按钮" -->
+  <div class="set-sec">
+    <h4>🛠 开发者模式</h4>
+    <p class="set-desc">内测用。开启后：<b>金币无限</b>、<b>耐力常满</b>；<b>生命和普通模式一样</b>，不会变强。</p>
+    <p class="set-desc">退出时会把进入前的金币原样还给你。</p>
+    <div class="set-row">
+      <div class="map-btn" id="setDevBtn" style="background:#5b3f8f">🛠 开发者模式</div>
+    </div>
+  </div>
+<div class="set-sec">
+  <h4>🔍 水面排查</h4>
+  <p class="set-desc">点一下把所有<b>水平的水面</b>临时藏起来。如果那片水跟着消失，说明是水面平面；如果水还在，说明是地面画上去的。</p>
+  <div class="set-row">
+    <div class="map-btn" id="setWaterDbg" style="background:#7a3f22">🔍 临时隐藏水面</div>
+  </div>
+</div>
+<div class="set-sec">
+  <h4>📍 屏幕坐标</h4>
+  <p class="set-desc">打开后在屏幕左上角显示当前 <b>X / Z</b> 坐标，方便报位置。再点一次关掉。</p>
+  <div class="set-row">
+    <div class="map-btn" id="setCoordBtn" style="background:#1f5f7a">📍 显示坐标：关</div>
+  </div>
+</div>
+    <div class="set-sec">
+      <h4>👁 视角模式</h4>
+      <p class="set-desc">切换第一人称后，镜头放在<b>人物眼睛</b>的高度，只看得见人物正前方的世界，人物本身不再挡住画面。驾驶/过场仍沿用原来的镜头。</p>
+      <div class="set-row" id="viewModeRow">
+        <div class="mode-tab active" id="viewThirdBtn">🧍 第三人称</div>
+        <div class="mode-tab" id="viewFirstBtn">👁 第一人称</div>
+      </div>
+      <p class="set-desc set-dim">选择会随存档一起保存；第三人称是默认背后的跟随视角。</p>
+    </div>
+    <!-- 【fix538·2026-11-18·用户："设置里加一个是否开启车辆视角可拖动，默认不开"】 -->
+    <div class="set-sec">
+      <h4>🚗 车辆视角拖动</h4>
+      <p class="set-desc">开启后开车时可以自由转视角：电脑<b>按住鼠标右键拖动</b>，手机<b>滑动屏幕空白处</b>（和走路时一样）。左右环视、上下微调俯仰，视角会跟着车走。</p>
+      <p class="set-desc set-dim">默认关闭，关闭时镜头固定在车头。坦克/直升机的炮塔瞄准仍用「长按攻击键拖动」。选择会随存档保存。</p>
+      <div class="set-row">
+        <div class="map-btn" id="setVehLookBtn" style="background:#1f5f7a">🚗 车辆视角拖动：关</div>
+      </div>
+    </div>
+    <!-- 【fix539·2026-11-18·用户："设置里加一个是否开启摩托车可跳跃，默认关闭"】 -->
+    <div class="set-sec">
+      <h4>🏍 摩托车跳跃</h4>
+      <p class="set-desc">开启后骑摩托车时按 <b>空格</b>（手机点「跳」键）可以原地起跳；关闭时按了也不跳。自行车不受影响。</p>
+      <p class="set-desc set-dim">默认关闭，选择会随存档保存。</p>
+      <div class="set-row">
+        <div class="map-btn" id="setMotoJumpBtn" style="background:#1f5f7a">🏍 摩托车跳跃：关</div>
+      </div>
+    </div>
+    <!-- 【fix567·2026-11-24·用户："手机上画质比较低，枪战很卡，有时崩溃自动退出"】 -->
+    <div class="set-sec">
+      <h4>🖼 画质</h4>
+      <p class="set-desc">手机觉得画面糊就选 <b>高</b>；发烫、卡顿、闪退就选 <b>低</b>（渲染分辨率更低但最省电）。
+      <b>自动</b>会按帧率自己升降，卡久了会自动往下调。</p>
+      <p class="set-desc set-dim">「低/中/高」是锁定档位，选定后系统不再自动改动。选择随存档保存。</p>
+      <div class="set-row" id="gfxRow" style="flex-wrap:wrap;gap:7px">
+        <div class="mode-tab" data-gfx="low">低</div>
+        <div class="mode-tab" data-gfx="mid">中</div>
+        <div class="mode-tab" data-gfx="high">高</div>
+        <div class="mode-tab" data-gfx="auto">自动</div>
+      </div>
+    </div>
+    <div class="set-sec">
+      <h4>🎮 手机按钮布局</h4>
+      <p class="set-desc">进入调整后：<b>拖动</b>按钮改位置，点选中后用 <b>－ / ＋</b> 改大小。
+      改动自动存在本机浏览器里（换设备不互通）。</p>
+      <p class="set-desc">先选<b>模式</b>再调整 —— 每种模式出现的按钮不同，分开摆放才不会互相重叠：</p>
+      <div class="set-row" id="layoutModeRow">
+        <div class="mode-tab" data-m="normal">正常</div>
+        <div class="mode-tab" data-m="weapon">拿武器</div>
+        <div class="mode-tab" data-m="drive">开车</div>
+        <div class="mode-tab" data-m="heli">直升机</div>
+        <div class="mode-tab" data-m="tank">坦克</div>
+      </div>
+      <div class="set-row">
+        <div class="map-btn" id="layoutEditBtn">🎮 进入调整</div>
+        <div class="map-btn set-gray" id="layoutResetBtn">♻️ 恢复默认</div>
+      </div>
+      <p class="set-desc set-dim">可调按钮：攻击 / 跳 / 上车 / 踢飞 / 钩爪 / 疾跑 / 武器 / 瞄准 / 连发 /
+      前进 / 后退 / 直升升 / 直升降 / 转向盘 / 摇杆 / 小地图</p>
+    </div>
+  </div>
+  <!-- 布局编辑模式的工具条（编辑时才显示） -->
+  <div id="layoutBar">
+    <span id="layoutModeTag">当前模式：正常</span>
+    <span id="layoutName">拖动按钮移动位置</span>
+    <div class="lay-btn" id="layMinus">－</div>
+    <div class="lay-btn" id="layPlus">＋</div>
+    <div class="lay-btn lay-warn" id="layReset">重置</div>
+    <div class="lay-btn lay-ok" id="layDone">完成</div>
+  </div>
+
+  <!-- ========== 任务系统 UI ========== -->
+  <!-- 屏幕顶部：进行中任务 + 进度条 -->
+  <div id="questTracker"></div>
+  <!-- 赛车任务：下一个检查点的屏幕引导箭头 + 实时距离 -->
+  <div id="raceGuide"><div class="rg-arrow">▲</div><div class="rg-dist">0m</div><div class="rg-lab">检查点</div></div>
+  <!-- 赛车任务：比赛过程中显示剩余时间倒计时 -->
+  <div id="raceCdHud"></div>
+  <!-- 走进任务点后弹出的接受/放弃面板 -->
+  <div id="questOffer" style="display:none">
+    <div class="qo-card">
+      <div class="qo-title" id="qoTitle">任务</div>
+      <div class="qo-body" id="qoBody"></div>
+      <div class="qo-reward" id="qoReward"></div>
+      <div class="qo-btns">
+        <div class="qo-btn qo-no" id="qoNo">放弃 (No)</div>
+        <div class="qo-btn qo-yes" id="qoYes">接受任务</div>
+      </div>
+    </div>
+  </div>
+  <!-- 任务完成 / 失败结算 -->
+  <div id="questResult" style="display:none">
+    <div class="qr-card">
+      <div class="qr-title" id="qrTitle">任务完成</div>
+      <div class="qr-body" id="qrBody"></div>
+      <div class="qr-btn" id="qrOk">确定</div>
+    </div>
+  </div>
+  <!-- 【fix574b】外族入侵：接取后先调配部队，点“开始阻击”才放外敌进城的面板 -->
+  <div id="invDeploy" style="display:none">
+    <div class="dep-card">
+      <div class="dep-title">🛡 战前部署 · 外族入侵</div>
+      <div class="dep-sub">侦察确认：一支装备精良的外族部队正从城北机场集结，即将沿主干道扑向市区。<br>给他们分配阻击任务，再下令开战。三种指令会真正改变出生阵位、作战半径与目标优先级。</div>
+      <!-- 【fix594】把三种指令的实际效果写在面板里：守城/正面/侧翼不再只是文字区别 -->
+      <div class="dep-legend">
+        <span><b>守城</b><br>守城市旗，70m 内才开火，不追进敌营</span>
+        <span><b>正面</b><br>顶到前沿战壕，300m 全场迎击</span>
+        <span><b>侧翼</b><br>沿两翼插到敌营后方，形成前后夹击</span>
+      </div>
+      <div class="dep-row" data-force="police">
+        <div class="dep-name">👮 警察</div>
+        <div class="dep-opts">
+          <div class="dep-opt on" data-opt="guard">留守市中心<small>旗区 70m</small></div>
+          <div class="dep-opt" data-opt="rush">机场正面<small>前沿 300m</small></div>
+          <div class="dep-opt" data-opt="flank">侧翼包抄<small>绕后夹击</small></div>
+        </div>
+      </div>
+      <div class="dep-row" data-force="military">
+        <div class="dep-name">🎖 基地护卫</div>
+        <div class="dep-opts">
+          <div class="dep-opt" data-opt="guard">留守市中心<small>旗区 70m</small></div>
+          <div class="dep-opt on" data-opt="rush">机场正面<small>前沿 300m</small></div>
+          <div class="dep-opt" data-opt="flank">侧翼包抄<small>绕后夹击</small></div>
+        </div>
+      </div>
+      <div class="dep-row" data-force="civil">
+        <div class="dep-name">🧍 市民义勇</div>
+        <div class="dep-opts">
+          <div class="dep-opt on" data-opt="guard">留守市中心<small>旗区 70m</small></div>
+          <div class="dep-opt" data-opt="rush">机场正面<small>前沿 300m</small></div>
+          <div class="dep-opt" data-opt="flank">侧翼包抄<small>绕后夹击</small></div>
+        </div>
+      </div>
+      <div class="dep-go" id="invStart">分配完成 · 开始阻击</div>
+      <div class="dep-tip">开战后警察与基地护卫自动停战，共同对外</div>
+    </div>
+  </div>

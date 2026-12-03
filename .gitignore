@@ -1,0 +1,6 @@
+# 调试与临时产物（不入库）
+console*.json
+preview*.png
+_tmpout/
+node_modules/
+*.log

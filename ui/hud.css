@@ -1,0 +1,694 @@
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; touch-action: none; }
+  canvas { display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+  #hud {
+    position: fixed; top: 10px; left: 0; right: 0; text-align: center; z-index: 10;
+    color: #fff; font-family: sans-serif; pointer-events: none; text-shadow: 0 1px 3px #000;
+  }
+  /* 【fix77】给两行都**固定宽度**并自身居中。
+     原来 #hud 是 left:0;right:0 全屏 + text-align:center，文本靠"内容宽度"居中 ——
+     而 line2 的「黄色指引 … 161m」里 Math.round(d) 每帧都在变、line1 的「坦克/步行中」长度也不同，
+     于是容器宽度一变、整行就左右同时伸缩，看起来就是"一直变大变长变短"（用户实测）。
+     宽度用 vw 固定后，内容再变也不会影响布局。 */
+  /* 【fix140】line1 里的数字（坦克耐久 351/360、直升机高度 60m）每帧都在变，
+     比例字体下 "1" 和 "0" 宽度不同，居中文本就会一直左右伸缩 —— 用户："上边还是会闪，一直变长变短"。
+     tabular-nums 让所有数字等宽，数字变化不再影响整行宽度。 */
+  #hud .line1 { font-size: 16px; font-weight: bold; width: 64vw; margin-left: auto; margin-right: auto; font-variant-numeric: tabular-nums; }
+  #hud .line2 { font-size: 12px; opacity: 0.85; margin-top: 2px; width: 64vw; margin-left: auto; margin-right: auto; }
+  /* 血量/耐力条移到右上角独立面板：原来它们在 #hud 里靠 margin:auto 居中，
+     和顶部的任务追踪条(#questTracker)上下重叠，接任务时任务文字直接盖住血条，
+     血少了根本看不见。现在拆到右侧，血条永远不被任务栏挡住。 */
+  #vitals {
+    position: fixed; top: 10px; right: 12px; z-index: 12;
+    width: 168px; padding: 8px 10px; border-radius: 8px;
+    background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.14);
+    color: #fff; font-family: sans-serif; pointer-events: none;
+    text-shadow: 0 1px 3px #000; -webkit-user-select: none; user-select: none;
+  }
+  #vitals .vlabel { font-size: 11px; opacity: 0.85; margin-bottom: 3px; letter-spacing: 1px; }
+  #hpbar { width: 100%; height: 9px; background: rgba(0,0,0,0.55); border-radius: 5px; overflow: hidden; }
+  #hpfill { height: 100%; width: 100%; background: #2ecc71; transition: width 0.2s; }
+  #stwrap { margin-top: 5px; }
+  #stbar { width: 100%; height: 6px; background: rgba(0,0,0,0.55); border-radius: 3px; overflow: hidden; }
+  #stfill { height: 100%; width: 100%; background: #3498db; transition: width 0.2s; }
+  /* 车辆耐久条（2026-10-13 加）：只有坐在车里（含坦克/直升机）时才出现。
+     绿=正常、黄=中等、红=危险，三档阈值直接对齐车体已有的外观阶段
+     （大烟 CAR_SMOKE_HEAVY_AT / 火花 CAR_WRECK_AT），颜色一变就知道该跳车了。 */
+  #cardur { margin-top: 5px; display: none; }
+  #cardur .vlabel span { float: right; font-weight: bold; }
+  #cardurbar { width: 100%; height: 8px; background: rgba(0,0,0,0.55); border-radius: 4px; overflow: hidden; }
+  #cardurfill { height: 100%; width: 100%; background: #2ecc71; transition: width 0.2s, background 0.2s; }
+  /* 窄屏（手机竖屏/小窗）太占地方，缩窄一点，仍然不回到中间 */
+  @media (max-width: 520px) { #vitals { width: 128px; padding: 6px 8px; } }
+  /* 【fix128】手机版小地图缩小一圈（110 → 88），少占屏幕 */
+  #minimap { width: 88px !important; height: 88px !important; }
+  #crosshair {
+ position: fixed; left: 50%; top: 50%; width: 14px; height: 14px; transform: translate(-50%,-50%); pointer-events: none; z-index: 15; }
+  /* 【2026-10-21·fix36 用户要求】准星改成绿色（原来白色），在灰蓝天色/路面上更容易看清 */
+  #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(70,255,120,0.95); box-shadow: 0 0 3px rgba(0,60,20,0.85); }
+  /* 十字缩小（2026-10-13 用户要求"稍微做的小一点"）：20px → 14px，粗细仍 2px，居中偏移 9px → 6px */
+  #crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; }
+  #crosshair::after { top: 6px; left: 0; height: 2px; width: 14px; }
+  #stars { font-size: 18px; letter-spacing: 2px; margin-top: 2px; }
+  /* 半颗星（2026-10-13 用户报"半星一直显示成一颗"）：
+     整星金色实心、半星用渐变裁剪成"左半金 / 右半暗"、空星空心。 */
+  #stars .st-full { color: #f1c40f; }
+  #stars .st-off  { color: rgba(255,255,255,0.32); }
+  /* 【2026-10-13 用户反馈"半星右边全黑了很难看"】原来是用渐变把实心 ★ 的左半染金、
+     右半染暗 —— 右半是"暗色的实心星"，看着就是一块黑。现在改成：
+     底层放**空心星 ☆**（和空星同一个颜色），上层叠一个左半实心金 ★（宽 50% + 裁剪）。 */
+  #stars .st-half { position: relative; display: inline-block; color: rgba(255,255,255,0.32); }
+  #stars .st-half::before {
+    content: '★';
+    position: absolute; left: 0; top: 0; width: 50%;
+    overflow: hidden; white-space: nowrap; color: #f1c40f;
+  }
+  /* 【2026-10-13 用户报】「上车」原来在 right:122 / bottom:30，和「跳」(right:120 / bottom:40)
+     几乎完全重合，两个圆叠在一起。往上挪到 120：与「跳」留 18px 间隙、
+     与更上面的「踢飞」(bottom 196) 留 6px 间隙，右边一列互不打架。 */
+  #btn {
+    position: fixed; right: 120px; bottom: 46px; width: 72px; height: 72px; border-radius: 50%;
+    background: rgba(255,165,0,0.85); color: #fff; font: bold 14px/72px sans-serif; text-align: center;
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5); -webkit-user-select: none; user-select: none;
+  }
+  #atk {
+    /* 【2026-10-13 用户要求】"把攻击的按钮放大一点，可以稍微往左上角移一点"：
+       82px → 96px 圆；位置从 right:24/bottom:24 挪到 right:36/bottom:40（向左上各移一点）。
+       文字字号 15→17px、行高 82→96px 保持圆内文字居中。 */
+    position: fixed; right: 36px; bottom: 40px; width: 96px; height: 96px; border-radius: 50%;
+    background: rgba(231,76,60,0.85); color: #fff; font: bold 17px/96px sans-serif; text-align: center;
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5); -webkit-user-select: none; user-select: none;
+    /* 【2026-10-13 攻击手感】touch-action:none —— 告诉浏览器这块区域只归游戏管，
+       不要把手指在键上的拖动当成"滚动页面/缩放"手势。少了这一条，安卓 Chrome 会在
+       拖动调准星时突然抛 touchcancel，长按就"莫名其妙断掉"，得重新按一下才又开火。 */
+    touch-action: none;
+  }
+  /* 【2026-10-13 用户要求】「踢飞」和「跳」互换位置：跳现在在上、踢飞在下。
+     两者同为 62px 圆、同在 right:120 这一列，互换 bottom 值即可，不影响其它按钮。 */
+  #jump {
+    position: fixed; right: 120px; bottom: 196px; width: 62px; height: 62px; border-radius: 50%;
+    background: rgba(46,204,113,0.85); color: #fff; font: bold 14px/62px sans-serif; text-align: center;
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5); -webkit-user-select: none; user-select: none;
+  }
+  #weaponBtn {
+    position: fixed; right: 30px; bottom: 122px; width: 62px; height: 62px; border-radius: 50%;
+    background: rgba(52,152,219,0.85); color: #fff; font: bold 12px/62px sans-serif; text-align: center;
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5); -webkit-user-select: none; user-select: none;
+  }
+  #joy {
+    position: fixed; left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.38); z-index: 20;
+    transform: translate(-50%, -50%); display: none; pointer-events: none;
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.10), inset 0 0 18px rgba(255,255,255,0.07);
+    transition: left 0.10s ease-out, top 0.10s ease-out, background 0.10s, border-color 0.10s;
+  }
+  #joy.active { background: rgba(255,255,255,0.30); border-color: rgba(255,255,255,0.85); }
+  #joy .thumb {
+    position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(255,255,255,0.6); transform: translate(-50%, -50%); z-index: 21;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  }
+  /* 四方向小箭头：一眼看出这是"移动摇杆"，新手不用猜 */
+  #joy .jArrow { position: absolute; width: 0; height: 0; border: 7px solid transparent; opacity: 0.62; }
+  #joy .jArrow.up    { left: 50%; top: 5px;    margin-left: -7px; border-bottom-color: #fff; border-top-width: 0; }
+  #joy .jArrow.down  { left: 50%; bottom: 5px; margin-left: -7px; border-top-color: #fff;    border-bottom-width: 0; }
+  #joy .jArrow.left  { top: 50%; left: 5px;    margin-top: -7px;  border-right-color: #fff;  border-left-width: 0; }
+  #joy .jArrow.right { top: 50%; right: 5px;   margin-top: -7px;  border-left-color: #fff;   border-right-width: 0; }
+  #rotate {
+    position: fixed; inset: 0; background: #000; color: #fff; display: none; align-items: center; justify-content: center;
+    z-index: 1000; font: bold 22px sans-serif; text-align: center; line-height: 1.6;
+  }
+  #overlay {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 100;
+    background: rgba(0,0,0,0.7); color: #fff; font: bold 30px sans-serif; text-align: center;
+  }
+  /* Task #9：付费摩天轮面板 —— 手机版没有 E 键，走到摩天轮必须给一个能点的付费按钮 */
+  #ferrisPanel {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 130;
+    background: rgba(0,0,0,0.74);
+  }
+  #ferrisPanel .fp-box {
+    width: min(86vw, 430px); background: #1b1030; border: 2px solid #ff2e88; border-radius: 16px;
+    padding: 18px 16px 14px; color: #fff; font: 15px/1.6 sans-serif; text-align: center;
+    box-shadow: 0 0 30px rgba(255,46,136,0.55);
+  }
+  #ferrisPanel .fp-title { font-size: 22px; font-weight: bold; color: #ff6fb1; text-shadow: 0 0 12px #ff2e88; margin-bottom: 8px; }
+  #ferrisPanel .fp-desc { font-size: 13px; color: #ddd5ea; margin-bottom: 12px; white-space: pre-line; }
+  #ferrisPanel .fp-input {
+    width: 94%; box-sizing: border-box; font-size: 17px; padding: 11px 10px; border-radius: 10px;
+    border: 1px solid #ff6fb1; background: #241542; color: #ffd9ec; outline: none; text-align: center;
+  }
+  #ferrisPanel .fp-count { font-size: 12px; color: #a79dc0; margin: 6px 0 12px; }
+  #ferrisPanel .fp-row { display: flex; gap: 10px; justify-content: center; }
+  #ferrisPanel .fp-btn { flex: 1; padding: 13px 0; border-radius: 10px; font: bold 16px sans-serif; border: none; cursor: pointer; }
+  #ferrisPanel .fp-pay { background: linear-gradient(180deg,#ff4fa0,#d81b6b); color: #fff; }
+  #ferrisPanel .fp-cancel { background: #3a3350; color: #cfc7e0; }
+  /* 走近摩天轮时才出现的乘坐按钮（手机版主要入口） */
+  #ferrisBtn {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; display: none;
+    padding: 12px 22px; border-radius: 24px; z-index: 22;
+    background: linear-gradient(180deg,#ff4fa0,#d81b6b); color: #fff; font: bold 16px sans-serif;
+    box-shadow: 0 0 14px rgba(255,46,136,0.6);
+  }
+  /* 坐在摩天轮上时的"马上下来"按钮（2026-10-13 加）：
+     手机版没有 E 键，原来只能干等转满一圈，现在随时可以下来。
+     和 #ferrisBtn 用同一个位置，两者互斥显示，不会叠在一起。 */
+  #ferrisOffBtn {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; display: none;
+    padding: 12px 22px; border-radius: 24px; z-index: 23;
+    background: linear-gradient(180deg,#3ec8ff,#1b6fd8); color: #fff; font: bold 16px sans-serif;
+    box-shadow: 0 0 14px rgba(62,200,255,0.6);
+  }
+  /* fix16：南岛立牌编辑面板 + 走近时的编辑按钮 */
+  #islandBtn {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; display: none;
+    padding: 12px 22px; border-radius: 24px; z-index: 22;
+    background: linear-gradient(180deg,#4fe3ff,#1b6fd8); color: #fff; font: bold 16px sans-serif;
+    box-shadow: 0 0 14px rgba(79,227,255,0.6);
+  }
+  #islandPanel {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 130;
+    background: rgba(0,0,0,0.74);
+  }
+  #islandPanel .is-box {
+    width: min(88vw, 440px); background: #0f1c30; border: 2px solid #4fe3ff; border-radius: 16px;
+    padding: 18px 16px 14px; color: #fff; font: 15px/1.6 sans-serif; text-align: center;
+    box-shadow: 0 0 30px rgba(79,227,255,0.5);
+  }
+  #islandPanel .is-title { font-size: 22px; font-weight: bold; color: #9fe8ff; text-shadow: 0 0 12px #1b8fd8; margin-bottom: 8px; }
+  #islandPanel .is-desc { font-size: 13px; color: #cfe4f2; margin-bottom: 10px; }
+  #islandPanel .is-input {
+    width: 94%; box-sizing: border-box; font-size: 17px; padding: 11px 10px; border-radius: 10px;
+    border: 1px solid #6fc9ff; background: #16283f; color: #e8f6ff; outline: none; text-align: center;
+  }
+  #islandPanel .is-count { font-size: 12px; color: #8fa8bd; margin: 6px 0 10px; }
+  #islandPanel .is-label { font-size: 13px; color: #9fb6c9; margin: 6px 0 4px; text-align: left; }
+  #islandPanel .is-sw { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 4px; }
+  #islandPanel .is-sw span {
+    width: 34px; height: 34px; border-radius: 9px; border: 2px solid rgba(255,255,255,0.25);
+    cursor: pointer; -webkit-user-select: none; user-select: none;
+  }
+  #islandPanel .is-sw span.on { border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.7); }
+  #islandPanel .is-row { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+  #islandPanel .is-btn { flex: 1; padding: 13px 0; border-radius: 10px; font: bold 16px sans-serif; border: none; cursor: pointer; }
+  #islandPanel .is-toggle { background: #23405c; color: #cfe9ff; }
+  #islandPanel .is-ok { background: linear-gradient(180deg,#4fe3ff,#1b6fd8); color: #fff; }
+  #islandPanel .is-cancel { background: #2a3542; color: #cfd8e2; }
+  /* 狙击镜（2026-10-13 用户要求）：拿狙击枪时右侧出现「瞄准」按钮，按住 = 开镜。
+     开镜期间屏幕出现圆形瞄准镜，并且**整个世界放慢到 0.5 倍**（人物/车流/计时一起变慢）。 */
+  #scopeBtn {
+    position: fixed; right: 210px; bottom: 24px; width: 62px; height: 62px; border-radius: 50%;
+    background: rgba(120,90,200,0.9); color: #fff; font: bold 14px/62px sans-serif; text-align: center;
+    display: none; z-index: 21; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    -webkit-user-select: none; user-select: none; touch-action: none;
+  }
+  /* 【2026-10-13 用户要求】四联火箭筒「连发 / 齐发」切换按钮：只在装备四联火箭筒时出现。
+     放在攻击键左侧，配醒目橙色，点一下在「连发」(单发) 与「齐发」(4 发齐射) 之间切换。 */
+  #salvoBtn {
+    position: fixed; right: 120px; bottom: 24px; width: 62px; height: 62px; border-radius: 50%;
+    background: rgba(230,140,30,0.92); color: #fff; font: bold 14px/62px sans-serif; text-align: center;
+    display: none; z-index: 21; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    -webkit-user-select: none; user-select: none; touch-action: none;
+  }
+  #scopeOverlay {
+    position: fixed; inset: 0; display: none; z-index: 18; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0 24vh, rgba(0,0,0,0.5) 24.6vh, rgba(0,0,0,0.9) 26vh 100%);
+  }
+  #scopeOverlay::before, #scopeOverlay::after { content: ''; position: absolute; left: calc(50% + var(--sx, 0px)); top: calc(50% + var(--sy, 0px)); background: rgba(255,70,70,0.85); }
+  #scopeOverlay::before { width: 2px; height: 24vh; transform: translate(-50%,-50%); }
+  #scopeOverlay::after  { width: 24vh; height: 2px; transform: translate(-50%,-50%); }
+  /* 夜视仪（2026-10-13 用户要求）：夜里戴上夜视仪，附近的人和车会用绿色方框标在屏幕上 */
+  #nvCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: none;
+    z-index: 17; pointer-events: none;
+  }
+  /* Task #11：内测开发者模式入口（车库后方光柱） */
+  #devBtn {
+    /* 【2026-10-15·修"退出开发者模式的按钮与疾跑重合"】原来 bottom:150px，
+       和疾跑按钮（bottom:176px、高 66px，占 176~242）在垂直方向叠在一起，
+       窄屏手机上尤其容易误触。抬到 262px，稳稳落在疾跑上方。 */
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 262px; display: none;
+    padding: 12px 22px; border-radius: 24px; z-index: 22;
+    background: linear-gradient(180deg,#9d6bff,#5b2bbf); color: #fff; font: bold 16px sans-serif;
+    box-shadow: 0 0 14px rgba(157,107,255,0.6);
+  }
+  /* 【2026-10-21·fix31 移植】开发者模式下常驻的"退出开发者模式"按钮（手机/电脑都有，
+     不再只在光柱旁边才出现 —— 原来开了开发者模式走远就找不到退出的地方）。
+     z-index 31：在游戏内 HUD（10~25）之上、在黑幕弹窗（商店 90 / 面板 95+）之下，开着商店时自动被盖住。 */
+  #devExitBtn {
+    /* 【fix130】用户要求：挪到经验条（#xpwrap，left:170 top:10）的下方，别再压在地图/疾跑旁边 */
+    position: fixed; left: 170px; top: 44px; display: none;
+    padding: 7px 12px; border-radius: 16px; z-index: 31;
+    background: linear-gradient(180deg,#ff6b6b,#b52b2b); color: #fff; font: bold 13px sans-serif;
+    box-shadow: 0 0 12px rgba(255,80,80,0.6); cursor: pointer; user-select: none;
+  }
+  #devPanel {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 140;
+    background: rgba(0,0,0,0.76);
+  }
+  #devPanel .dv-box {
+    width: min(86vw, 420px); background: #141026; border: 2px solid #9d6bff; border-radius: 16px;
+    padding: 18px 16px 14px; color: #fff; font: 15px/1.6 sans-serif; text-align: center;
+    box-shadow: 0 0 30px rgba(157,107,255,0.5);
+  }
+  #devPanel .dv-title { font-size: 22px; font-weight: bold; color: #c9a8ff; text-shadow: 0 0 12px #7b3fe4; margin-bottom: 8px; }
+  #devPanel .dv-desc { font-size: 13px; color: #d8cff0; margin-bottom: 12px; white-space: pre-line; }
+  #devPanel .dv-input {
+    width: 94%; box-sizing: border-box; font-size: 17px; padding: 11px 10px; border-radius: 10px;
+    border: 1px solid #9d6bff; background: #201a38; color: #e6dcff; outline: none; text-align: center;
+  }
+  #devPanel .dv-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+  #devPanel .dv-btn { flex: 1; padding: 13px 0; border-radius: 10px; font: bold 16px sans-serif; border: none; cursor: pointer; }
+  #devPanel .dv-ok { background: linear-gradient(180deg,#9d6bff,#5b2bbf); color: #fff; }
+  #devPanel .dv-cancel { background: #3a3350; color: #cfc7e0; }
+  #devPanel .dv-exit { background: linear-gradient(180deg,#ff6b6b,#b52b2b); color: #fff; }
+  #shopBtn {
+    position: fixed; top: 12px; right: 12px; width: 64px; height: 40px; border-radius: 20px;
+    background: rgba(142,68,173,0.9); color: #fff; font: bold 14px/40px sans-serif; text-align: center; z-index: 20;
+  }
+  #musicBtn {
+    position: fixed; top: 12px; right: 84px; width: 40px; height: 40px; border-radius: 20px;
+    background: rgba(52,73,94,0.85); color: #fff; font: 18px/40px sans-serif; text-align: center; z-index: 20;
+    cursor: pointer; display: none; transition: background .2s;
+  }
+  #musicBtn.muted { background: rgba(100,40,40,0.85); color: #888; }
+  #skipBtn {
+    position: fixed; top: 12px; right: 130px; width: 40px; height: 40px; border-radius: 20px;
+    background: rgba(52,73,94,0.85); color: #fff; font: 18px/40px sans-serif; text-align: center; z-index: 20;
+    cursor: pointer; display: none; transition: background .2s;
+  }
+  #skipBtn:active { background: rgba(41,128,185,0.95); }
+  #shop {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: min(92vw, 780px); max-height: 82vh;
+    background: rgba(14,16,28,0.98); border-radius: 14px; display: none; z-index: 90;
+    color: #fff; font-family: sans-serif; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+  }
+  .shop-head {
+    font-size: 16px; font-weight: bold; text-align: center; position: relative;
+    padding: 10px 16px; background: rgba(30,34,60,0.95);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .shop-close { position: absolute; right: 12px; top: 6px; font-size: 22px; cursor: pointer; color: #888; }
+  .shop-close:hover { color: #fff; }
+  .shop-gold { text-align: right; color: #f1c40f; font-size: 13px; padding: 0 16px; margin: -2px 0 0; }
+  .shop-body { display: flex; height: calc(82vh - 44px); }
+  /* 左栏：分类 */
+  .shop-cats {
+    width: 90px; min-width: 90px; background: rgba(22,26,48,0.95);
+    display: flex; flex-direction: column; gap: 2px; padding: 6px 4px;
+    border-right: 1px solid rgba(255,255,255,0.06); overflow-y: auto;
+  }
+  .shop-cat {
+    padding: 10px 6px; border-radius: 8px; text-align: center; cursor: pointer;
+    font-size: 12px; color: #99a; transition: all 0.15s;
+  }
+  .shop-cat:hover { background: rgba(80,100,200,0.2); color: #cde; }
+  .shop-cat.active { background: rgba(80,120,220,0.3); color: #fff; font-weight: bold; }
+  .shop-cat-icon { font-size: 22px; display: block; margin-bottom: 3px; }
+  /* 中栏：列表 */
+  .shop-mid {
+    flex: 1; min-width: 200px; overflow-y: auto; padding: 6px 0;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .shop-item {
+    display: flex; align-items: center; padding: 9px 12px; cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.1s;
+  }
+  .shop-item:hover { background: rgba(80,120,220,0.12); }
+  .shop-item.selected { background: rgba(80,120,220,0.22); }
+  .shop-item-icon { font-size: 22px; width: 32px; text-align: center; margin-right: 8px; }
+  .shop-item-icon svg { display: block; margin: 0 auto; }   /* 【fix564】矢量武器图标居中 */
+  .shop-item-info { flex: 1; }
+  .shop-item-name { font-size: 13px; color: #dde; }
+  .shop-item-sub { font-size: 10px; color: #778; margin-top: 1px; }
+  .shop-item-price { font-size: 12px; color: #f1c40f; white-space: nowrap; margin-left: 6px; }
+  .shop-item-owned { font-size: 11px; color: #4caf50; }
+  /* 右栏：详情 */
+  .shop-detail {
+    width: 240px; min-width: 200px; padding: 14px; overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .shop-view { flex: 0 0 auto; width: 100%; height: 152px; margin: 6px 0 10px; border-radius: 10px;
+    background: radial-gradient(circle at 50% 38%, #2b3352 0%, #14172a 70%);
+    border: 1px solid rgba(255,255,255,0.08); overflow: hidden; position: relative; }
+  /* 第 9 行全局 `canvas { position:fixed; width:100%; height:100% }` 是给主游戏画布用的，
+     它会把商店预览画布一起拽成铺满商店面板 —— 模型糊在面板正中、还盖住左侧列表点不动。
+     这里拉回 .shop-view 这个 position:relative 盒子里（和上面 mapPanel 同一个坑）。 */
+  .shop-view canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+  .shop-view-tip { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center;
+    font-size: 10px; color: rgba(255,255,255,0.34); pointer-events: none; }
+  .shop-view-fallback { position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 46px; }
+  .shop-detail-name { font-size: 17px; font-weight: bold; text-align: center; margin-bottom: 4px; }
+  .shop-detail-type { font-size: 11px; color: #8888aa; text-align: center; margin-bottom: 12px; }
+  .shop-detail-stats { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .shop-stat { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 8px; background: rgba(255,255,255,0.04); border-radius: 6px; }
+  .shop-stat-label { color: #99a; }
+  .shop-stat-val { color: #dde; font-weight: bold; }
+  .shop-stat-val.pos { color: #4caf50; }
+  .shop-stat-val.neg { color: #ef5350; }
+  /* white-space: pre-line：武器简介里用 \n 分段（狙击枪的"杀人于无形"说明要分两行看） */
+  .shop-detail-desc { font-size: 11px; color: #778; line-height: 1.5; margin-bottom: 14px; padding: 8px; background: rgba(255,255,255,0.03); border-radius: 6px; white-space: pre-line; }
+  .shop-buy-btn {
+    margin-top: auto; padding: 10px; border-radius: 8px; text-align: center;
+    font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.15s;
+  }
+  .shop-buy-btn.can-buy { background: #e65100; color: #fff; }
+  .shop-buy-btn.can-buy:hover { background: #ff6d00; }
+  .shop-buy-btn.owned { background: #2e7d32; color: #fff; cursor: default; }
+  /* 已装备蓝底 —— 现在是可点的「卸下」按钮，不能再写 cursor: default */
+  .shop-buy-btn.equipped { background: #1565c0; color: #fff; }
+  .shop-buy-btn.no-buy { background: #444; color: #888; cursor: not-allowed; }
+  .shop-empty { color: #556; text-align: center; padding: 40px 10px; font-size: 13px; }
+  #minimap { position: fixed; top: 12px; left: 12px; width: 110px; height: 110px; z-index: 25; pointer-events: auto; cursor: pointer; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(0,0,0,0.4); }
+  #grappleBtn {
+    position: fixed; right: 30px; bottom: 196px; width: 62px; height: 62px; border-radius: 50%;
+    background: rgba(155,89,182,0.85); color: #fff; font: bold 13px/62px sans-serif; text-align: center;
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5); -webkit-user-select: none; user-select: none;
+  }
+  /* 【2026-10-13 用户要求】「踢飞」和「上车」互换位置，并整体上移一点：
+     现在 right:120 这一列从下到上是 上车(46) → 踢飞(128) → 跳(196)，两两留 6~10px 间隙。 */
+  #kickBtn {
+    position: fixed; right: 120px; bottom: 128px; width: 62px; height: 62px; border-radius: 50%;
+    background: rgba(255,87,34,0.9); color: #fff; font: bold 13px/62px sans-serif; text-align: center;
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5); -webkit-user-select: none; user-select: none;
+  }
+  #sprintBtn {
+    position: fixed; left: 30px; bottom: 176px; width: 66px; height: 66px; border-radius: 50%;
+    background: rgba(255,193,7,0.85); color: #fff; font: bold 14px/66px sans-serif; text-align: center;
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    -webkit-user-select: none; user-select: none; touch-action: none; -webkit-touch-callout: none;
+  }
+
+  #gasBtn {
+    position: fixed; right: 26px; bottom: 26px; width: 96px; height: 96px; border-radius: 50%;
+    background: rgba(46,204,113,0.85); color: #fff; font: bold 17px/96px sans-serif; text-align: center;
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    -webkit-user-select: none; user-select: none; touch-action: none; -webkit-touch-callout: none;
+  }
+  #reverseBtn {
+    position: fixed; right: 134px; bottom: 52px; width: 60px; height: 60px; border-radius: 50%;
+    background: rgba(231,76,60,0.85); color: #fff; font: bold 14px/60px sans-serif; text-align: center;
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    -webkit-user-select: none; user-select: none; touch-action: none; -webkit-touch-callout: none;
+  }
+  /* 直升机升降键：手机没有 Space/Shift，必须在屏幕上给两个键。
+     位置与「前进/后退」完全一致（直升机模式下前进/后退是隐藏的），玩家不用重新找手指位置。 */
+  #heliUpBtn {
+    position: fixed; right: 26px; bottom: 26px; width: 96px; height: 96px; border-radius: 50%;
+    background: rgba(52,152,219,0.88); color: #fff; font: bold 20px/96px sans-serif; text-align: center;
+    display: none; z-index: 22; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    -webkit-user-select: none; user-select: none; touch-action: none; -webkit-touch-callout: none;
+  }
+  #heliDownBtn {
+    position: fixed; right: 134px; bottom: 52px; width: 60px; height: 60px; border-radius: 50%;
+    background: rgba(230,126,34,0.88); color: #fff; font: bold 15px/60px sans-serif; text-align: center;
+    display: none; z-index: 22; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    -webkit-user-select: none; user-select: none; touch-action: none; -webkit-touch-callout: none;
+  }
+  #steerPad {
+    position: fixed; left: 24px; bottom: 90px; width: 300px; height: 64px; border-radius: 32px;
+    background: rgba(0,0,0,0.5); border: 1px solid rgba(52,152,219,0.85);
+    display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    -webkit-user-select: none; user-select: none; touch-action: none; -webkit-touch-callout: none;
+  }
+  #steerPad::before { content: '◄'; position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.55); font: bold 18px sans-serif; pointer-events: none; }
+  #steerPad::after  { content: '►'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.55); font: bold 18px sans-serif; pointer-events: none; }
+  #steerThumb {
+    position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; border-radius: 50%;
+    transform: translate(-50%, -50%); background: rgba(52,152,219,0.9); color: #fff;
+    font: bold 13px/72px sans-serif; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    pointer-events: none;
+  }
+
+  .float-text {
+    position: fixed; z-index: 60; pointer-events: none;
+    font: bold 24px sans-serif; text-shadow: 0 2px 6px #000, 0 0 14px rgba(0,0,0,0.65);
+    white-space: nowrap; animation: floatUp 2s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+    10% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%, -90px) scale(1); }
+  }
+  #xpwrap { display: block; position: fixed; top: 10px; left: 170px; z-index: 25; color: #fff; font-family: sans-serif; font-size: 11px; pointer-events: none; text-shadow: 0 1px 2px #000; }
+  #xpwrap .xpline { font-weight: bold; }
+  #xpbar { width: 130px; height: 6px; background: rgba(0,0,0,0.5); border-radius: 3px; margin-top: 3px; overflow: hidden; }
+  #xpfill { height: 100%; width: 0; background: #9b59b6; }
+  #xpLine, #cardurtxt { font-variant-numeric: tabular-nums; }
+  #ammoHud { display: none; position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 25; color: #fff; font-family: sans-serif; font-size: 14px; pointer-events: none; text-shadow: 0 1px 2px #000; background: rgba(0,0,0,0.55); padding: 4px 14px; border-radius: 12px; }
+  #build { position: fixed; top: 2px; right: 6px; z-index: 30; color: #7f8ea3; font-family: monospace; font-size: 11px; pointer-events: none; user-select: none; }
+  #mapPanel { position: fixed; inset: 0; background: rgba(0,0,0,0.86); display: none; z-index: 95; color: #fff; font-family: sans-serif; flex-direction: column; }
+  /* 【2026-10-13 用户要求】"地图点开后不要让它在中间扁扁的，直接铺满整个手机窗口"。
+     根因：标题栏 + 底栏按正常文档流占了 176px，而手机横屏总共才 258px 高 ——
+     地图只剩中间 82px 的一条。现在把 head/foot 改成**浮在地图上的覆盖层**（absolute），
+     不再占布局高度，canvas 直接铺满整个面板。 */
+  #mapPanel .map-head {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+    padding: 6px 12px; font-size: 16px; font-weight: bold;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.72), rgba(0,0,0,0));
+  }
+  /* 全局 canvas 规则（文件开头）会给所有 canvas 套 position:fixed，这里要显式盖掉：
+     地图画布铺满整个面板（头尾浮层叠在上面），绘制代码按 cv.width/height 自适应，不变形。 */
+  #mapPanel > canvas { position: absolute; inset: 0; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+  #mapPanel .map-foot {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 3;
+    padding: 6px; display: flex; gap: 10px; justify-content: center; align-items: center;
+    background: linear-gradient(0deg, rgba(0,0,0,0.72), rgba(0,0,0,0));
+    pointer-events: none;                 /* 只让按钮可点，别挡住地图 */
+  }
+  #mapPanel .map-foot > * { pointer-events: auto; }
+  #mapPanel .map-btn { padding: 12px 24px; border-radius: 24px; background: #1565c0; font-size: 16px; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  /* 【2026-10-21·fix38】拖动提示 + 设置按钮（设置按钮用灰色，跟人物属性区分开） */
+  #mapPanel .map-hint { font-size: 12px; color: rgba(255,255,255,0.55); -webkit-user-select: none; user-select: none; }
+  #settingsBtn { background: #455a64; }
+  /* 【fix507】成就按钮（金色，和人物属性蓝、设置灰区分开） */
+  #achvBtn { background: linear-gradient(180deg,#f5c542,#e09b0b); color:#3a2a08; font-weight:bold; }
+  /* ---- 【fix507】成就面板 ---- */
+  #achvPanel { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: none; z-index: 97; color: #fff; font-family: sans-serif; overflow-y: auto; }
+  #achvPanel .st-head { padding: 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); position: sticky; top: 0; background: rgba(20,16,8,0.96); z-index: 2; }
+  #achvPanel .achv-progress { padding: 12px 16px 4px; font-size: 14px; color: #f5c542; }
+  #achvPanel .achv-summary { padding: 0 16px 10px; font-size: 12px; color: rgba(255,255,255,0.6); }
+  #achvPanel .achv-list { padding: 6px 12px 24px; display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 10px; }
+  #achvPanel .achv-card { border: 1px solid rgba(245,197,66,0.25); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,0.045); }
+  #achvPanel .achv-card.done { border-color: rgba(245,197,66,0.85); background: linear-gradient(135deg,rgba(245,197,66,0.14),rgba(255,255,255,0.045)); }
+  #achvPanel .achv-t { font-size: 15px; font-weight: bold; }
+  #achvPanel .achv-card.done .achv-t { color: #f5c542; }
+  #achvPanel .achv-card.lock .achv-t { color: rgba(255,255,255,0.7); }
+  #achvPanel .achv-d { font-size: 12px; color: rgba(255,255,255,0.62); margin-top: 5px; line-height: 1.45; }
+  #achvPanel .achv-r { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 7px; }
+  #achvPanel .achv-card.done .achv-r { color: #9be7a4; }
+  /* 成就达成横幅：屏幕中上方金色条幅，比普通飘字醒目 */
+  #achvToast { position: fixed; left: 50%; top: 16%; transform: translateX(-50%) translateY(-12px); z-index: 9997;
+    pointer-events: none; opacity: 0; transition: opacity .28s, transform .28s; text-align: center;
+    padding: 14px 30px; border-radius: 16px; min-width: 260px; max-width: 88vw;
+    background: linear-gradient(135deg,rgba(58,42,8,0.96),rgba(120,80,10,0.96));
+    border: 2px solid #f5c542; box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 0 20px rgba(245,197,66,0.2); }
+  #achvToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #achvToast .at-top { font-size: 13px; letter-spacing: 3px; color: #ffe9a3; }
+  #achvToast .at-name { font-size: 22px; font-weight: 900; color: #ffd54f; margin: 4px 0; text-shadow: 0 2px 8px rgba(0,0,0,0.7); }
+  #achvToast .at-rew { font-size: 13px; color: #fff3c4; }
+  /* ---- 设置面板（沿用角色属性面板的外观） ---- */
+  #setPanel { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; z-index: 96; color: #fff; font-family: sans-serif; overflow-y: auto; }
+  #setPanel .st-head { padding: 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  #setPanel .st-close { cursor: pointer; font-size: 26px; padding: 0 8px; color: #aab; }
+  #setPanel .set-sec { padding: 18px 16px; }
+  #setPanel .set-sec h4 { margin: 0 0 10px; font-size: 15px; color: #ffd76a; }
+  #setPanel .set-desc { margin: 0 0 14px; font-size: 13px; line-height: 1.7; color: #b9c4d0; }
+  #setPanel .set-desc.set-dim { color: #6b7684; font-size: 12px; }
+  #setPanel .set-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  #setPanel .set-gray { background: #546e7a; }
+  /* 【2026-10-22·fix39】模式切换 tab（设置面板里选要调整哪个模式的按钮布局） */
+  #setPanel #layoutModeRow { flex-wrap: wrap; gap: 7px; }
+  #setPanel .mode-tab { flex: 1 1 auto; min-width: 62px; text-align: center; padding: 9px 6px; border-radius: 9px; background: #37475a; color: #cfe0f0; font-size: 13px; cursor: pointer; -webkit-user-select: none; user-select: none; border: 1px solid rgba(255,255,255,0.08); }
+  #setPanel .mode-tab.active { background: #ffd76a; color: #22262b; font-weight: bold; border-color: #ffd76a; }
+  /* ---- 布局编辑工具条 ---- */
+  #layoutBar {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 120;
+    display: none; align-items: center; gap: 8px;
+    background: rgba(10,14,20,0.94); border: 1px solid rgba(120,180,255,0.45); border-radius: 26px;
+    padding: 8px 12px; font: 13px sans-serif; color: #dfe8f2;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.55); max-width: 94vw;
+  }
+  #layoutBar .lay-btn { padding: 7px 13px; border-radius: 18px; background: #37474f; text-align: center; cursor: pointer; -webkit-user-select: none; user-select: none; font-weight: bold; white-space: nowrap; }
+  #layoutBar .lay-ok { background: #2e7d32; }
+  #layoutBar .lay-warn { background: #b71c1c; }
+  #layoutName { opacity: 0.85; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #layoutModeTag { color: #ffd76a; font-weight: bold; white-space: nowrap; }
+  /* 编辑模式：可调按钮加描边；选中的那个高亮；摇杆恢复可触摸（平时 pointer-events:none） */
+  body.layout-editing [data-lay] { outline: 2px dashed rgba(255,215,80,0.85); outline-offset: 2px; }
+  body.layout-editing [data-lay].lay-sel { outline: 2px solid #ffd750; box-shadow: 0 0 0 4px rgba(255,215,80,0.22), 0 4px 12px rgba(0,0,0,0.5); }
+  body.layout-editing #joy, body.layout-editing #joy * { pointer-events: auto; }
+  body.layout-editing #joy { transition: none; }
+  #mapClose { cursor: pointer; font-size: 24px; }
+  #statsPanel { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; z-index: 96; color: #fff; font-family: sans-serif; overflow-y: auto; }
+  #statsPanel .st-head { padding: 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; }
+  #statsPanel .st-close { cursor: pointer; font-size: 24px; }
+  #statsPanel .st-xp { text-align: center; color: #f1c40f; margin: 4px 0 12px; font-size: 15px; }
+  /* 【2026-10-13】技能行按钮：手机横屏下 8 行技能挨得很近，容易点错行 ——
+     按钮和整行都加大、加高，命中区域更宽松；行距也拉开一点，减少误触。
+     每行现在有"作用对象 + 加点后数值 + 加成百分比"三行文字，行高本来就变高了。 */
+  .st-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .st-info { display: flex; flex-direction: column; }
+  .st-name { font-size: 15px; }
+  .st-desc { font-size: 11px; color: #8888aa; margin-top: 2px; }
+  /* 【2026-10-13】技能行：让"作用对象 + 加点后会变成多少"这两行一眼可读。
+     加点后的数值用绿色（b.st-gain），一眼能看出加的是哪个属性、涨到了多少。 */
+  .st-info .st-desc b { color: #cde; font-weight: 600; }
+  .st-info .st-desc b.st-gain { color: #7ee787; }
+
+  /* ---- 任务系统 UI ---- */
+  /* 任务追踪条：宽度要给右上角 #vitals 血量面板让出位置，否则两者会重叠
+     （追踪条居中 + min(560px,92vw)，在宽屏上右端会压到血量面板）。
+     做法：左侧留 12px，右侧预留 200px（比 #vitals 的 168+12 更宽），整体不再居中。 */
+  #questTracker {
+    position: fixed; top: 10px; left: 12px; right: 214px; transform: none;
+    z-index: 94; display: flex; flex-direction: column; gap: 6px;
+    pointer-events: none; font-family: sans-serif; max-width: 560px;
+  }
+  .qt-card {
+    background: linear-gradient(180deg, rgba(12,30,20,0.92), rgba(8,20,14,0.88));
+    border: 1px solid rgba(80,255,140,0.55); border-left: 4px solid #4dff88;
+    border-radius: 8px; padding: 7px 12px; color: #eafff2;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+  }
+  .qt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .qt-name { font-size: 13px; font-weight: bold; color: #7dffa8; letter-spacing: .5px; }
+  .qt-timer { font-size: 13px; font-weight: bold; color: #ffd76a; font-variant-numeric: tabular-nums; }
+  .qt-timer.warn { color: #ff6b5e; animation: qtPulse .6s infinite; }
+  @keyframes qtPulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+  .qt-obj { font-size: 12px; color: #cfe8da; margin-top: 3px; line-height: 1.45; }
+  .qt-bar { height: 6px; background: rgba(255,255,255,0.14); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .qt-fill { height: 100%; background: linear-gradient(90deg, #2ee06a, #7dffa8); border-radius: 3px; transition: width .25s ease; }
+  .qt-sub { font-size: 11px; color: #9fc4b0; margin-top: 4px; }
+  /* 放弃按钮：父级 #questTracker 是 pointer-events:none，所以这里必须显式 auto 才点得到 */
+  .qt-abort {
+    pointer-events: auto; -webkit-user-select: none; user-select: none;
+    flex: 0 0 auto; padding: 2px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 11px; font-weight: bold; letter-spacing: .5px;
+    background: rgba(255,90,70,.16); color: #ff9d92;
+    border: 1px solid rgba(255,110,90,.5);
+  }
+  .qt-abort:hover { background: rgba(255,90,70,.32); color: #fff; }
+  .qt-abort:active { transform: translateY(1px); }
+  /* 赛车任务屏幕引导箭头 */
+  #raceGuide { position: fixed; z-index: 93; pointer-events: none; font-family: sans-serif; display: none; width: 120px; }
+  #raceGuide .rg-arrow { font-size: 32px; line-height: 1; color: #ffd24a; text-shadow: 0 2px 10px rgba(0,0,0,.95); text-align: center; }
+  #raceGuide .rg-dist { font-size: 15px; font-weight: bold; color: #ffd24a; text-align: center; font-variant-numeric: tabular-nums; text-shadow: 0 2px 8px rgba(0,0,0,.95); }
+  #raceGuide .rg-lab { font-size: 10px; color: #cfe8da; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,.95); }
+  /* 赛车任务：比赛过程中顶部显示剩余时间倒计时 */
+  #raceCdHud { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 94; display: none; pointer-events: none; font-family: sans-serif; background: linear-gradient(180deg, rgba(20,24,14,.92), rgba(12,16,10,.9)); border: 1px solid rgba(255,210,74,.55); border-radius: 8px; padding: 6px 14px; color: #ffd76a; font-size: 14px; font-weight: bold; font-variant-numeric: tabular-nums; box-shadow: 0 4px 18px rgba(0,0,0,.45); letter-spacing: .5px; white-space: nowrap; }
+
+  #questOffer {
+    position: fixed; inset: 0; z-index: 98; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.55); font-family: sans-serif;
+  }
+  .qo-card {
+    width: min(460px, 92vw); background: linear-gradient(180deg, #10281c, #0a1a12);
+    border: 2px solid #4dff88; border-radius: 14px; padding: 20px 22px;
+    color: #eafff2; box-shadow: 0 12px 46px rgba(0,0,0,.65), 0 0 32px rgba(77,255,136,.22);
+    animation: qoIn .18s ease-out;
+  }
+  @keyframes qoIn { from { transform: scale(.9); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+  .qo-title { font-size: 19px; font-weight: bold; color: #7dffa8; margin-bottom: 10px; }
+  .qo-body { font-size: 13.5px; line-height: 1.65; color: #d6f2e2; white-space: pre-wrap; }
+  .qo-reward {
+    margin-top: 12px; padding: 9px 12px; border-radius: 8px;
+    background: rgba(255,215,106,0.12); border: 1px solid rgba(255,215,106,0.35);
+    color: #ffd76a; font-size: 13px; font-weight: bold;
+  }
+  .qo-btns { display: flex; gap: 12px; margin-top: 18px; }
+  .qo-btn { flex: 1; text-align: center; padding: 12px 0; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .qo-no { background: rgba(255,255,255,0.12); color: #cfd8d2; border: 1px solid rgba(255,255,255,0.2); }
+  .qo-yes { background: linear-gradient(180deg, #2ee06a, #17a34a); color: #04180c; box-shadow: 0 4px 14px rgba(46,224,106,.35); }
+  .qo-btn:active { transform: translateY(1px); }
+
+  #questResult {
+    position: fixed; inset: 0; z-index: 99; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.6); font-family: sans-serif;
+  }
+  .qr-card {
+    width: min(420px, 92vw); border-radius: 14px; padding: 22px;
+    text-align: center; color: #fff; box-shadow: 0 12px 46px rgba(0,0,0,.7);
+    animation: qoIn .18s ease-out;
+  }
+  .qr-card.ok { background: linear-gradient(180deg, #0f3a22, #08210f); border: 2px solid #4dff88; }
+  .qr-card.fail { background: linear-gradient(180deg, #3a1414, #210808); border: 2px solid #ff6b5e; }
+  .qr-title { font-size: 22px; font-weight: bold; margin-bottom: 12px; }
+  .qr-card.ok .qr-title { color: #7dffa8; }
+  .qr-card.fail .qr-title { color: #ff8a80; }
+  .qr-body { font-size: 14px; line-height: 1.7; color: #dff0e6; white-space: pre-wrap; }
+  .qr-btn { margin-top: 18px; padding: 11px 30px; display: inline-block; border-radius: 22px; background: #2ee06a; color: #04180c; font-weight: bold; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  /* ---- 【fix574b】外族入侵：战前部署面板 ---- */
+  #invDeploy {
+    position: fixed; inset: 0; z-index: 101; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(4,8,16,0.68); font-family: sans-serif;
+  }
+  .dep-card {
+    width: min(660px, 94vw); max-height: 92vh; overflow-y: auto;
+    background: linear-gradient(180deg, #1b1424, #0d0a14);
+    border: 2px solid #b060ff; border-radius: 14px; padding: 16px 20px 18px;
+    color: #f3eaff; box-shadow: 0 12px 46px rgba(0,0,0,.7), 0 0 30px rgba(176,96,255,.25);
+    animation: qoIn .18s ease-out;
+  }
+  .dep-title { font-size: 19px; font-weight: bold; color: #d8a8ff; margin-bottom: 4px; }
+  .dep-sub { font-size: 12px; color: #bca9d4; line-height: 1.55; margin-bottom: 8px; }
+  /* 【fix594】三种指令的效果直接写在面板上，玩家不用猜部署有没有用 */
+  .dep-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .dep-legend span {
+    padding: 6px 8px; border-radius: 7px; line-height: 1.4;
+    font-size: 11px; color: #cfbce6; background: rgba(176,96,255,.10);
+    border: 1px solid rgba(176,96,255,.24);
+  }
+  .dep-legend b { color: #ffe9a8; }
+  .dep-row {
+    display: flex; align-items: center; gap: 8px; padding: 9px 0;
+    border-top: 1px solid rgba(176,96,255,.2);
+  }
+  .dep-name { flex: 0 0 96px; font-size: 13px; font-weight: bold; color: #ffe9a8; }
+  .dep-opts { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; }
+  .dep-opt {
+    pointer-events: auto; cursor: pointer; -webkit-user-select: none; user-select: none;
+    padding: 7px 9px; border-radius: 7px; font-size: 12px; font-weight: bold;
+    background: rgba(255,255,255,.07); color: #b9a9cc; border: 1px solid rgba(255,255,255,.16);
+  }
+  .dep-opt.on { background: linear-gradient(180deg, #7b3fd0, #52259a); color: #fff; border-color: #b060ff; }
+  .dep-opt small { display: block; margin-top: 2px; font-size: 10px; font-weight: normal; opacity: .82; }
+  .dep-opt:active { transform: translateY(1px); }
+  .dep-go {
+    margin-top: 14px; width: 100%; padding: 13px 0; border-radius: 10px; text-align: center;
+    font-size: 16px; font-weight: bold; cursor: pointer; -webkit-user-select: none; user-select: none;
+    background: linear-gradient(180deg, #ff6a4a, #c22d1c); color: #fff;
+    box-shadow: 0 4px 16px rgba(255,90,60,.35);
+  }
+  .dep-go:active { transform: translateY(1px); }
+  .dep-tip { margin-top: 8px; font-size: 11px; color: #9d8bb5; text-align: center; }
+  .mm-quest { fill: #4dff88; stroke: #04180c; stroke-width: 1.5; }
+  .mm-quest-active { fill: #ffd76a; stroke: #3a2a04; stroke-width: 1.5; }
+  /* ---- 地图左上角人物头像（点击进入属性面板） ---- */
+  /* 头像缩小：它是浮在地图左上角的，76px 在手机横屏上太占视野（2026-10-13 随地图铺满一起调） */
+  #mapPanel .map-ava { position: relative; width: 46px; height: 46px; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.06); flex: 0 0 auto; }
+  #mapPanel .map-ava:hover { border-color: #f1c40f; }
+  #mapPanel .map-ava canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #mapPanel .ava-lv { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 11px; font-weight: bold; background: rgba(0,0,0,0.65); color: #f1c40f; padding: 1px 0; z-index: 2; }
+  #mapPanel .ava-pts { position: absolute; top: 3px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9px; background: #e74c3c; color: #fff; font-size: 11px; font-weight: bold; line-height: 16px; text-align: center; z-index: 2; }
+  #mapPanel .ava-pts[style*="display: none"] { display: none !important; }
+  #mapPanel .map-head > span:first-of-type { flex: 1; }
+  /* ---- 属性面板：基础数值区 ---- */
+  #statsPanel .st-base { margin: 0 12px 12px; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; background: rgba(255,255,255,0.04); }
+  #statsPanel .st-base h4 { margin: 0 0 8px; font-size: 13px; color: #9fb0c0; font-weight: normal; }
+  #statsPanel .st-bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; }
+  #statsPanel .st-bcell { display: flex; justify-content: space-between; font-size: 13px; }
+  #statsPanel .st-bcell b { color: #fff; font-weight: 600; }
+  #statsPanel .st-bcell b.up { color: #7ee787; }
+  #statsPanel .st-bcell b.down { color: #ff8f8f; }
+  /* 【fix15】把"技能加成 / 装备加成"分开显示的小字（解决"百分比到底含不含装备"的疑惑） */
+  #statsPanel .st-bcell .st-split { display: block; font-style: normal; font-size: 10px; line-height: 1.25; color: #8fa4b8; margin-top: 1px; font-weight: normal; }
+  .st-btn { padding: 12px 22px; border-radius: 20px; background: #e65100; font-size: 15px; cursor: pointer; -webkit-user-select: none; user-select: none; min-width: 84px; text-align: center; flex: none; touch-action: manipulation; }
+  .st-btn.max { background: #2e7d32; cursor: default; }
+  .st-btn.dis { background: #555; cursor: default; }
