@@ -262,7 +262,12 @@
   #devPanel .dv-cancel { background: #3a3350; color: #cfc7e0; }
   #devPanel .dv-exit { background: linear-gradient(180deg,#ff6b6b,#b52b2b); color: #fff; }
   #shopBtn {
-    position: fixed; top: 12px; right: 12px; width: 64px; height: 40px; border-radius: 20px;
+    /* 【2026-12-02·fix615·用户："把商店的图标往左移一点，不要挡住血条"】
+       根因：#vitals 血条面板固定在 right:12 / width:168，商店按钮也固定在 right:12 / width:64，
+       两个右边缘完全重合，按钮直接盖住血条和耐力条右段。挪到血条面板左侧并留 8px 间隙。
+       ⚠️ #vitals 是 content-box：168px + 左右 padding 20px + 边框 2px = 实际 190px，
+       所以这里要 right:12+190+8=210px，不能按 168px 算成 188px。 */
+    position: fixed; top: 12px; right: 210px; width: 64px; height: 40px; border-radius: 20px;
     background: rgba(142,68,173,0.9); color: #fff; font: bold 14px/40px sans-serif; text-align: center; z-index: 20;
   }
   #musicBtn {
@@ -499,6 +504,9 @@
   #setPanel .set-desc { margin: 0 0 14px; font-size: 13px; line-height: 1.7; color: #b9c4d0; }
   #setPanel .set-desc.set-dim { color: #6b7684; font-size: 12px; }
   #setPanel .set-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  #setPanel .set-range-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  #setPanel .set-range { flex: 1; height: 28px; accent-color: #ffd76a; cursor: pointer; }
+  #setPanel .set-range-val { min-width: 56px; text-align: right; color: #ffd76a; font-weight: bold; font-size: 14px; }
   #setPanel .set-gray { background: #546e7a; }
   /* 【2026-10-22·fix39】模式切换 tab（设置面板里选要调整哪个模式的按钮布局） */
   #setPanel #layoutModeRow { flex-wrap: wrap; gap: 7px; }
@@ -565,7 +573,7 @@
   .qt-sub { font-size: 11px; color: #9fc4b0; margin-top: 4px; }
   /* 放弃按钮：父级 #questTracker 是 pointer-events:none，所以这里必须显式 auto 才点得到 */
   .qt-abort {
-    pointer-events: auto; -webkit-user-select: none; user-select: none;
+    pointer-events: auto; -webkit-user-select: none; user-select: none; touch-action: manipulation;
     flex: 0 0 auto; padding: 2px 10px; border-radius: 6px; cursor: pointer;
     font-size: 11px; font-weight: bold; letter-spacing: .5px;
     background: rgba(255,90,70,.16); color: #ff9d92;
@@ -580,6 +588,19 @@
   #raceGuide .rg-lab { font-size: 10px; color: #cfe8da; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,.95); }
   /* 赛车任务：比赛过程中顶部显示剩余时间倒计时 */
   #raceCdHud { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 94; display: none; pointer-events: none; font-family: sans-serif; background: linear-gradient(180deg, rgba(20,24,14,.92), rgba(12,16,10,.9)); border: 1px solid rgba(255,210,74,.55); border-radius: 8px; padding: 6px 14px; color: #ffd76a; font-size: 14px; font-weight: bold; font-variant-numeric: tabular-nums; box-shadow: 0 4px 18px rgba(0,0,0,.45); letter-spacing: .5px; white-space: nowrap; }
+  /* 【fix611】入侵战损比：开战后挂在顶部中央，左边红=异族打死守方，右边绿=守方打死异族。 */
+  #invWarScore {
+    position: fixed; top: 84px; left: 50%; transform: translateX(-50%); z-index: 94;
+    display: none; pointer-events: none; font-family: sans-serif; white-space: nowrap;
+    background: linear-gradient(180deg, rgba(30,14,16,.93), rgba(14,10,12,.89));
+    border: 1px solid rgba(255,110,80,.55); border-left: 4px solid #ff4b3e; border-right: 4px solid #4dff88;
+    border-radius: 8px; padding: 6px 14px; color: #ffe9e5; font-size: 13px; font-weight: bold;
+    font-variant-numeric: tabular-nums; letter-spacing: .5px; text-shadow: 0 1px 3px #000;
+    box-shadow: 0 4px 18px rgba(0,0,0,.5); -webkit-user-select: none; user-select: none;
+  }
+  #invWarScore .ws-foe { color: #ff8b72; }
+  #invWarScore .ws-def { color: #7dffa8; }
+  #invWarScore .ws-sep { color: #c9b8ae; margin: 0 10px; font-weight: normal; }
 
   #questOffer {
     position: fixed; inset: 0; z-index: 98; display: none;

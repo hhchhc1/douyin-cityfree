@@ -182,6 +182,17 @@
     <div class="map-btn" id="setCoordBtn" style="background:#1f5f7a">📍 显示坐标：关</div>
   </div>
 </div>
+<!-- 【fix622·2026-12-04·用户："在设置里边加一个显示这种数据的按钮"】
+     根因：FPS/渲染调用/三角形/可见人车/分辨率这层性能浮层原来只认 URL 的 ?debug=1，玩家进游戏后没法打开。
+     修复：设置面板新增开关，复用同一层调试数据，并把开关状态写进存档。 -->
+<div class="set-sec">
+  <h4>📊 性能数据</h4>
+  <p class="set-desc">打开后在屏幕左上角显示 <b>FPS、渲染调用、三角形、可见居民/城管、车流/城管车、分辨率</b>，用来排查卡顿。再点一次关掉。</p>
+  <p class="set-desc set-dim">默认关闭，选择会随存档保存；原来的 <b>?debug=1</b> 仍然有效。</p>
+  <div class="set-row">
+    <div class="map-btn" id="setPerfBtn" style="background:#1f5f7a">📊 显示性能数据：关</div>
+  </div>
+</div>
     <div class="set-sec">
       <h4>👁 视角模式</h4>
       <p class="set-desc">切换第一人称后，镜头放在<b>人物眼睛</b>的高度，只看得见人物正前方的世界，人物本身不再挡住画面。驾驶/过场仍沿用原来的镜头。</p>
@@ -259,6 +270,8 @@
   <div id="raceGuide"><div class="rg-arrow">▲</div><div class="rg-dist">0m</div><div class="rg-lab">检查点</div></div>
   <!-- 赛车任务：比赛过程中显示剩余时间倒计时 -->
   <div id="raceCdHud"></div>
+  <!-- 【fix611】外族入侵：开战后显示双方战损比 -->
+  <div id="invWarScore"></div>
   <!-- 走进任务点后弹出的接受/放弃面板 -->
   <div id="questOffer" style="display:none">
     <div class="qo-card">

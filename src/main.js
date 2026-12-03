@@ -12684,7 +12684,7 @@ const _ropeFrom = new THREE.Vector3(0, 1, 0), _ropeTo = new THREE.Vector3();
 // 【fix567·2026-11-24·用户："手机上画质比较低，枪战的时候会很卡，有时候直接崩溃自动退出"】
 // gfx：画质档位。'auto' = 跟随自动降质（旧行为）；'low'/'mid'/'high' = 玩家手动锁定。
 // 手动锁定后 updateAutoQuality() 不再插手 —— 用户明确选了档位，就不该被系统偷偷改回去。
-const PROGRESS = { tankUnlocked: false, flightPass: false, devMode: false, signTheme: 0, firstPerson: false, vehicleFreeLook: false, motoJump: false, gfx: 'auto', invLost: false };   // 【fix63】开发者模式要能跨重启记住   // flightPass=永久往返机票（fix47）   // 【fix516】firstPerson=第一人称视角开关   // 【fix538】vehicleFreeLook=开车时能否自由拖动视角（默认关）   // 【fix539】motoJump=摩托车能否按空格跳跃（默认关）   // 【fix567】gfx=画质档位（auto/low/mid/high）   // 【fix576b】invLost=外族入侵时阵地失守（城市旗被恶魔旗换掉，下次打进攻战）
+const PROGRESS = { tankUnlocked: false, flightPass: false, devMode: false, signTheme: 0, firstPerson: false, vehicleFreeLook: false, motoJump: false, gfx: 'auto', invLost: false, showPerf: false };   // 【fix63】开发者模式要能跨重启记住   // flightPass=永久往返机票（fix47）   // 【fix516】firstPerson=第一人称视角开关   // 【fix538】vehicleFreeLook=开车时能否自由拖动视角（默认关）   // 【fix539】motoJump=摩托车能否按空格跳跃（默认关）   // 【fix567】gfx=画质档位（auto/low/mid/high）   // 【fix576b】invLost=外族入侵时阵地失守（城市旗被恶魔旗换掉，下次打进攻战）   // 【fix622】showPerf=设置里的性能数据浮层开关（默认关）
 // 黑帮大本营固定站岗成员（addBlackHQ 填充；任务二统计剩余人数用）
 const GANG_HQ_GUARDS = [];
 // 黑帮站岗成员的统一制服色（比纯黑亮，保证在深色豪宅/石板上能看清轮廓）
@@ -32341,7 +32341,7 @@ function saveGame() {
     equippedClothes: equippedClothes.slice(),   // 2026-10-13：穿戴状态也要存
     ownedCars: ownedCars.slice(),
     ammo: { ...ammoCount }, missions: { ...missions }, drivingId: state === 'drive' && currentCar ? currentCar.saveId : null,
-    progress: { tankUnlocked: !!PROGRESS.tankUnlocked, flightPass: !!PROGRESS.flightPass, devMode: !!PROGRESS.devMode, firstPerson: !!PROGRESS.firstPerson, vehicleFreeLook: !!PROGRESS.vehicleFreeLook, motoJump: !!PROGRESS.motoJump, gfx: PROGRESS.gfx || 'auto', invLost: !!PROGRESS.invLost },
+    progress: { tankUnlocked: !!PROGRESS.tankUnlocked, flightPass: !!PROGRESS.flightPass, devMode: !!PROGRESS.devMode, firstPerson: !!PROGRESS.firstPerson, vehicleFreeLook: !!PROGRESS.vehicleFreeLook, motoJump: !!PROGRESS.motoJump, gfx: PROGRESS.gfx || 'auto', invLost: !!PROGRESS.invLost, showPerf: !!PROGRESS.showPerf },
     achv: { done: ACHY.done, count: ACHY.count, folkSeen: ACHY.folkSeen, tpFree: ACHY.tpFree },   // 【fix507】成就进度持久化
     inventory: { medkit: invCount('medkit'), stamkit: invCount('stamkit'), atkpack: invCount('atkpack'), defpack: invCount('defpack'),
                  magicshard: invCount('magicshard'), magicammo: invCount('magicammo') },   // 【fix564/fix589/fix595】背包消耗品+万花筒材料
@@ -32469,7 +32469,7 @@ function restoreSaveGame() {
   currentWeapon = WEAPONS[data.currentWeapon] && ownedWeapons.includes(data.currentWeapon) ? data.currentWeapon : 'fist';
   if (data.missions) { missions.baseIntro = !!data.missions.baseIntro; missions.tankGate = typeof data.missions.tankGate === 'string' ? data.missions.tankGate : !!data.missions.tankGate; }
   // 解锁状态（坦克使用权等）
-  if (data.progress) { PROGRESS.tankUnlocked = !!data.progress.tankUnlocked; if (data.progress.flightPass !== undefined) PROGRESS.flightPass = !!data.progress.flightPass; if (data.progress.devMode !== undefined) PROGRESS.devMode = !!data.progress.devMode; if (data.progress.firstPerson !== undefined) PROGRESS.firstPerson = !!data.progress.firstPerson; if (data.progress.vehicleFreeLook !== undefined) PROGRESS.vehicleFreeLook = !!data.progress.vehicleFreeLook; if (data.progress.motoJump !== undefined) PROGRESS.motoJump = !!data.progress.motoJump; if (typeof data.progress.gfx === 'string' && /^(auto|low|mid|high)$/.test(data.progress.gfx)) PROGRESS.gfx = data.progress.gfx; if (data.progress.invLost !== undefined) PROGRESS.invLost = !!data.progress.invLost; try { if (PROGRESS.devMode && typeof setDevMode === 'function') setDevMode(true); } catch (e) {} }   // 【fix47】永久往返机票也要能存下来　【fix63】开发者模式跨重启保留（用户要求不要默认自动退出）　【fix516】第一人称视角跨重启保留　【fix538】车辆自由视角
+  if (data.progress) { PROGRESS.tankUnlocked = !!data.progress.tankUnlocked; if (data.progress.flightPass !== undefined) PROGRESS.flightPass = !!data.progress.flightPass; if (data.progress.devMode !== undefined) PROGRESS.devMode = !!data.progress.devMode; if (data.progress.firstPerson !== undefined) PROGRESS.firstPerson = !!data.progress.firstPerson; if (data.progress.vehicleFreeLook !== undefined) PROGRESS.vehicleFreeLook = !!data.progress.vehicleFreeLook; if (data.progress.motoJump !== undefined) PROGRESS.motoJump = !!data.progress.motoJump; if (typeof data.progress.gfx === 'string' && /^(auto|low|mid|high)$/.test(data.progress.gfx)) PROGRESS.gfx = data.progress.gfx; if (data.progress.invLost !== undefined) PROGRESS.invLost = !!data.progress.invLost; if (data.progress.showPerf !== undefined) PROGRESS.showPerf = !!data.progress.showPerf; try { if (PROGRESS.devMode && typeof setDevMode === 'function') setDevMode(true); } catch (e) {} }   // 【fix47】永久往返机票也要能存下来　【fix63】开发者模式跨重启保留（用户要求不要默认自动退出）　【fix516】第一人称视角跨重启保留　【fix538】车辆自由视角
   // 【fix507】成就进度恢复（静默，不重复发奖）
   try {
     if (data.achv) {
@@ -40756,7 +40756,18 @@ const frameLoop = () => {
   } catch (e) {}
   updateAutoQuality();   // 自适应分辨率：连续掉帧就把像素比压下去（见函数注释）
   // 【fix622】首帧前把场景灯光裁到上限（见 capSceneLights 注释）
-  if (!_lightsCapped) { _lightsCapped = true; try { capSceneLights(); } catch (eL) {} }
+  if (!_lightsCapped) {
+    _lightsCapped = true;
+    try { capSceneLights(); } catch (eL) {}
+    // 【fix623】车辆零件合并：真机 1317 次 draw call 里 566 次来自车辆（上游新加的
+    // 警用/军用载具没走 makeCar 的顶点色合并），每次调用的固定开销约 36µs → 光车辆就 20ms。
+    try { mergeLateVehicleParts(); } catch (eM) {}
+    _mergeAt = performance.now() + 10000;
+  } else if (_mergeAt && performance.now() > _mergeAt) {
+    // 之后每 10 秒补扫一次：警察增援/新刷车流是运行时创建的，创建时还没合并过
+    _mergeAt = performance.now() + 10000;
+    try { mergeLateVehicleParts(); } catch (eM) {}
+  }
   // 【fix622】debug=1 时每 3 秒用 gl.finish() 采一次 GPU 真实耗时：
   // 3D 那行只是 CPU 提交耗时，只有 finish 才能看出"到底是不是 GPU 画不完"。
   const _gpuNow = performance.now();
@@ -40776,48 +40787,24 @@ const frameLoop = () => {
   // 商店预览用独立的 renderer + 自己的 rAF，主循环不碰它（省 GPU，也避免软件渲染变卡）
   if (shopView.loop && shopView.model) shopViewStart();
 };
-// ===== 【fix622】场景灯光上限：低端机 GPU 填充率的第一杀手 =====
-// three.js 的 Lambert 片元着色器会给场景里**每一盏** PointLight/SpotLight 各跑一轮光照计算，
-// 强度是 0 也照样跑。项目里主城路灯 + 古建城/商铺/庙宇的火盆和装饰灯是两位数，
-// 每个像素就要做几十轮光照 → 真机表现为"CPU 只用了 44ms，但一帧 100ms"（GPU 画不完在等）。
-// 这里在首帧前永久裁到 8 盏（手机端）：按强度降序、同强度保留先创建的，
-// 即主城常驻灯优先，后加进来的装饰灯被裁掉。只执行一次，避免运行中灯数变化引发着色器不断重编译。
-// 桌面端不处理（性能足够，保留全部夜景灯）。
-let _lightsCapped = false, _gpuSampleAt = 0;
-function capSceneLights() {
-  if (!isMobile) return;
-  const MAX_LIGHTS = 8;
-  const pts = [];
-  scene.traverse(o => { if (o.isPointLight || o.isSpotLight) pts.push(o); });
-  const S = window.__cfStats || (window.__cfStats = {});
-  S.lightsOrig = pts.length;
-  S.lights = pts.length;
-  if (pts.length <= MAX_LIGHTS) return;
-  pts.sort((a, b) => (b.intensity || 0) - (a.intensity || 0));
-  for (const L of pts.slice(MAX_LIGHTS)) {
-    try { if (L.parent) L.parent.remove(L); if (L.dispose) L.dispose(); } catch (eL) {}
-  }
-  S.lights = MAX_LIGHTS;
-}
-// ===== 调试 HUD（URL 加 ?debug=1 才显示，用于定位卡顿：FPS/渲染调用/三角形/可见人数）=====
+// ===== 调试 HUD（URL 加 ?debug=1，或设置里打开「显示性能数据」才显示：FPS/渲染调用/三角形/可见人数）=====
+// 【fix622·2026-12-04·用户："在设置里边加一个显示这种数据的按钮"】根因：原来只有 URL 参数能开这层数据，
+// 玩家进游戏后无法自行开启；修复：把 PROGRESS.showPerf 纳入显示条件，保留 ?debug=1 的老入口。
 let _dbgHud = null, _dbgLast = 0, _dbgFrames = 0, _dbgFps = 0, _dbgRPrev = 0, _dbgShown = false;
-// 【fix588】帧率自测开关：网页版用 ?debug=1；抖音小游戏没有地址栏，改成启动参数 debug=1
-// （预览二维码可用 --minigame-query debug=1 生成）。结果只算一次缓存，避免每帧问原生层。
-let _dbgEnabled = null;
-function debugHudEnabled() {
-  if (_dbgEnabled !== null) return _dbgEnabled;
-  _dbgEnabled = false;
-  try { if (/[?&]debug=1/.test(location.search || '')) _dbgEnabled = true; } catch (e0) {}
-  if (!_dbgEnabled) {
-    try {
-      const q = (typeof tt !== 'undefined' && tt.getLaunchOptionsSync && tt.getLaunchOptionsSync().query) || {};
-      if (q && (q.debug === '1' || q.debug === 1 || q.debug === true)) _dbgEnabled = true;
-    } catch (e1) {}
-  }
-  return _dbgEnabled;
+// 【fix624】上游把「debug=1」的启动参数入口删了，只剩设置开关；测试仍需用 API 参数开面板，
+// 这里补一个缓存判断（小游戏没有地址栏，只能问启动参数），不重复调原生层。
+let _dbgQOn = null;
+function _dbgQueryOn() {
+  if (_dbgQOn !== null) return _dbgQOn;
+  _dbgQOn = false;
+  try {
+    const q = (typeof tt !== 'undefined' && tt.getLaunchOptionsSync && tt.getLaunchOptionsSync().query) || {};
+    if (q && (q.debug === '1' || q.debug === 1 || q.debug === true)) _dbgQOn = true;
+  } catch (e) {}
+  return _dbgQOn;
 }
 function updateDebugHud() {
-  if (!debugHudEnabled()) { if (_dbgHud && _dbgShown) { _dbgHud.style.display = 'none'; _dbgShown = false; } return; }
+  if (!PROGRESS.showPerf && !_dbgQueryOn() && !/[?&]debug(=|&|$)/.test(location.search || '')) { if (_dbgHud && _dbgShown) { _dbgHud.style.display = 'none'; _dbgShown = false; } return; }
   if (!_dbgHud) {
     _dbgHud = document.createElement('div');
     _dbgHud.style.cssText = 'position:fixed;top:8px;left:8px;z-index:99999;color:#0f0;font:12px/1.6 monospace;background:rgba(0,0,0,.6);padding:6px 9px;border-radius:5px;pointer-events:none;white-space:pre;';
@@ -40894,13 +40881,13 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.37' +
+    'FPS ' + _dbgFps + ' v1.0.38' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
     '\nHUD ' + ms(S.msDraw) + 'ms @PR' + (S.hudPr || '?') + ' 次/s ' + (S.hudRate || 0).toFixed(1) + ' R' + _rPer.toFixed(1) +
     '\n画质 ' + (PROGRESS.gfx || 'auto') + ' eco' + (_cpuEco | 0) + ' PR' + renderer.getPixelRatio() +
-    '\n绘制 静' + nStatic + ' 人' + nPeople + ' 车' + nCar + ' 其他' + nOther +
+    '\n绘制 静' + nStatic + ' 人' + nPeople + ' 车' + nCar + ' 其他' + nOther + ' 合' + (S.vcMerged || 0) +
     '\n其他 贴' + oCls.tex + ' 基' + oCls.basic + ' 透' + oCls.trans + ' 漏' + oCls.miss + ' 特' + oCls.extra + (oCls.inst ? ' 实' + oCls.inst : '') + (oCls.arr ? ' 组' + oCls.arr : '') +
     '\n可见居民 ' + visRes + '/' + residents.length +
     '\n可见城管 ' + visCop + '/' + cops.length +
@@ -41262,6 +41249,22 @@ function setMotoJump(on) {
   if (_mb) _mb.addEventListener('click', () => setMotoJump(!PROGRESS.motoJump));
 }
 syncMotoJumpBtn();
+// 【fix622】性能数据浮层开关（默认关，随存档保存；?debug=1 仍可强制显示）
+function syncPerfBtn() {
+  const b = document.getElementById('setPerfBtn');
+  if (b) b.textContent = '📊 显示性能数据：' + (PROGRESS.showPerf ? '开' : '关');
+}
+function setPerf(on) {
+  PROGRESS.showPerf = !!on;
+  syncPerfBtn();
+  try { saveGame(); } catch (e) {}
+  try { setHint(PROGRESS.showPerf ? '性能数据：已打开（屏幕左上角）' : '性能数据：已关闭'); } catch (e) {}
+}
+{
+  const _pb = document.getElementById('setPerfBtn');
+  if (_pb) _pb.addEventListener('click', () => setPerf(!PROGRESS.showPerf));
+}
+syncPerfBtn();
 // ==================== 【fix567】画质档位 ====================
 // 用户反馈："手机上画质比较低，枪战很卡，有时候直接崩溃自动退出"。
 // 三个抱怨其实是一件事的两面：分辨率越高越清楚，但也越吃 GPU 填充率。
@@ -41327,7 +41330,7 @@ function syncLayoutModeTabs() {
   if (!layoutEditing) layoutEditMode = getCurMode();
   document.querySelectorAll('#layoutModeRow .mode-tab').forEach(x => x.classList.toggle('active', x.getAttribute('data-m') === layoutEditMode));
 }
-document.getElementById('settingsBtn').addEventListener('click', () => { document.getElementById('setPanel').style.display = 'block'; syncLayoutModeTabs(); syncViewModeButtons(); try { syncVehLookBtn(); } catch (e) {} try { syncMotoJumpBtn(); } catch (e) {} try { syncGfxRow(); } catch (e) {} });
+document.getElementById('settingsBtn').addEventListener('click', () => { document.getElementById('setPanel').style.display = 'block'; syncLayoutModeTabs(); syncViewModeButtons(); try { syncVehLookBtn(); } catch (e) {} try { syncMotoJumpBtn(); } catch (e) {} try { syncPerfBtn(); } catch (e) {} try { syncGfxRow(); } catch (e) {} });
 // 【fix180】设置面板里的开发者入口
 const _setDevBtn = document.getElementById('setDevBtn');
 if (_setDevBtn) _setDevBtn.addEventListener('click', () => { try { openDevPanel(true); } catch (e) {} });
