@@ -15574,7 +15574,7 @@ function updateMilitaryRespawn(dt) {
   militaryRespawnIn -= dt;
   if (militaryRespawnIn > 0) return;
   militaryRespawnIn = 0;
-  if (window.spawnMilitaryHeli && !cars.some(v => v.isHelicopter && !v.exploded)) { window.spawnMilitaryHeli(); floatText('直升机已重新部署', '#9dffc8'); }
+  if (window.spawnMilitaryHeli && !cars.some(v => v && v.isHelicopter && !v.exploded)) { window.spawnMilitaryHeli(); floatText('直升机已重新部署', '#9dffc8'); }
   if (window.spawnMilitaryTank && !cars.some(v => v.isTank && !v.isEnemyTank && !v.exploded)) { window.spawnMilitaryTank(); floatText('坦克已重新部署', '#9dffc8'); }
 }
 
@@ -29447,7 +29447,7 @@ function syncPersonGround(unit) {
 // 存档／退出，飞机就会永远冻在半空。现在没人开时自动降落，落地后停稳。
 function updateIdleHelicopters(dt) {
   for (const c of cars) {
-    if (!c.isHelicopter || c === currentCar || c.exploded) continue;
+    if (!c || !c.isHelicopter || c === currentCar || c.exploded) continue;
     const h = c.flyHeight || 0;
     if (h > 0.001) {
       // 高空下降快、接近地面时放缓，看起来像正常降落而不是瞬间掉下来
@@ -32618,7 +32618,7 @@ function restoreSaveGame() {
   ensureFixedLimoAtHome(1);
   // 军事基地的直升机/坦克是 fixed 载具：读档清理（fixed 但不在存档里）会把它们清掉。
   // 这里和固定林肯一样，读档后若缺失就立即重新部署，保证基地里始终有飞机和坦克。
-  if (!cars.some(v => v.isHelicopter && !v.exploded) && window.spawnMilitaryHeli) window.spawnMilitaryHeli();
+  if (!cars.some(v => v && v.isHelicopter && !v.exploded) && window.spawnMilitaryHeli) window.spawnMilitaryHeli();
   if (!cars.some(v => v.isTank && !v.exploded) && window.spawnMilitaryTank) window.spawnMilitaryTank();
   if (garageDoor.car && !cars.includes(garageDoor.car)) garageDoor.car = null;
   if (ownedCars.length) removeStarterBike();
@@ -40851,9 +40851,11 @@ const frameLoop = () => {
     try { mergeLateVehicleParts(); } catch (eM) {}
     _mergeAt = performance.now() + 10000;
   } else if (_mergeAt && performance.now() > _mergeAt) {
-    // 之后每 10 秒补扫一次：警察增援/新刷车流是运行时创建的，创建时还没合并过
-    _mergeAt = performance.now() + 10000;
+    // 之后每 4 秒补扫一次：警察增援/新刷车流是运行时创建的，创建时还没合并过
+    _mergeAt = performance.now() + 4000;
     try { mergeLateVehicleParts(); } catch (eM) {}
+    // 【fix632】战斗中新加的探照灯/警灯会突破 8 盏上限（真机战斗时又从 8 涨到 15）
+    try { capSceneLights(); } catch (eL2) {}
   }
   // 【fix622】debug=1 时每 3 秒用 gl.finish() 采一次 GPU 真实耗时：
   // 3D 那行只是 CPU 提交耗时，只有 finish 才能看出"到底是不是 GPU 画不完"。
@@ -40861,7 +40863,7 @@ const frameLoop = () => {
   // 【fix631】启动封面期间只画海报，不画 3D/不触发 HUD（dom.js 里按 __cfSplashOn 跳过）
   if (splashOn) {
     try { renderer.render(splashScene, splashCam); } catch (eS2) {}
-    if (performance.now() - splashT0 > 1600) { splashOn = false; window.__cfSplashOn = false; }
+    if (performance.now() - splashT0 > 2000) { splashOn = false; window.__cfSplashOn = false; }
   } else if ((_dbgQueryOn() || PROGRESS.showPerf) && _gpuNow - _gpuSampleAt > 3000) {
     _gpuSampleAt = _gpuNow;
     const _gt0 = performance.now();
@@ -41073,7 +41075,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.43' +
+    'FPS ' + _dbgFps + ' v1.0.44' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +

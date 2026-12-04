@@ -2201,7 +2201,43 @@ function install(G, sys, ui, mainCanvasEl) {
     hctx.globalAlpha = prevAlpha;
   }
 
-  function drawHud() {
+  // ===== 【fix632】启动封面：直接画在 HUD 画布上 =====
+// 真机上 three 的纹理上传不认 tt.Image（小游戏里只有本画布 createImage 出来的图才能 drawImage），
+// 所以启动海报必须在 hudCanvas 上用 2D 绘制，不能用独立 3D 场景。
+var _spImg = null, _spState = 0, _spStart = 0, _spLoadAt = 0;
+function splashTick() {
+  if (_spState === 3) return false;
+  if (_spState === 0) {
+    _spState = 1; _spLoadAt = Date.now();
+    try {
+      var im = (hudCanvas && hudCanvas.createImage) ? hudCanvas.createImage() : null;
+      if (!im && typeof tt !== 'undefined' && tt.createImage) im = tt.createImage();
+      if (!im) { _spState = 3; return false; }
+      im.onload = function () { _spImg = im; _spState = 2; _spStart = Date.now(); };
+      im.onerror = function () { _spState = 3; };
+      im.src = 'images/splash.png';
+    } catch (e) { _spState = 3; }
+    return true;
+  }
+  if (_spState === 1) { if (Date.now() - _spLoadAt > 3000) { _spState = 3; return false; } return true; }
+  if (Date.now() - _spStart > 2000) { _spState = 3; return false; }
+  return true;
+}
+function drawSplashOnHud() {
+  var W = hudCanvas.width, H = hudCanvas.height;
+  hctx.setTransform(1, 0, 0, 1, 0, 0);
+  hctx.fillStyle = '#000';
+  hctx.fillRect(0, 0, W, H);
+  if (_spImg) {
+    // cover：铺满屏幕，多出来的部分裁掉
+    var iw = _spImg.width || 1, ih = _spImg.height || 1;
+    var s = Math.max(W / iw, H / ih);
+    var dw = iw * s, dh = ih * s;
+    hctx.drawImage(_spImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  }
+  try { hctx.setTransform(PR, 0, 0, PR, 0, 0); } catch (e) {}
+}
+function drawHud() {
     layoutAll();
     hctx.setTransform(PR, 0, 0, PR, 0, 0);
     hctx.clearRect(0, 0, VW, VH);
@@ -2761,8 +2797,13 @@ function install(G, sys, ui, mainCanvasEl) {
         if (_hasPerf) _S.ms3d = performance.now() - _t0;
         var _inf = r.info && r.info.render;
         if (_inf) { _S.calls = _inf.calls; _S.tris = _inf.triangles; }
-        // 【fix631】启动封面期间不画 HUD 层，否则海报上会浮着一堆按钮
-        if (G.__cfSplashOn) return;
+        // 【fix632】启动封面：整层改画海报（2 秒后自动进入），期间不画任何 HUD 元素
+        var _spBefore = _spState;
+        if (splashTick()) {
+          try { drawSplashOnHud(); hudTex.needsUpdate = true; } catch (eSp) {}
+          return;
+        }
+        if (_spBefore !== 3) hudDirty = true;   // 封面刚结束这一帧：强制重画正常 HUD，避免残留海报
         hudFrameNo++;
         var nowMs = Date.now();
         if (hudDirty && (hudFrameNo - lastHudFrame) >= hudFrameGap && nowMs - lastDrawMs > hudInterval) {
