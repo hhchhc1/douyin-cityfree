@@ -12671,7 +12671,7 @@ const player = {
   hpRegen: BASE_STATS.hpRegen, stamRegen: BASE_STATS.stamRegen,     // 回血/回耐速度（每秒）
   x: -104, z: -64,
   // 经验 / 等级 / 技能点
-  level: 1, xp: 0, xpNeed: 30, skillPoints: 0,
+  level: 1, xp: 0, xpNeed: 18, skillPoints: 0,
   sHp: 0, sStam: 0, sMelee: 0, sRanged: 0, sHpRegen: 0, sStamRegen: 0, sDrive: 0, sAccel: 0
 };
 let walkPhase = 0, punchAnim = 0, punchHand = 0, kickAnim = 0;   // punchHand: 0右拳 1左拳（拳击交替），kickAnim: 踢飞用腿
@@ -13254,7 +13254,18 @@ function invDeploySpot(order, px, pz, fallback, force) {
   }
   // 【fix594】"留守市中心"真的守在城市旗一线（z≈-311），不再往前顶到战壕；
   // 作战半径压到 70m：只打逼近阵地的敌人，不会追着外敌满战场跑。
+  // 【fix639·2026-12-04·用户："战场中怎么现在没有热心市民的帮助了？？"】
+  // 根因：市民义勇 guard 固定出生在 z≈-303 城市旗，玩家顶到前沿(z≈-344)时他们在身后 40m，
+  // 无掩体又只有 90HP，开局十几秒就被外敌打光；noRespawn 让他们死了不再来，玩家自然看不到帮助。
+  // 修复：市民守城改为在玩家侧前方出生（仍夹在战场内），作战半径提到 110m，阵亡后还会重新投入。
   if (_attack) return { x: _baseX, z: -288 + (force === 'civil' ? 4 : 0), trench: false, lane: 'guard', reach: 70 };
+  if (force === 'civil' && typeof px === 'number' && typeof pz === 'number' && pz < -280) {
+    return {
+      x: Math.max(-175, Math.min(175, px + 16 + (Math.random() - 0.5) * 12)),
+      z: Math.max(-390, Math.min(-300, pz - 20 - Math.random() * 8)),
+      trench: false, lane: 'guard', reach: 110, follow: true
+    };
+  }
   return { x: _baseX, z: -306 + (force === 'civil' ? 3 : 0), trench: false, lane: 'guard', reach: 70 };
 }
 // 侧翼阶段的目标点：沿战场东西边缘往北插到敌后，再放开交给正常 faction AI。
@@ -13283,13 +13294,14 @@ function invMarkFlank(unit, spot, force, attack) {
   unit._invReach = spot.reach || 70;
   // 【fix594】新任务/复活都要从"未绕到敌后"重新算，否则复活后拿旧标记提前打敌后目标。
   unit._invBehind = false;
+  // 【fix639】所有部署单位都记住出生点：市民守城阵亡后也要按"玩家当前位置"重新投入
+  unit._invSpawn = { x: spot.x, z: spot.z };
   if (!spot.flank) return;
   unit._invFlankSide = spot.side;
   unit._invFlankPhase = 0;
   unit._invFlankT = 0;
   unit._invFlankWP = invFlankWaypoint(force, attack);
   unit._invForce = force;
-  unit._invSpawn = { x: spot.x, z: spot.z };   // 【fix581】侧翼被打掉后从这里重新投入
   unit._invFlankPersistent = !!spot.flank;
   if (force !== 'police' && unit.hate !== undefined) { unit.hate = 'faction'; unit.hateTarget = unit._invFlankWP; }
   if (unit._invTarget !== undefined) unit._invTarget = unit._invFlankWP;
@@ -13327,18 +13339,37 @@ function invReinforceFlanks() {
   const attack = !!(typeof PROGRESS !== 'undefined' && PROGRESS && PROGRESS.invLost);
   const all = INV_SUPPORT.concat(INV_COPS);
   for (const u of all) {
-    if (!u || !u._invFlankPersistent || !u._invSpawn) continue;
+    if (!u) continue;
+    // 【fix639】市民义勇（含守城）也纳入"死了再投入"，否则开局十几秒就全军覆没
+    const isCiv = !!u.isCivilVolunteer;
+    if (!u._invSpawn || (!isCiv && !u._invFlankPersistent)) continue;
     if (u.alive) { u._invDeadT = 0; continue; }
     u._invDeadT = (u._invDeadT || 0) + 1;
     if (u._invDeadT < 2) continue;
     u._invDeadT = 0;
-    const sp = u._invSpawn;
+    let sp = u._invSpawn;
+    // 守城市民的复活点跟着玩家走：玩家顶到前沿时，身边总会有人重新投入战斗
+    if (isCiv && !u._invFlankPersistent && typeof playerWorldX === 'function') {
+      const ppx = playerWorldX(), ppz = playerWorldZ();
+      if (ppz < -280 && ppz > -520) {
+        sp = { x: Math.max(-175, Math.min(175, ppx + 10 + Math.random() * 16)),
+               z: Math.max(-490, Math.min(-300, ppz - 14 - Math.random() * 12)) };
+        u._invSpawn = sp;
+      }
+    }
     u.alive = true; u.down = false; u.downT = 0; u.respawn = 0;
     u.hp = u.maxHp || 100;
+    if (u.maxAmmo > 0) { u.ammo = u.maxAmmo; u.armed = true; }   // 【fix639】重新投入时补满子弹
     u.x = sp.x; u.z = sp.z; u.angle = Math.PI;
     u.hate = null; u.hateTarget = null; u._invTarget = null;
-    u._invFlankPhase = 0; u._invFlankT = 0; u._invBehind = false;
-    u._invFlankWP = invFlankWaypoint(u._invForce || 'civil', attack);
+    // 【fix639】守城兵不是侧翼兵：复活后必须回到 phase=1，否则会被 invAdvanceFlanker 当成
+    // 侧翼单位强行拖去 z=-505 的敌后哨兵点，反而从玩家身边消失。
+    if (u._invFlankPersistent) {
+      u._invFlankPhase = 0; u._invFlankT = 0; u._invBehind = false;
+      u._invFlankWP = invFlankWaypoint(u._invForce || 'civil', attack);
+    } else {
+      u._invFlankPhase = 1; u._invFlankWP = null;
+    }
     if (u.group) {
       u.group.visible = true;
       u.group.rotation.x = 0;
@@ -14061,17 +14092,23 @@ function spawnInvasionForce(q) {
       clothColor: civColor, pantColor: civColor, shoeColor: civColor
     });
     const _wm = (i % 2) ? 'bat' : 'axe';
-    addWeaponMesh(g, _wm, civColor);
+    const _wmMesh = addWeaponMesh(g, _wm, civColor);
+    // 【fix639】市民义勇配枪：原来清一色棍/斧，面对持枪外敌冲不到跟前就死光，
+    // 玩家看到的"热心市民"既打不到人又瞬间消失。现在近战+远程都带，像街头帮派一样自动切换。
+    const _gun = ['pistol', 'smg', 'rifle'][i % 3];
+    const _gunMesh = addWeaponMesh(g, _gun, civColor);
+    if (_wmMesh) { _wmMesh.visible = true; g.userData.meleeWeapon = _wmMesh; }
+    if (_gunMesh) { _gunMesh.visible = false; g.userData.rangedWeapon = _gunMesh; g.userData.weapon = _gunMesh; }
     const gy = terrainHeight(x, z);
     g.rotation.y = Math.PI;
     g.position.set(x, gy, z); scene.add(g);
     const cv = {
       group: g, x: x, z: z, angle: Math.PI, alive: true, walking: true,
-      timer: 0, walkTime: 0, respawn: 0, hp: 90, maxHp: 90,
-      melee: _wm, ranged: null, faction: 100 + clanIdx, clan: clanIdx,
+      timer: 0, walkTime: 0, respawn: 0, hp: 120, maxHp: 120,   // 【fix639】90→120：守城市民不再开局十几秒就死光
+      melee: _wm, ranged: _gun, faction: 100 + clanIdx, clan: clanIdx,
       flee: false, hate: null, down: false, downT: 0, attackCd: 0,
       phase: i, punchAnim: 0, punchHand: 0, armed: true,
-      ammo: 0, maxAmmo: 0, chaseMode: 'run',
+      ammo: (NPC_RANGED_AMMO[_gun] || 40), maxAmmo: (NPC_RANGED_AMMO[_gun] || 40), chaseMode: 'run',
       // 复用 isInvSupport 让三方统一享有关军互保护（damageResident / friendlyFire / 子弹过滤）
       isInvSupport: true, isCivilVolunteer: true, noRespawn: true,
       civColor: civColor   // 【fix588】便于验证支援市民不再出现红色撞色
@@ -16663,18 +16700,20 @@ function normalizeProgress(showHint) {
   // 【fix562·2026-11-22·用户："把每升一级所需要的经验变为原来的0.6倍，不然后期太难升了"】
   // 公式基数 50 → 30。
   // 【fix637·2026-12-04·用户："把每升一级增加的所需经验大幅减少，不然升级太慢了"】
-  // 再降到基数 20、增长率 1.28 → 1.16：Lv.31 所需经验从 49365 降到约 2116，
-  // 高等级增长也明显放缓；老存档读档时会按新公式重算并补升（下面 while）。
+  // 【fix638·2026-12-04·用户："再降低一点"】
+  // fix637 降到基数 20、增长率 1.16；fix638 再温和下调到 18、增长率 1.15：
+  // Lv.31 所需经验 1717 → 1192，Lv.50 约 28805 → 16962，整体再降约 1/3。
+  // 高等级增长继续放缓；老存档读档时会按新公式重算并补升（下面 while）。
   // 这里不再沿用存档里的旧 xpNeed，而是**按等级用新公式重算** —— 否则老存档会一直卡在旧的高额经验上，
   // 改了也感觉不到；重算后如果当前经验已经够，下面的 while 会立刻补升（并补发技能点）。
-  player.xpNeed = Math.min(1000000, Math.max(1, Math.round(20 * Math.pow(1.16, player.level - 1))));
+  player.xpNeed = Math.min(1000000, Math.max(1, Math.round(18 * Math.pow(1.15, player.level - 1))));
   player.skillPoints = Math.floor(saveNumber(player.skillPoints, 0, 0, 100000));
   let guard = 0;
   while (player.xp >= player.xpNeed && player.level < 999 && guard < 1000) {
     player.xp -= player.xpNeed;
     player.level++;
     player.skillPoints++;
-    player.xpNeed = Math.min(1000000, Math.round(20 * Math.pow(1.16, player.level - 1)));
+    player.xpNeed = Math.min(1000000, Math.round(18 * Math.pow(1.15, player.level - 1)));
     if (showHint) {
       setHint('升级了！Lv.' + player.level + '，+1 技能点（左上角地图→人物加点）');
       // 【perf16】每升 1 级在人物身旁升起几圈金光（读档时的静默结算不会触发）
@@ -16686,13 +16725,13 @@ function normalizeProgress(showHint) {
     guard++;
   }
   if (player.level >= 999) {
-    player.xpNeed = Math.min(1000000, Math.round(20 * Math.pow(1.16, player.level - 1)));
+    player.xpNeed = Math.min(1000000, Math.round(18 * Math.pow(1.15, player.level - 1)));
     player.xp = Math.min(player.xp, player.xpNeed - 1);
     player.skillPoints = Math.min(player.skillPoints, 100000);
   } else if (guard >= 1000) {
     player.level = 1;
     player.xp = 0;
-    player.xpNeed = 30;
+    player.xpNeed = 18;
     player.skillPoints = 0;
   }
 }
@@ -41097,7 +41136,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.45' +
+    'FPS ' + _dbgFps + ' v1.0.46' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
@@ -41118,9 +41157,10 @@ function updateInvWarScore() {
   const on = !!invasionActive;
   if (el._invOn !== on) { el.style.display = on ? 'block' : 'none'; el._invOn = on; }
   if (!on) return;
-  const html = '⚔ 战损比' +
-    '<span class="ws-sep">异族击杀我方</span><span class="ws-foe">' + INV_WAR_SCORE.foe + '</span>' +
-    '<span class="ws-sep">:</span><span class="ws-def">' + INV_WAR_SCORE.def + '</span><span class="ws-sep">我方击杀异族</span>';
+  // 【fix639】手机端标签太长挤成一团：缩短文案，红=异族杀我数、绿=我杀异族数，数值直接跟在标签后
+  const html = '⚔ <span class="ws-foe">异族杀我 ' + INV_WAR_SCORE.foe + '</span>' +
+    '<span class="ws-sep">:</span>' +
+    '<span class="ws-def">我杀异族 ' + INV_WAR_SCORE.def + '</span>';
   if (el._invHtml !== html) { el.innerHTML = html; el._invHtml = html; }
 }
 // 赛车任务：上车开跑后，顶部显示比赛剩余时间倒计时；完成/失败/下车即自动消失

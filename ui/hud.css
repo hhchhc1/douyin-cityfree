@@ -594,7 +594,7 @@
     display: none; pointer-events: none; font-family: sans-serif; white-space: nowrap;
     background: linear-gradient(180deg, rgba(30,14,16,.93), rgba(14,10,12,.89));
     border: 1px solid rgba(255,110,80,.55); border-left: 4px solid #ff4b3e; border-right: 4px solid #4dff88;
-    border-radius: 8px; padding: 6px 14px; color: #ffe9e5; font-size: 13px; font-weight: bold;
+    border-radius: 8px; padding: 5px 12px; color: #ffe9e5; font-size: 12px; font-weight: bold; max-width: 96vw; box-sizing: border-box;
     font-variant-numeric: tabular-nums; letter-spacing: .5px; text-shadow: 0 1px 3px #000;
     box-shadow: 0 4px 18px rgba(0,0,0,.5); -webkit-user-select: none; user-select: none;
   }

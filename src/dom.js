@@ -2307,6 +2307,34 @@ function drawHud() {
         }
       }
     } catch (eStars) {}
+    // 【fix639·调试】预览参数带 dbghud=1 时，给每个可见 HUD 元素画彩色外框 + id/class，
+    // 用来定位屏幕中央那个来历不明的灰色矩形：有框=DOM 元素（看标签），没框=3D 物体。
+    try {
+      if (!window.__cfDbgHudBox) {
+        try {
+          var _q = (typeof tt !== 'undefined' && tt.getLaunchOptionsSync && tt.getLaunchOptionsSync().query) || {};
+          window.__cfDbgHudBox = !!_q.dbghud || /dbghud/.test((typeof location !== 'undefined' && location.search) || '');
+        } catch (eQ) { window.__cfDbgHudBox = false; }
+      }
+      if (window.__cfDbgHudBox) {
+        var _cols = ['#ff4b3e', '#4dff88', '#ffd24a', '#5ab0ff', '#ff7ad9', '#b28dff'];
+        var _walkEl = function (el, d) {
+          if (!el || !el._box || !el._box.visible) return;
+          var b = el._box;
+          if (b.w > 1 && b.h > 1 && b.x + b.w > 0 && b.y + b.h > 0 && b.x < VW && b.y < VH) {
+            hctx.strokeStyle = _cols[d % _cols.length];
+            hctx.lineWidth = 1;
+            hctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+            var _tag = (el.id ? '#' + el.id : (el.className ? '.' + String(el.className).split(' ')[0] : ((el.tagName && el.tagName.toLowerCase()) || '?')));
+            hctx.fillStyle = _cols[d % _cols.length];
+            hctx.font = '9px monospace';
+            hctx.fillText(_tag, b.x + 2, b.y + 9);
+          }
+          if (el.children) { for (var k = 0; k < el.children.length; k++) _walkEl(el.children[k], d + 1); }
+        };
+        for (var _i = 0; _i < body.children.length; _i++) _walkEl(body.children[_i], 0);
+      }
+    } catch (eDBG) {}
   }
 
   // ============ 事件 ============
