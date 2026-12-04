@@ -7105,9 +7105,16 @@ function initInvTorchLights() {
 // 【fix590·2026-11-29·用户："夜晚战场还是有点黑，没有灯火照亮的感觉"】
 // 阵地泛光点：覆盖城市旗前沿、三条战壕、中央缓坡与敌方营地。
 // 这是加色地面圆盘（不占点光源配额），可以放心加密，性能开销可忽略。
+// 【fix628·2026-12-04·用户："夜晚的战场很多地方还是很黑"】
+// 原 9 个点 + 22m 圆盘只覆盖几条线，战壕之间和两翼大片仍是纯黑。
+// 现在加密到 21 个、圆盘扩到 28m、亮度提高，整片阵地连续可见；仍是加色圆盘不占点光源配额。
 var INV588_FLOOD_PTS = [
-  { x: -9.5, z: -311 }, { x: -60, z: -345 }, { x: 60, z: -345 },
+  { x: -9.5, z: -311 },
+  { x: -70, z: -330 }, { x: 50, z: -330 }, { x: 80, z: -330 },
+  { x: -130, z: -350 }, { x: -35, z: -350 }, { x: 40, z: -350 }, { x: 130, z: -350 },
+  { x: -160, z: -390 }, { x: -80, z: -390 }, { x: 0, z: -390 }, { x: 80, z: -390 }, { x: 160, z: -390 },
   { x: -102, z: -402 }, { x: 0, z: -402 }, { x: 102, z: -402 },
+  { x: -60, z: -445 }, { x: 40, z: -445 },
   { x: -60, z: -470 }, { x: 0, z: -486 }, { x: -18, z: -520 }
 ];
 var INV588_NIGHT_GLOWS = [];
@@ -7115,7 +7122,7 @@ function initInv588NightGlows() {
   if (INV588_NIGHT_GLOWS.length) return;
   for (const p of INV588_FLOOD_PTS) {
     try {
-      const m = new THREE.Mesh(new THREE.CircleGeometry(22, 24),
+      const m = new THREE.Mesh(new THREE.CircleGeometry(28, 24),
         new THREE.MeshBasicMaterial({ color: 0xffc074, transparent: true, opacity: 0,
           blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
       m.rotation.x = -Math.PI / 2; m.position.set(p.x, terrainHeight(p.x, p.z) + 0.09, p.z);
@@ -7126,16 +7133,16 @@ function initInv588NightGlows() {
 function updateInvTorchLights(nightF) {
   if (!INV_TORCH_SPOTS.length && !invasionActive) return;
   if (invTorchPoolMat) {
-    // 【fix590】地面火把光斑 0.62→0.9，夜里每盏火把脚下的光池明显可见
-    invTorchPoolMat.opacity = 0.9 * nightF;
+    // 【fix628】地面火把光斑 0.9→1.0，夜里每盏火把脚下的光池更明显
+    invTorchPoolMat.opacity = Math.min(1, 1.0 * nightF);
     invTorchPoolMat.visible = nightF > 0.02;
   }
   initInv588NightGlows();
   const inBattleNow = invasionActive && nightF > 0.04;
   for (const m of INV588_NIGHT_GLOWS) {
     m.visible = inBattleNow;
-    // 【fix590】阵地泛光 0.10~0.16 → 0.22~0.30，战壕之间不再是连片黑地
-    if (inBattleNow) m.material.opacity = 0.22 + 0.08 * (0.5 + 0.5 * Math.sin(performance.now() * 0.002));
+    // 【fix590】阵地泛光 0.10~0.16 → 0.22~0.30；【fix628】再提到 0.38~0.48，战壕之间不再连片黑地
+    if (inBattleNow) m.material.opacity = 0.38 + 0.10 * (0.5 + 0.5 * Math.sin(performance.now() * 0.002));
   }
   if (nightF < 0.04 || !INV_TORCH_SPOTS.length) {
     for (const pl of INV_TORCH_LIGHTS) { pl.intensity = 0; pl.visible = false; }
@@ -7156,8 +7163,8 @@ function updateInvTorchLights(nightF) {
   for (const p of floodPts) { const dd = Math.hypot(p.x - px, p.z - pz); if (dd < fd) { fd = dd; flood = p; } }
   for (let i = 0; i < INV_TORCH_LIGHTS.length; i++) {
     const pl = INV_TORCH_LIGHTS[i], e = near[i];
-    // 【fix590】点光源照射半径 42→52m，做到"脚下这一片真的被灯照亮"
-    pl.distance = 52;
+    // 【fix590】照射半径 42→52m；【fix628】再放到 70m，让战场地面真正被灯覆盖
+    pl.distance = 70;
     // 【fix588】用户："晚上阵地还是有光照不到的地方很黑" —— 原来 3/4 盏灯全挤在玩家
     // 最近的火把上，火把间隔 24~48m，中间大片阵地仍是黑的。现在固定分配：
     // 1 盏跟随玩家正上方（保证脚下永远看得见），1 盏钉在最近的阵地泛光点，其余给最近火把。
@@ -7166,14 +7173,14 @@ function updateInvTorchLights(nightF) {
       pl.visible = true;
       pl.color.setHex(0xffd3a0);
       pl.position.set(px, terrainHeight(px, pz) + 5.4, pz);
-      pl.intensity = (isMobile ? 3.2 : 3.0) * nightF;
+      pl.intensity = (isMobile ? 6.0 : 5.5) * nightF;   // 【fix628】跟随灯 3.2→6.0，脚下不再黑
       continue;
     }
     if (inBattleNow && i % 2 === 1) {
       pl.visible = true;
       pl.color.setHex(0xffb45c);
       pl.position.set(flood.x, terrainHeight(flood.x, flood.z) + 3.0, flood.z);
-      pl.intensity = (isMobile ? 4.4 : 4.0) * nightF * (0.94 + 0.06 * Math.sin(t + i));
+      pl.intensity = (isMobile ? 6.2 : 5.8) * nightF * (0.94 + 0.06 * Math.sin(t + i));   // 【fix628】泛光点灯 4.4→6.2
       continue;
     }
     if (!e || e.d2 > 92 * 92) { pl.intensity = 0; pl.visible = false; continue; }
@@ -7183,7 +7190,7 @@ function updateInvTorchLights(nightF) {
     const d = Math.sqrt(e.d2);
     const fade = Math.max(0.3, 1 - d / 92);
     const flicker = 0.92 + 0.08 * Math.sin(t + i * 1.7);
-    pl.intensity = (isMobile ? 3.8 : 3.2) * (e.s.boost || 1) * nightF * fade * flicker;
+    pl.intensity = (isMobile ? 5.2 : 4.6) * (e.s.boost || 1) * nightF * fade * flicker;   // 【fix628】火把灯 3.8→5.2
   }
 }
 
@@ -13237,8 +13244,13 @@ function invDeploySpot(order, px, pz, fallback, force) {
 // 用 alive:true 且**没有 hp** 的哨兵对象，updateResident 会一路 npcAdvance 走过去，
 // 到点后不会把它"打死"，由 updateInvasion 检测到距离后切换回真实外敌目标。
 function invFlankLane(force) {
-  // 对应战壕通行口中心：-160 / 170 / 140，缺口宽 5m，整队沿同一条线走不卡墙
-  return force === 'military' ? -160 : force === 'police' ? 170 : 140;
+  // 【fix628·2026-12-04·用户："侧后包抄还是没有看到他们人啊，只要让他们从侧面出来就行"】
+  // 根因：原通道 -160/170/140 位于战场东西最边缘，玩家在旗区(x≈0,z≈-311)时友军在 150m 开外，
+  // 夜里又黑，等于"包抄了但人根本看不见"。
+  // 修复：改到 -70/80/50 —— 仍是战壕通行口（BX0=-190+30k）上的缺口，整队不卡墙；
+  // 出生点因此落在玩家斜前方 60~80m 的两侧，能亲眼看到三支侧翼从侧面沿通道插向敌后，
+  // 绕后夹击的战术效果不变。
+  return force === 'military' ? -70 : force === 'police' ? 80 : 50;
 }
 function invFlankWaypoint(force, attack) {
   // 【fix594】"没有真正的侧翼包抄"根因：原 waypoint z=-455 还在外敌出生点(z=-492)前方，
@@ -40822,6 +40834,65 @@ const frameLoop = () => {
   // 商店预览用独立的 renderer + 自己的 rAF，主循环不碰它（省 GPU，也避免软件渲染变卡）
   if (shopView.loop && shopView.model) shopViewStart();
 };
+// ===== 【fix627】场景灯光上限 + 车辆零件合并（1.0.38 因上游改了下方注释锚点，这段被整段漏掉，
+// 导致 frameLoop 里引用未声明的 _lightsCapped → 首帧 ReferenceError → 黑屏。这里补齐并稳定锚点）=====
+// 灯光：three.js 的 Lambert 片元着色器会给场景里每一盏 PointLight/SpotLight 各跑一轮光照计算，
+// 强度是 0 也照样跑；项目里路灯/商铺/庙宇装饰灯是两位数，每个像素几十轮光照 → GPU 填充率被吃干。
+// 首帧前永久裁到 8 盏（手机端，强度降序、同强度保留先创建的），只执行一次，避免着色器反复重编译。
+let _lightsCapped = false, _gpuSampleAt = 0;
+function capSceneLights() {
+  if (!isMobile) return;
+  const MAX_LIGHTS = 8;
+  const pts = [];
+  scene.traverse(o => { if (o.isPointLight || o.isSpotLight) pts.push(o); });
+  const S = window.__cfStats || (window.__cfStats = {});
+  S.lightsOrig = pts.length;
+  S.lights = pts.length;
+  if (pts.length <= MAX_LIGHTS) return;
+  pts.sort((a, b) => (b.intensity || 0) - (a.intensity || 0));
+  for (const L of pts.slice(MAX_LIGHTS)) {
+    try { if (L.parent) L.parent.remove(L); if (L.dispose) L.dispose(); } catch (eL) {}
+  }
+  S.lights = MAX_LIGHTS;
+}
+// 车辆合并：真机 1317 次 draw call 里 566 次来自车辆（8 辆 ≈ 70 网格/辆，上游新加的警用/军用载具
+// 没走 makeCar 的顶点色合并），每次调用约 36µs → 光车辆就 20ms。复用同一套合并函数，
+// 车轮/车门/司机/警灯/带贴图的贴花/keepAnimated 全部保留，其余不透明零件融成 1~2 个网格。
+let _mergeAt = 0;
+function mergeLateVehicleParts() {
+  if (!isMobile) return;
+  const S = window.__cfStats || (window.__cfStats = {});
+  let made = 0, touched = 0;
+  const one = v => {
+    const g = v && v.group;
+    if (!g || !g.isObject3D) return;
+    if (g.userData && g.userData._vcDone) return;
+    g.userData._vcDone = true;
+    const ud = g.userData || {};
+    const keep = [];
+    const push = o => { if (o && o.isObject3D) keep.push(o); };
+    if (ud.wheels) for (const w of ud.wheels) push(w && w.group ? w.group : w);
+    push(ud.doorL); push(ud.doorR); push(ud.driver);
+    push(ud.lightbar); push(ud.lightbarR); push(ud.lightbarB);
+    push(ud.lightbarFlareR); push(ud.lightbarFlareB);
+    push(ud.detail); push(ud.lod);
+    try {
+      g.traverse(o => {
+        if (!o.isMesh) return;
+        if (o.userData && (o.userData.keepAnimated || o.userData.copDecal)) keep.push(o);
+        if (o.material && !Array.isArray(o.material) && o.material.map) keep.push(o);
+      });
+      const n = mergeVehicleByVertexColor(g, keep);
+      if (n > 0) { made += n; touched++; }
+    } catch (e) {}
+  };
+  for (const list of [cars, traffic, policeCars]) {
+    if (!list) continue;
+    for (let i = 0; i < list.length; i++) one(list[i]);
+  }
+  S.vcMerged = (S.vcMerged || 0) + made;
+  S.vcCars = (S.vcCars || 0) + touched;
+}
 // ===== 调试 HUD（URL 加 ?debug=1，或设置里打开「显示性能数据」才显示：FPS/渲染调用/三角形/可见人数）=====
 // 【fix622·2026-12-04·用户："在设置里边加一个显示这种数据的按钮"】根因：原来只有 URL 参数能开这层数据，
 // 玩家进游戏后无法自行开启；修复：把 PROGRESS.showPerf 纳入显示条件，保留 ?debug=1 的老入口。
@@ -40925,7 +40996,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.39' +
+    'FPS ' + _dbgFps + ' v1.0.40' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
