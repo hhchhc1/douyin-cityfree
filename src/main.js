@@ -33292,6 +33292,31 @@ function updateDynamicVisibility() {
     }
     // 【fix601】再给"未合批的小物件"加一道距离闸门（古城里 1300+ 个独立网格是 3D 25ms 的主因）
     try { updatePropCull(px, pz); } catch (eP) {}
+    // 【fix630】战斗杂物（残骸/尸体/掉落/烟尘/爆炸粒子/曳光弹）也要距离剔除：
+    // 它们不在合批名单里（会动/会消失），每个都是一次独立绘制；开战后数量暴涨，
+    // 真机战斗时 3D 调用从 279 冲到 1200 主要就是这批东西 + 增援警车。
+    // 这些物件在手机上本来就只有几个像素，远处隐藏肉眼无感。
+    try {
+      const cullFar = (list, maxD) => {
+        if (!list) return;
+        const m2 = maxD * maxD;
+        for (let i = 0; i < list.length; i++) {
+          const it = list[i];
+          if (!it) continue;
+          if (it.keepVisible || it.questAlwaysVisible) continue;
+          const g = it.group || it.mesh || (it.isObject3D ? it : null);
+          if (!g || !g.isObject3D) continue;
+          const dx = g.position.x - px, dz = g.position.z - pz;
+          const vis = dx * dx + dz * dz <= m2;
+          if (g.visible !== vis) g.visible = vis;
+        }
+      };
+      cullFar(drops, 26);
+      cullFar(smokes, 45);
+      cullFar(wrecks, 60);
+      cullFar(ragdolls, 35);
+      cullFar(effects, 40);
+    } catch (eC) {}
   }
   const update = (list, isVehicle) => {
     for (const item of list) {
@@ -40996,7 +41021,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.41' +
+    'FPS ' + _dbgFps + ' v1.0.42' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
@@ -41007,6 +41032,7 @@ function updateDebugHud() {
     '\n可见居民 ' + visRes + '/' + residents.length +
     '\n可见城管 ' + visCop + '/' + cops.length +
     '\n车流 ' + (traffic ? traffic.length : 0) + ' 城管车 ' + (policeCars ? policeCars.length : 0) +
+    '\n杂物 骸' + wrecks.length + ' 尸' + ragdolls.length + ' 掉' + drops.length + ' 效' + effects.length + ' 弹' + tracers.length +
     '\n分辨率 ' + Math.round(renderer.getPixelRatio() * innerWidth) + 'x' + Math.round(renderer.getPixelRatio() * innerHeight);
 }
 // 【fix611】入侵战损比 HUD：开战时显示，只在数字变化时改 DOM，避免每帧重建。
