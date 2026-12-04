@@ -2761,6 +2761,8 @@ function install(G, sys, ui, mainCanvasEl) {
         if (_hasPerf) _S.ms3d = performance.now() - _t0;
         var _inf = r.info && r.info.render;
         if (_inf) { _S.calls = _inf.calls; _S.tris = _inf.triangles; }
+        // 【fix631】启动封面期间不画 HUD 层，否则海报上会浮着一堆按钮
+        if (G.__cfSplashOn) return;
         hudFrameNo++;
         var nowMs = Date.now();
         if (hudDirty && (hudFrameNo - lastHudFrame) >= hudFrameGap && nowMs - lastDrawMs > hudInterval) {

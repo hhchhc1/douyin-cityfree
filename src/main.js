@@ -3770,9 +3770,13 @@ function makeCar(kind, color, withDriver) {
   const doorMat = kind === 'cop' ? M.trim : paint;
 
   function addDoors(z, h, len, yBase) {
+    // 【fix630·2026-12-04·用户："这2种车的这里也在闪烁"（红框标在车门下沿/侧裙）】
+    // 根因：车门板厚 0.05、中心只外移 0.015，有一半嵌进车身（车身侧面正好在 W/2），
+    // 车门外表面和车身侧面共面抢深度 → 侧面一条横向区域一直闪。
+    // 修复：整扇门外移到车身表面之外（中心 W/2+0.04，内表面 W/2+0.015），彻底不重叠。
     for (const side of [-1, 1]) {
       const pivot = new THREE.Group();
-      pivot.position.set(side * (W / 2 + 0.015), yBase, z + len / 2);
+      pivot.position.set(side * (W / 2 + 0.04), yBase, z + len / 2);
       g.add(pivot);
       const panel = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, len), doorMat);
       panel.position.set(0, 0, -len / 2);
@@ -4006,18 +4010,20 @@ function makeCar(kind, color, withDriver) {
       box(0.16, 0.05, 0.06, M.trim, side * (W / 2 + 0.07), beltY + 0.20, mirZ);
       box(0.10, 0.13, 0.19, paint, side * (W / 2 + 0.16), beltY + 0.26, mirZ);
       box(0.02, 0.10, 0.15, M.glass, side * (W / 2 + 0.215), beltY + 0.26, mirZ);
+      // 【fix630】所有侧贴片统一外移到车身表面之外：原来中心只在 W/2±0.01，
+      // box 有一半厚度嵌进车身，和车身侧面严格共面，任何角度都在抢深度（红框那条横闪）。
       // 门把手（镀铬，前一后一）
-      box(0.06, 0.05, 0.22, M.chrome, side * (W / 2 + 0.02), beltY - 0.20, doorZ + doorLen * 0.30);
-      box(0.06, 0.05, 0.22, M.chrome, side * (W / 2 + 0.02), beltY - 0.20, doorZ - doorLen * 0.62);
-      // 门缝（前后各一道竖线）
-      for (const sz of [doorZ + doorLen * 0.52, doorZ - doorLen * 0.50]) box(0.04, doorH * 0.94, 0.035, M.trim, side * (W / 2 + 0.005), offY + 0.30 + doorH * 0.47, sz);
+      box(0.06, 0.05, 0.22, M.chrome, side * (W / 2 + 0.075), beltY - 0.20, doorZ + doorLen * 0.30);
+      box(0.06, 0.05, 0.22, M.chrome, side * (W / 2 + 0.075), beltY - 0.20, doorZ - doorLen * 0.62);
+      // 门缝（前后各一道竖线，贴在门外表面）
+      for (const sz of [doorZ + doorLen * 0.52, doorZ - doorLen * 0.50]) box(0.04, doorH * 0.94, 0.035, M.trim, side * (W / 2 + 0.07), offY + 0.30 + doorH * 0.47, sz);
       // 侧转向灯（前翼子板，琥珀色）
-      box(0.05, 0.055, 0.11, M.amber, side * (W / 2 + 0.008), beltY - 0.02, nose[0] - 1.45);
+      box(0.05, 0.055, 0.11, M.amber, side * (W / 2 + 0.035), beltY - 0.02, nose[0] - 1.45);
       // 防擦条 + 侧裙
-      box(0.06, 0.12, L * 0.6, M.trim, side * (W / 2 + 0.01), offY + 0.10, 0);
-      box(0.05, 0.10, L * 0.52, M.mud, side * (W / 2 - 0.01), offY + 0.02, 0);
+      box(0.06, 0.12, L * 0.6, M.trim, side * (W / 2 + 0.045), offY + 0.10, 0);
+      box(0.05, 0.10, L * 0.52, M.mud, side * (W / 2 + 0.035), offY + 0.02, 0);
       // 后轮挡泥板
-      box(0.06, 0.22, 0.30, M.mud, side * (W / 2 + 0.01), offY - 0.12, -S.wb / 2 - 0.45);
+      box(0.06, 0.22, 0.30, M.mud, side * (W / 2 + 0.045), offY - 0.12, -S.wb / 2 - 0.45);
     }
     // 车顶天线 / 鲨鱼鳍
     box(0.05, 0.13, 0.22, paintDark, 0, roofY + 0.07, tail[0] + 0.55);
@@ -4702,7 +4708,8 @@ function buildPlayerHome() {
   }
   // 车道两侧的路灯柱（这是玩家自家院子里的装饰灯，不是主城路灯）
   for (const sx of [-1, 1]) {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 3.2, 8), new THREE.MeshLambertMaterial({ color: 0x3a3a3a }));
+    // 【fix629】前庭灯柱同样改用固定色 Basic：夜里被路灯点光源轮流照亮时会明暗跳变，看着像闪烁。
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 3.2, 8), new THREE.MeshBasicMaterial({ color: 0x3a3a3a }));
     post.position.set(-90 + sx * 6.6, gy + 1.6, -56.2); scene.add(post);
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff2c2 }));
     lamp.position.set(-90 + sx * 6.6, gy + 3.25, -56.2); scene.add(lamp);
@@ -10825,12 +10832,19 @@ const streetLightPool = [];   // 复用的点光源（只给玩家附近最近�
 // fix566 把地皮扩到 17×12 之后， intersection 路灯正好落进主楼/车库/前庭里，
 // 从室内看就是一根黑灯杆戳在客厅中间。这里在生成阶段直接跳过整块地皮。
 function inPlayerHomeLot(x, z) {
-  return (x > -116 && x < -94 && z > -76 && z < -62) ||   // 主楼（含紧贴西北角的一根）
-         (x > -96 && x < -84 && z > -75 && z < -65) ||     // 车库
-         (x > -113 && x < -84 && z > -63 && z < -55);      // 前庭 + 车道
+  // 【fix629】各边再外扩 1.5m：原来灯杆只要落在边界外一点点，杆子就会贴着墙根/门口，
+  // 夜里被灯池轮流照亮时明暗跳变，从室内看就是"房子里的杆一直在闪"。
+  return (x > -117.5 && x < -92.5 && z > -77.5 && z < -60.5) ||   // 主楼
+         (x > -97.5 && x < -82.5 && z > -76.5 && z < -63.5) ||     // 车库
+         (x > -114.5 && x < -82.5 && z > -64.5 && z < -53.5);      // 前庭 + 车道
 }
 (function addStreetLights() {
-  const lightMat = new THREE.MeshLambertMaterial({ color: 0x555555 });
+  // 【fix629·2026-12-04·用户："这个房子里的这个东西还在闪烁"】
+  // 根因：灯杆是 Lambert 材质，只吃光照；updateStreetLights 的 4 盏点光源每 2 帧按
+  // "最近几盏"重新分配，玩家一移动灯杆被照亮的强度就跳变，看上去一直在闪。
+  // 灯罩/光晕 fix612 已经做了迟滞，灯杆没有。修复：灯杆改用固定色 Basic 材质，
+  // 不再受点光源切换影响；灯杆本来就是深灰细杆，视觉上几乎看不出差别。
+  const lightMat = new THREE.MeshBasicMaterial({ color: 0x555555 });
   const glowMat = new THREE.MeshBasicMaterial({ color: 0xffee88 });
   lampGlowMat = glowMat;
   // 地面光斑贴图：中心最亮、边缘透明的径向渐变 —— 站在灯下很亮，走开几步就暗下去
@@ -40831,6 +40845,7 @@ const frameLoop = () => {
   if (!_lightsCapped) {
     _lightsCapped = true;
     try { capSceneLights(); } catch (eL) {}
+    try { initSplash(); } catch (eSp) {}
     // 【fix623】车辆零件合并：真机 1317 次 draw call 里 566 次来自车辆（上游新加的
     // 警用/军用载具没走 makeCar 的顶点色合并），每次调用的固定开销约 36µs → 光车辆就 20ms。
     try { mergeLateVehicleParts(); } catch (eM) {}
@@ -40843,7 +40858,11 @@ const frameLoop = () => {
   // 【fix622】debug=1 时每 3 秒用 gl.finish() 采一次 GPU 真实耗时：
   // 3D 那行只是 CPU 提交耗时，只有 finish 才能看出"到底是不是 GPU 画不完"。
   const _gpuNow = performance.now();
-  if ((_dbgQueryOn() || PROGRESS.showPerf) && _gpuNow - _gpuSampleAt > 3000) {
+  // 【fix631】启动封面期间只画海报，不画 3D/不触发 HUD（dom.js 里按 __cfSplashOn 跳过）
+  if (splashOn) {
+    try { renderer.render(splashScene, splashCam); } catch (eS2) {}
+    if (performance.now() - splashT0 > 1600) { splashOn = false; window.__cfSplashOn = false; }
+  } else if ((_dbgQueryOn() || PROGRESS.showPerf) && _gpuNow - _gpuSampleAt > 3000) {
     _gpuSampleAt = _gpuNow;
     const _gt0 = performance.now();
     renderer.render(scene, camera);
@@ -40917,6 +40936,39 @@ function mergeLateVehicleParts() {
   }
   S.vcMerged = (S.vcMerged || 0) + made;
   S.vcCars = (S.vcCars || 0) + touched;
+}
+// ===== 【fix631】启动封面海报：首帧把 images/splash.png 铺满屏幕，1.6 秒后自动进入游戏 =====
+// 用独立的正交场景 + 全屏四边形渲染，不依赖 DOM 垫片的图片支持；cover 模式铺满不拉伸。
+let splashOn = false, splashT0 = 0, splashScene = null, splashCam = null, splashInited = false;
+function initSplash() {
+  if (splashInited) return;
+  splashInited = true;
+  try {
+    const img = (typeof tt !== 'undefined' && tt.createImage) ? tt.createImage() : new Image();
+    img.onload = () => {
+      try {
+        const tex = new THREE.Texture(img);
+        tex.needsUpdate = true;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        splashScene = new THREE.Scene();
+        splashCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
+          new THREE.MeshBasicMaterial({ map: tex, depthTest: false, depthWrite: false }));
+        // cover：按屏幕/图片宽高比补到铺满，不拉伸（宽屏时裁上下，窄屏时裁左右）
+        const ar = (window.innerWidth || 1) / (window.innerHeight || 1);
+        const iar = (img.width || 1) / (img.height || 1);
+        const k = iar / ar;
+        if (k < 1) mesh.scale.set(1, 1 / k, 1); else mesh.scale.set(k, 1, 1);
+        splashScene.add(mesh);
+        splashT0 = performance.now();
+        splashOn = true;
+        window.__cfSplashOn = true;
+      } catch (eS1) { splashOn = false; window.__cfSplashOn = false; }
+    };
+    img.onerror = () => { splashOn = false; window.__cfSplashOn = false; };
+    img.src = 'images/splash.png';
+  } catch (eS0) { splashOn = false; window.__cfSplashOn = false; }
 }
 // ===== 调试 HUD（URL 加 ?debug=1，或设置里打开「显示性能数据」才显示：FPS/渲染调用/三角形/可见人数）=====
 // 【fix622·2026-12-04·用户："在设置里边加一个显示这种数据的按钮"】根因：原来只有 URL 参数能开这层数据，
@@ -41021,7 +41073,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.42' +
+    'FPS ' + _dbgFps + ' v1.0.43' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
