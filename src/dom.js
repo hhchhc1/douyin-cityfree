@@ -532,6 +532,7 @@ function install(G, sys, ui, mainCanvasEl) {
     if (!inp) return;
     if (ch === '中') { kbMode = 'zh'; zhPage = 0; rebuildKb(); return; }
     if (ch === 'EN') { kbMode = 'en'; rebuildKb(); return; }
+    if (ch === '拼') { kbSwitchToSystem(); return; }   // 【fix633】切到系统键盘（带拼音 IME）
     if (ch === '◀') { zhPage = Math.max(0, zhPage - 1); rebuildKb(); return; }
     if (ch === '▶') {
       var total = Math.max(1, Math.ceil(ZH_CHARS.length / ZH_PAGE));
@@ -566,7 +567,7 @@ function install(G, sys, ui, mainCanvasEl) {
           if (isLabel) bg = '#1c1730';
           else if (ch === '收起') bg = '#4a3b78';
           else if (ch === '⌫') bg = '#5a3350';
-          else if (ch === '中' || ch === 'EN' || ch === '◀' || ch === '▶') bg = '#3a2f63';
+          else if (ch === '中' || ch === 'EN' || ch === '◀' || ch === '▶' || ch === '拼') bg = '#3a2f63';
           else if (isPhrase) bg = '#3d2f5f';
           key.style.cssText = 'flex:1;min-width:0;height:' + h + 'px;line-height:' + h + 'px;border-radius:6px;' +
             'background:' + bg + ';color:#e6dcff;font:' + (isPhrase ? 'bold 12px' : (isLabel ? 'bold 11px' : 'bold 15px')) +
@@ -593,14 +594,43 @@ function install(G, sys, ui, mainCanvasEl) {
         if (!rowItems.length) break;
         addRow(rowItems, { h: 28 });
       }
-      addRow(['◀', String(zhPage + 1) + '/' + total, '▶', '⌫', 'EN', '收起'], { h: 26 });
+      addRow(['◀', String(zhPage + 1) + '/' + total, '▶', '⌫', '拼', 'EN', '收起'], { h: 26 });
     } else {
       addRow(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
       addRow(['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p']);
       addRow(['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', '⌫']);
-      addRow(['中', 'z', 'x', 'c', 'v', 'b', 'n', 'm', '收起']);
+      addRow(['中', '拼', 'z', 'x', 'c', 'v', 'b', 'n', 'm', '收起']);
     }
     return wrap;
+  }
+  // 【fix633·键盘】唤起系统键盘（手机自带拼音 IME）。true=已调用；
+  // 调用后挂回退定时器：700ms 内系统键盘无任何输入响应 → 回退自绘键盘。
+  function trySysKb(inp) {
+    var tried = false;
+    try {
+      if (typeof tt !== 'undefined' && tt && tt.showKeyboard) {
+        var ml = inp && parseInt(inp._attrs && inp._attrs.maxlength, 10);
+        tt.showKeyboard({ defaultValue: (inp && inp.value) || '', maxLength: ml > 0 ? ml : 140, multiple: false, confirmType: 'done' });
+        tried = true;
+      }
+    } catch (e) { tried = false; }
+    if (tried) {
+      G.__sysKbFired = false;
+      if (G.__kbFallbackT) { clearTimeout(G.__kbFallbackT); G.__kbFallbackT = null; }
+      G.__kbFallbackT = setTimeout(function () {
+        G.__kbFallbackT = null;
+        if (G.__activeInput === inp && !G.__sysKbFired) {
+          try { if (typeof tt !== 'undefined' && tt && tt.hideKeyboard) tt.hideKeyboard(); } catch (eK) {}
+          showKb(inp);
+        }
+      }, 700);
+    }
+    return tried;
+  }
+  function kbSwitchToSystem() {
+    var inp = kbInput;
+    hideKb();
+    if (!trySysKb(inp)) showKb(inp);
   }
   function showKb(inp) {
     hideKb();
@@ -614,12 +644,18 @@ function install(G, sys, ui, mainCanvasEl) {
   El.prototype.focus = function () {
     documentObj.activeElement = this;
     G.__activeInput = this;
-    try { if (tt && tt.hideKeyboard) tt.hideKeyboard(); } catch (eK) {}
-    showKb(this);
+    if (G.__kbFallbackT) { clearTimeout(G.__kbFallbackT); G.__kbFallbackT = null; }
+    // 【fix633·键盘】优先系统键盘（拼音 IME）；不弹/不响应才回退自绘键盘
+    if (!trySysKb(this)) {
+      try { if (typeof tt !== 'undefined' && tt && tt.hideKeyboard) tt.hideKeyboard(); } catch (eK) {}
+      showKb(this);
+    }
     if (this._listeners.focus) fireTo(this, makeEvent('focus', this, 0, 0, [], []));
   };
   El.prototype.blur = function () {
     if (G.__activeInput === this) G.__activeInput = null;
+    if (G.__kbFallbackT) { clearTimeout(G.__kbFallbackT); G.__kbFallbackT = null; }   // 【fix633】清回退定时器
+    try { if (typeof tt !== 'undefined' && tt && tt.hideKeyboard) tt.hideKeyboard(); } catch (eK) {}   // 【fix633】收起系统键盘
     hideKb();
     if (this._listeners.blur) fireTo(this, makeEvent('blur', this, 0, 0, [], []));
   };
@@ -2638,6 +2674,9 @@ function drawHud() {
     function onKb(e) {
       var inp = G.__activeInput;
       if (!inp) return;
+      G.__sysKbFired = true;                                               // 【fix633】系统键盘有响应 → 取消回退
+      if (G.__kbFallbackT) { clearTimeout(G.__kbFallbackT); G.__kbFallbackT = null; }
+      if (kbEl && kbEl.parentNode) hideKb();                               // 系统键盘接管，关掉自绘键盘避免两层叠加
       if (e && e.value != null) inp._value = String(e.value);
       VERSION++;
       hudDirty = true;

@@ -4866,23 +4866,26 @@ function setDevMode(on) {
   devMode = !!on;
   PROGRESS.devMode = !!on;   // 【fix63】写进存档，重启后不再默认退出（用户要求）
   if (devMode) {
-    // 【fix15】进入前先记下金币和技能点（只在第一次进入时备份，退出会清空，
-    // 避免重复进出把备份覆盖成"进模式后的 999999"）。
-    if (devModeGoldBackup === null) devModeGoldBackup = gold;
-    // 【2026-10-21·fix31 移植】不再灌"无限技能点"、也不再放开技能上限：
-    // 开发者模式**只给无限金币**，人物属性保持和普通模式完全一样
-    // （用户要求："就算进开发者模式，人物属性也和普通模式一样，不要 99，就 10 个就行了"）。
-  if (devMode) player.stamina = player.maxStamina;   // 【fix176】开发者模式耐力常满
+    // 【fix633】进入前金币写进 PROGRESS.devGold 并随存档保存：
+    // 刷新/读档后 devGold 还在，退出时就能还原；已有值（从存档恢复）绝不覆盖。
+    if (typeof PROGRESS.devGold !== 'number') PROGRESS.devGold = gold;
+    devModeGoldBackup = PROGRESS.devGold;
+    // 【fix31】开发者模式只给无限金币，人物属性保持和普通模式完全一样。
     gold = 999999;
-    player.stamina = player.maxStamina;   // 【fix176】开发者模式：耐力常满（血量仍和普通模式一样）
+    player.stamina = player.maxStamina;   // 耐力常满（血量仍和普通模式一样）
     recomputeStats();
     floatText('开发者模式已开启', '#c9a8ff');
-    showOverlay('开发者模式\n\n· 金币：无限（999999）\n· 耐力：常满\n· 生命：和普通模式一样（不会变强）\n\n退出后会把进入前的金币原样还给你。', 6);   // 【fix176】说明写清楚
+    // 【fix632·2026-12-04·用户："开发者模式进入后，文字显示：金币999999，耐力常满就行"】
+    // 原来一段四行说明又长又挡视线，精简成一行核心信息。
+    showOverlay('开发者模式\n\n金币 999999　·　耐力常满', 6);
+    try { saveGame(); } catch (e) {}   // 【fix633】立刻把 devGold 写进存档
   } else {
-    // 【fix15】退出还原：金币回到进入前的数量（技能等级保留，方便继续看高等级数值）
-    // 【fix40 清理】删掉了恒为假的 devModeSpBackup 还原分支（见 4447 行说明）。
-    if (devModeGoldBackup !== null) { gold = devModeGoldBackup; devModeGoldBackup = null; }
+    // 【fix633】优先用持久化备份还原（刷新/读档后也有效）；只有内存备份时兜底。
+    if (typeof PROGRESS.devGold === 'number') { gold = PROGRESS.devGold; PROGRESS.devGold = null; }
+    else if (devModeGoldBackup !== null) { gold = devModeGoldBackup; }
+    devModeGoldBackup = null;
     floatText('已退出开发者模式（金币已还原）', '#c9a8ff');
+    try { saveGame(); } catch (e) {}   // 还原后的金币立刻落盘
   }
   refreshDevBtnText();
   try { renderStats(); } catch (e) {}
@@ -4996,7 +4999,7 @@ function openDevPanel(focus) {
   const ok = document.getElementById('dvOk');
   const exitRow = document.getElementById('dvExitRow');
   if (devMode) {
-    if (desc) desc.textContent = '开发者模式已开启：无限金币、无限技能点，属性可加可减。';
+    if (desc) desc.textContent = '开发者模式已开启：金币 999999、耐力常满，人物属性与普通模式一致。';
     if (inp) inp.style.display = 'none';
     if (ok) ok.style.display = 'none';
     if (exitRow) exitRow.style.display = 'flex';
@@ -12705,7 +12708,7 @@ const _ropeFrom = new THREE.Vector3(0, 1, 0), _ropeTo = new THREE.Vector3();
 // 【fix567·2026-11-24·用户："手机上画质比较低，枪战的时候会很卡，有时候直接崩溃自动退出"】
 // gfx：画质档位。'auto' = 跟随自动降质（旧行为）；'low'/'mid'/'high' = 玩家手动锁定。
 // 手动锁定后 updateAutoQuality() 不再插手 —— 用户明确选了档位，就不该被系统偷偷改回去。
-const PROGRESS = { tankUnlocked: false, flightPass: false, devMode: false, signTheme: 0, firstPerson: false, vehicleFreeLook: false, motoJump: false, gfx: 'auto', invLost: false, showPerf: false, lookSens: 1 };   // 【fix63】开发者模式要能跨重启记住   // flightPass=永久往返机票（fix47）   // 【fix516】firstPerson=第一人称视角开关   // 【fix538】vehicleFreeLook=开车时能否自由拖动视角（默认关）   // 【fix539】motoJump=摩托车能否按空格跳跃（默认关）   // 【fix567】gfx=画质档位（auto/low/mid/high）   // 【fix576b】invLost=外族入侵时阵地失守（城市旗被恶魔旗换掉，下次打进攻战）   // 【fix622】showPerf=设置里的性能数据浮层开关（默认关）   // 【fix623】lookSens=视角/准星拖动灵敏度倍率（0.4~2，默认 1）
+const PROGRESS = { tankUnlocked: false, flightPass: false, devMode: false, signTheme: 0, firstPerson: false, vehicleFreeLook: false, motoJump: false, gfx: 'auto', invLost: false, showPerf: false, lookSens: 1, devGold: null };   // 【fix633】devGold=进入开发者模式前的金币（随存档持久化，退出/刷新都能还原）   // 【fix63】开发者模式要能跨重启记住   // flightPass=永久往返机票（fix47）   // 【fix516】firstPerson=第一人称视角开关   // 【fix538】vehicleFreeLook=开车时能否自由拖动视角（默认关）   // 【fix539】motoJump=摩托车能否按空格跳跃（默认关）   // 【fix567】gfx=画质档位（auto/low/mid/high）   // 【fix576b】invLost=外族入侵时阵地失守（城市旗被恶魔旗换掉，下次打进攻战）   // 【fix622】showPerf=设置里的性能数据浮层开关（默认关）   // 【fix623】lookSens=视角/准星拖动灵敏度倍率（0.4~2，默认 1）
 // 【fix623】视角/准星灵敏度的统一倍率。存档被手改坏时兜底回 1.0，避免拖动直接飞出去。
 function lookSensMul() {
   const v = Number(PROGRESS.lookSens);
@@ -16658,17 +16661,20 @@ function normalizeProgress(showHint) {
   player.level = Math.floor(saveNumber(player.level, 1, 1, 999));
   player.xp = saveNumber(player.xp, 0, 0, 1000000);
   // 【fix562·2026-11-22·用户："把每升一级所需要的经验变为原来的0.6倍，不然后期太难升了"】
-  // 公式基数 50 → 30（其余指数不变），所有等级所需经验正好是原来的 0.6 倍。
+  // 公式基数 50 → 30。
+  // 【fix637·2026-12-04·用户："把每升一级增加的所需经验大幅减少，不然升级太慢了"】
+  // 再降到基数 20、增长率 1.28 → 1.16：Lv.31 所需经验从 49365 降到约 2116，
+  // 高等级增长也明显放缓；老存档读档时会按新公式重算并补升（下面 while）。
   // 这里不再沿用存档里的旧 xpNeed，而是**按等级用新公式重算** —— 否则老存档会一直卡在旧的高额经验上，
   // 改了也感觉不到；重算后如果当前经验已经够，下面的 while 会立刻补升（并补发技能点）。
-  player.xpNeed = Math.min(1000000, Math.max(1, Math.round(30 * Math.pow(1.28, player.level - 1))));
+  player.xpNeed = Math.min(1000000, Math.max(1, Math.round(20 * Math.pow(1.16, player.level - 1))));
   player.skillPoints = Math.floor(saveNumber(player.skillPoints, 0, 0, 100000));
   let guard = 0;
   while (player.xp >= player.xpNeed && player.level < 999 && guard < 1000) {
     player.xp -= player.xpNeed;
     player.level++;
     player.skillPoints++;
-    player.xpNeed = Math.min(1000000, Math.round(30 * Math.pow(1.28, player.level - 1)));
+    player.xpNeed = Math.min(1000000, Math.round(20 * Math.pow(1.16, player.level - 1)));
     if (showHint) {
       setHint('升级了！Lv.' + player.level + '，+1 技能点（左上角地图→人物加点）');
       // 【perf16】每升 1 级在人物身旁升起几圈金光（读档时的静默结算不会触发）
@@ -16680,7 +16686,7 @@ function normalizeProgress(showHint) {
     guard++;
   }
   if (player.level >= 999) {
-    player.xpNeed = Math.min(1000000, Math.round(30 * Math.pow(1.28, player.level - 1)));
+    player.xpNeed = Math.min(1000000, Math.round(20 * Math.pow(1.16, player.level - 1)));
     player.xp = Math.min(player.xp, player.xpNeed - 1);
     player.skillPoints = Math.min(player.skillPoints, 100000);
   } else if (guard >= 1000) {
@@ -19993,6 +19999,10 @@ function buildShopData() {
   // 武器
   SHOP_CATS[0].items = [];
   for (const key in WEAPONS) {
+    // 【fix636·2026-12-04·用户："把这个武器弄成只有开发者模式才能在商店显示"】
+    // 奇袭万花筒是开发者/战场专属武器，普通模式商店里不再出现；
+    // 已经合成永久版的玩家不受影响（ownedWeapons 保留，背包里仍可装备）。
+    if (key === 'magic' && !isDevOn()) continue;
     const w = WEAPONS[key];
     const owned = ownedWeapons.includes(key);
     const equipped = currentWeapon === key;
@@ -21341,7 +21351,7 @@ const _fbGeo = new THREE.SphereGeometry(1, 10, 8);
 const _ringGeo = new THREE.RingGeometry(0.72, 1, 24);
 function spawnFireball(x, y, z, r0, r1, dur, color) {
   // 【fix607·性能】手机端火球 22→12：加色半透明大球是纯填充率开销，叠多了直接压垮 GPU。
-  const cap = isMobile ? 12 : 30;   // 【fix418】齐发四发需要十几个火球，原来 5 个上限把前面的顶掉了
+  const cap = isMobile ? ((typeof invasionActive !== 'undefined' && invasionActive) ? 8 : 12) : 30;   // 【fix633】战斗中再降：加色半透明大球叠画是填充率大户
   if (_fireballs.length >= cap) { const o = _fireballs.shift(); scene.remove(o.m); o.m.material.dispose(); }
 const mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
   const m = new THREE.Mesh(_fbGeo, mat);
@@ -21351,7 +21361,7 @@ const mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opaci
 }
 function spawnShockRing(x, y, z, r0, r1, dur, color) {
   // 【fix607·性能】手机端冲击波环 14→8：大面积双面加色贴地圆环，填充率同样很贵。
-  const cap = isMobile ? 8 : 18;   // 【fix418】冲击波上限同步放大
+  const cap = isMobile ? ((typeof invasionActive !== 'undefined' && invasionActive) ? 5 : 8) : 18;   // 【fix633】战斗中再降：大面积加色贴地圆环填充率很贵
   if (_fireballs.length >= cap) { const o = _fireballs.shift(); scene.remove(o.m); o.m.material.dispose(); }
 const mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
   const m = new THREE.Mesh(_ringGeo, mat);
@@ -22093,7 +22103,7 @@ const TRACER_UP = new THREE.Vector3(0, 1, 0);
 // 【fix607·性能】手机端 60→24：每条 stream 弹道是 head+halo+beam+3~5 颗光珠（约 5~8 次 draw call），
 // 真机枪战时同屏 20+ 条 = 一两百次 draw call，3D 耗时被顶上 21ms（用户实测战斗 16fps）。
 // 上限收到 24 条后最坏情况也只有原来 1/3 的调用量，密集弹幕视觉差异很小（本来就是 0.3s 就消失的曳光）。
-const TRACER_CAP = isMobile ? 24 : 100;           // 【fix581】轨迹变长后略提上限，仍远低于粒子上限
+const TRACER_CAP = isMobile ? 16 : 100;           // 【fix633】手机 24→16：每条曳光弹=头+晕+束+珠 多次透明绘制，24 条叠画把 GPU 填充率压到个位数
 const _tracerPools = { single: [], stream: [], rocket: [], __beads: [] };
 var _tracerGeos = null, _tracerMats = null;
 function tracerKind(w) {
@@ -22287,9 +22297,15 @@ function updateTracers(dt) {
     const len = Math.hypot(dx, dy, dz);
     if (len > 0.02) {
       tr.beam.visible = true;
-      tr.beam.scale.y = len;
-      tr.beam.position.set((tr.sx + ex) / 2, (tr.sy + ey) / 2, (tr.sz + ez) / 2);
-      tr.beam.quaternion.setFromUnitVectors(_tFrom, _tTo.set(dx / len, dy / len, dz / len));
+      // 【fix633】手机端长弹道只画枪口前 56m：180m 全束是透明长圆柱，十几条叠画是填充率杀手；
+      // 远端在屏上只有几个像素，截短肉眼无感，方向与落点仍由弹头（走完全程）读出。
+      let visLen = len;
+      if (isMobile && len > 56) visLen = 56;
+      const ux = dx / len, uy = dy / len, uz = dz / len;   // 方向归一化（始终用全长）
+      tr.beam.scale.y = visLen;
+      // 束锚在枪口、指向目标：截短时从枪口往目标方向量 visLen/2
+      tr.beam.position.set(tr.sx + ux * visLen * 0.5, tr.sy + uy * visLen * 0.5, tr.sz + uz * visLen * 0.5);
+      tr.beam.quaternion.setFromUnitVectors(_tFrom, _tTo.set(ux, uy, uz));
     } else {
       tr.beam.visible = false;
     }
@@ -25050,11 +25066,14 @@ function inv588MagicCandidates(px, pz, range) {
   for (const v of residents) {
     if (!v.alive) continue;
     if (invasionActive && !v.isInvader) continue;
-    add(v, 'r', 0.95, terrainHeight(v.x, v.z) + 1.05, false);
+    // 【fix634·2026-12-04·用户："万花筒的子弹里，好像只有火箭弹对人物有伤害"】
+    // 实测伤害链路本身正常，问题是人的命中半宽只有 0.95m、非火箭溅射只有 3.2m，
+    // 13 条扇形弹道大部分擦边而过，看起来就像"只有火箭弹有用"。半宽放到 1.15m。
+    add(v, 'r', 1.15, terrainHeight(v.x, v.z) + 1.05, false);
   }
   for (const c of cops) {
     if (!c.alive || invasionActive) continue;
-    add(c, 'c', 0.95, terrainHeight(c.x, c.z) + 1.05, false);
+    add(c, 'c', 1.15, terrainHeight(c.x, c.z) + 1.05, false);
   }
   for (const v of cars) {
     if (!v || v.exploded) continue;
@@ -25110,7 +25129,8 @@ function inv588MagicHitScan(px, pz, dx, dz, range, muzzleY, slope, cand) {
 function inv588MagicBlast(tx, tz, R, dmg, rocket, ty) {
   const apply = (o, k, dist) => {
     if (!o) return;
-    const fall = 1 - dist / (R * 1.6);
+    // 【fix634】衰减 R*1.6 → R*2.0；【fix635】再放到 R*2.4，擦边也能打出有效伤害
+    const fall = 1 - dist / (R * 2.4);
     if (fall <= 0) return;
     const d = Math.max(1, Math.round(dmg * fall));
     if (k === 'r') {
@@ -25218,16 +25238,16 @@ function inv588MagicVolley(w) {
   // 摊平的纸扇。这里给每条弹道补一个 v（俯仰）散布，纵向幅度只有横向的约 1/3，
   // 扇面有一点厚度、更"立"，但整体仍然保持扁平散射，不打乱命中判定。
   const specs = [
-    { k: 'rifle',   d: 16, s: -0.090, v: -0.030, r: 170, rkt: false },
-    { k: 'smg',     d: 10, s: -0.062, v: -0.022, r: 140, rkt: false },
-    { k: 'minigun', d: 11, s: -0.025, v: -0.012, r: 150, rkt: false },
-    { k: 'rifle',   d: 16, s: -0.035, v:  0.000, r: 178, rkt: false },
-    { k: 'smg',     d: 10, s:  0.000, v:  0.006, r: 145, rkt: false },
-    { k: 'rifle',   d: 16, s:  0.030, v:  0.014, r: 178, rkt: false },
-    { k: 'shotgun', d: 20, s:  0.055, v:  0.022, r: 95,  rkt: false },
-    { k: 'minigun', d: 11, s:  0.080, v:  0.030, r: 150, rkt: false },
-    { k: 'smg',     d: 10, s:  0.105, v:  0.038, r: 140, rkt: false },
-    { k: 'rifle',   d: 16, s:  0.130, v:  0.046, r: 170, rkt: false },
+    { k: 'rifle',   d: 32, s: -0.090, v: -0.030, r: 170, rkt: false },
+    { k: 'smg',     d: 22, s: -0.062, v: -0.022, r: 140, rkt: false },
+    { k: 'minigun', d: 24, s: -0.025, v: -0.012, r: 150, rkt: false },
+    { k: 'rifle',   d: 32, s: -0.035, v:  0.000, r: 178, rkt: false },
+    { k: 'smg',     d: 22, s:  0.000, v:  0.006, r: 145, rkt: false },
+    { k: 'rifle',   d: 32, s:  0.030, v:  0.014, r: 178, rkt: false },
+    { k: 'shotgun', d: 34, s:  0.055, v:  0.022, r: 95,  rkt: false },
+    { k: 'minigun', d: 24, s:  0.080, v:  0.030, r: 150, rkt: false },
+    { k: 'smg',     d: 22, s:  0.105, v:  0.038, r: 140, rkt: false },
+    { k: 'rifle',   d: 32, s:  0.130, v:  0.046, r: 170, rkt: false },
     { k: 'rocket',  d: 48, s:  0.075, v:  0.018, r: 185, rkt: true  }
   ];
   // 【fix593·2026-11-30·用户："奇袭万花筒有散弹枪的子弹么，没有的话加上"】
@@ -25239,7 +25259,7 @@ function inv588MagicVolley(w) {
     if (sp.k !== 'shotgun') { volley.push(sp); continue; }
     for (let i = 0; i < 3; i++) {
       // 【fix614】三颗霰弹再各自±0.010 的微小俯仰，让近处弹幕不是完全共面
-      volley.push({ k: 'shotgun', d: 20, s: sp.s + (i - 1) * 0.042, v: sp.v + (i - 1) * 0.010, r: 60, rkt: false });
+      volley.push({ k: 'shotgun', d: 34, s: sp.s + (i - 1) * 0.042, v: sp.v + (i - 1) * 0.010, r: 60, rkt: false });
     }
   }
   // 【2026-12-02·fix610·用户："第一人称的万花筒太闪太多，把视野全挡住了"】
@@ -25249,7 +25269,11 @@ function inv588MagicVolley(w) {
   //   ② 每条弹道都在枪口 1m 处喷 2 颗 0.09m 的方块粒子，13 条 = 26 颗糊在镜头上。
   // 现在：霰弹改用细单线（'pistol'），第一人称不喷枪口粒子、命中火花也减半。
   const _fpMagic = !!(typeof PROGRESS !== 'undefined' && PROGRESS.firstPerson && state === 'walk');
+  // 【fix633】手机端视觉降载：13 条弹道的命中/伤害全部保留（DPS / 手感不变），但曳光弹只画一半
+  // （火箭弹必画，给爆炸反馈）。万花筒满屏光柱本就看不清每条，少画一半透明绘制直降，GPU 回暖。
+  let _mvIdx = 0;
   for (const sp of volley) {
+    const _drawTracer = !isMobile || sp.rkt || (_mvIdx % 2 === 0);
     const a = baseA + sp.s + (Math.random() - 0.5) * (sp.k === 'shotgun' ? 0.030 : 0.022);
     const dx = Math.sin(a), dz = Math.cos(a);
     let travel = sp.r * (0.82 + Math.random() * 0.18);
@@ -25268,7 +25292,7 @@ function inv588MagicVolley(w) {
     const _visY0 = my + _vOff * 0.6;
     let _visTy = hit ? (ty + _vOff * Math.min(hd, 60)) : (my + (magicSlope + _vOff) * travel);
     if (_visTy < _endGround) _visTy = _endGround;
-    spawnTracer(px + dx * 0.6, _visY0, pz + dz * 0.6, tx, _visTy, tz, sp.k === 'shotgun' ? 'pistol' : sp.k, sp.rkt ? 0.5 : 0.34);
+    if (_drawTracer) spawnTracer(px + dx * 0.6, _visY0, pz + dz * 0.6, tx, _visTy, tz, sp.k === 'shotgun' ? 'pistol' : sp.k, sp.rkt ? 0.5 : 0.34);
     // 第一人称枪口贴脸：不再生成枪口火花
     if (!_fpMagic) spawnBurst(px + dx * 1.0, pz + dz * 1.0, sp.rkt ? 0xff9944 : 0xffee88, sp.rkt ? 5 : 2, my);
     const flight = Math.max(0.04, Math.min(0.9, hd / 210));
@@ -25277,7 +25301,8 @@ function inv588MagicVolley(w) {
         spawnBurst(tx, tz, 0xffdd66, sp.rkt ? (_fpMagic ? 8 : 18) : (_fpMagic ? 2 : 5));
         if (sp.rkt) { try { spawnFireball(tx, ty + 0.5, tz, 0.9, 4.2, 0.4, 0xffaa44); } catch (e) {} }
         // 【fix600】霰弹命中后的溅射半径也从 3.2 收到 2.2，避免一颗弹丸刮到一大片。
-        const R = sp.rkt ? 6.5 : (sp.k === 'shotgun' ? 2.2 : 3.2);
+        // 【fix634】非火箭溅射 3.2→4.2、霰弹 2.2→3.0，让扇形弹道擦边也能刮到人
+        const R = sp.rkt ? 6.5 : (sp.k === 'shotgun' ? 3.0 : 4.2);
         // 【fix605】入侵期间对敌伤害 ×1.8，解决城市路人 40~70 HP、外敌 130/200 HP
         // 导致同一把武器在战场“力不从心”的问题；城市里仍是原伤害。
         const dmg = sp.d * inv588AtkMul() * inv588MagicDmgMul();
@@ -25286,6 +25311,7 @@ function inv588MagicVolley(w) {
         inv588MagicBlast(tx, tz, R, dmg, sp.rkt, ty);
       } catch (e) {}
     });
+    _mvIdx++;
   }
 }
 
@@ -29190,8 +29216,8 @@ function drawAvatar() {
 function renderStats() {
   const xpEl = document.getElementById('statsXp'), list = document.getElementById('statsList');
   if (!xpEl || !list) return;
-  xpEl.textContent = '等级 Lv.' + player.level + '　·　技能点 ' + player.skillPoints + '　·　经验 ' + player.xp + '/' + player.xpNeed +
-    (devMode ? '　·　开发者模式（可加可减）' : '');
+  // 【fix632】开发者模式不再在属性面板上做任何特殊标记，和普通模式完全一致
+  xpEl.textContent = '等级 Lv.' + player.level + '　·　技能点 ' + player.skillPoints + '　·　经验 ' + player.xp + '/' + player.xpNeed;
   // 基础数值区
   const base = document.getElementById('statsBase');
   if (base) {
@@ -29232,10 +29258,9 @@ function renderStats() {
   let html = '';
   for (const sk of SKILLS) {
     const cur = player[sk.key] || 0;
-    // Task #11：开发者模式放开 10 点上限，方便核对"加到很高时加成还合不合理"
-    // 【2026-12-02·fix610·用户："开发者模式下这些可以随意加点，不受等级限制，不用技能点"】
-    // 开发者模式 cap 放到 99，且加点不扣技能点（buySkill 里同步处理）。
-    const cap = devMode ? 99 : sk.max;
+    // 【fix632·2026-12-04·用户："开发者模式下的人物属性面板和普通模式保持一致"】
+    // 取消开发者模式的 99 上限，统一用技能自身的 max（和普通模式同一套规则）。
+    const cap = sk.max;
     const maxed = cur >= cap, afford = player.skillPoints > 0 && !maxed;
     const now = skillGain(sk, cur);
     const next = maxed ? 0 : skillGain(sk, cur + 1) - now;
@@ -29255,33 +29280,25 @@ function renderStats() {
     const head = '<div class="st-info"><span class="st-name">' + sk.name + '　' + cur + '/' + cap + '</span>' +
       '<span class="st-desc">' + preview + '</span>' +
       '<span class="st-desc">' + detail + '</span></div>';
-    if (devMode) {
-      // 开发者模式：加 / 减 两个按钮都能点（正常模式只能加，不能退点）
-      html += '<div class="st-row">' + head +
-        '<span class="st-btn ' + (cur > 0 ? '' : 'dis') + '" data-skill="' + sk.key + '" data-act="down">减</span>' +
-        '<span class="st-btn ' + (maxed ? 'dis' : '') + '" data-skill="' + sk.key + '" data-act="up">加</span></div>';
-    } else {
-      html += '<div class="st-row">' + head +
-        '<span class="st-btn ' + (maxed ? 'max' : (afford ? '' : 'dis')) + '" data-skill="' + sk.key + '">' +
-        (maxed ? '已满' : (afford ? '升级' : '缺技能点')) + '</span></div>';
-    }
+    // 【fix632】不再区分开发者模式：统一只显示普通模式的「升级 / 已满 / 缺技能点」按钮
+    html += '<div class="st-row">' + head +
+      '<span class="st-btn ' + (maxed ? 'max' : (afford ? '' : 'dis')) + '" data-skill="' + sk.key + '">' +
+      (maxed ? '已满' : (afford ? '升级' : '缺技能点')) + '</span></div>';
   }
   list.innerHTML = html;
   list.querySelectorAll('[data-skill]').forEach(el => {
     const k = el.getAttribute('data-skill');
     const act = el.getAttribute('data-act');
-    if (devMode && act === 'down') el.addEventListener('click', () => devSkillDown(k));
-    else el.addEventListener('click', () => buySkill(k));
+    el.addEventListener('click', () => buySkill(k));   // 【fix632】不再有「减」按钮
   });
   drawAvatar();
 }
 function buySkill(key) {
   const sk = SKILLS.find(s => s.key === key); if (!sk) return;
-  // Task #11：开发者模式突破 10 点上限（上限 99），好核对高加点时的加成曲线
-  // 【fix610】开发者模式：cap 99、不检查技能点、不扣技能点（用户要求随意加点）
-  const cap = devMode ? 99 : sk.max;
+  // 【fix632】开发者模式与普通模式同一套加点规则：技能自身上限、检查并扣技能点
+  const cap = sk.max;
   if (player[sk.key] >= cap) return;
-  if (!devMode && player.skillPoints <= 0) { setHint('技能点不足，去击杀敌人升级'); return; }
+  if (player.skillPoints <= 0) { setHint('技能点不足，去击杀敌人升级'); return; }
   // 【2026-10-13】加点前先记下"这一行到底会改哪个数值、加完变成多少"。
   // 用户报"我升的是耐力，生命还是会加"—— 数值逻辑本身没串（加耐力 maxHp 恒为 65，
   // 已用探针验证），真正的问题是面板只写"当前 +56% · 下一级 +8%"，
@@ -29289,7 +29306,7 @@ function buySkill(key) {
   // 现在每次加点都用 setHint 明说："耐力上限 2→3　耐力 106 → 111"。
   const _label = SK_OF_LABEL[sk.of] || sk.name;
   const _before = statValueOf(sk.of);
-  if (!devMode) player.skillPoints--;   // 【fix610】开发者模式不扣技能点
+  player.skillPoints--;   // 【fix632】开发者模式也正常扣技能点，与普通模式一致
   player[sk.key]++;
   recomputeStats();
   achUnlock('stronger');       // 【fix507】俺变得更强壮了：第一次用升级点升级属性
@@ -32390,12 +32407,17 @@ function saveGame() {
       sHpRegen: player.sHpRegen, sStamRegen: player.sStamRegen, sDrive: player.sDrive, sAccel: player.sAccel
     },
     position: { x: person.position.x, y: person.position.y, z: person.position.z, angle: personAngle.v },
-    gold, heat, wanted, wantedDecay,
+    // 【fix633·2026-12-04·用户："退出开发者模式后金币还是那么多"】
+    // 根因：开发者模式下 gold=999999 被原样写进存档；读档恢复 devMode 时又把 999999 当成
+    // "进入前金币"备份，退出自然还原成 999999。
+    // 修复：开发者模式下存档写进入前的金币（PROGRESS.devGold），不写 999999。
+    gold: (devMode && typeof PROGRESS.devGold === 'number') ? PROGRESS.devGold : gold,
+    heat, wanted, wantedDecay,
     currentWeapon, ownedWeapons: ownedWeapons.slice(), ownedClothes: ownedClothes.slice(),
     equippedClothes: equippedClothes.slice(),   // 2026-10-13：穿戴状态也要存
     ownedCars: ownedCars.slice(),
     ammo: { ...ammoCount }, missions: { ...missions }, drivingId: state === 'drive' && currentCar ? currentCar.saveId : null,
-    progress: { tankUnlocked: !!PROGRESS.tankUnlocked, flightPass: !!PROGRESS.flightPass, devMode: !!PROGRESS.devMode, firstPerson: !!PROGRESS.firstPerson, vehicleFreeLook: !!PROGRESS.vehicleFreeLook, motoJump: !!PROGRESS.motoJump, gfx: PROGRESS.gfx || 'auto', invLost: !!PROGRESS.invLost, showPerf: !!PROGRESS.showPerf, lookSens: lookSensMul() },
+    progress: { tankUnlocked: !!PROGRESS.tankUnlocked, flightPass: !!PROGRESS.flightPass, devMode: !!PROGRESS.devMode, devGold: (typeof PROGRESS.devGold === 'number' ? PROGRESS.devGold : null), firstPerson: !!PROGRESS.firstPerson, vehicleFreeLook: !!PROGRESS.vehicleFreeLook, motoJump: !!PROGRESS.motoJump, gfx: PROGRESS.gfx || 'auto', invLost: !!PROGRESS.invLost, showPerf: !!PROGRESS.showPerf, lookSens: lookSensMul() },
     achv: { done: ACHY.done, count: ACHY.count, folkSeen: ACHY.folkSeen, tpFree: ACHY.tpFree },   // 【fix507】成就进度持久化
     inventory: { medkit: invCount('medkit'), stamkit: invCount('stamkit'), atkpack: invCount('atkpack'), defpack: invCount('defpack'),
                  magicshard: invCount('magicshard'), magicammo: invCount('magicammo') },   // 【fix564/fix589/fix595】背包消耗品+万花筒材料
@@ -32523,7 +32545,7 @@ function restoreSaveGame() {
   currentWeapon = WEAPONS[data.currentWeapon] && ownedWeapons.includes(data.currentWeapon) ? data.currentWeapon : 'fist';
   if (data.missions) { missions.baseIntro = !!data.missions.baseIntro; missions.tankGate = typeof data.missions.tankGate === 'string' ? data.missions.tankGate : !!data.missions.tankGate; }
   // 解锁状态（坦克使用权等）
-  if (data.progress) { PROGRESS.tankUnlocked = !!data.progress.tankUnlocked; if (data.progress.flightPass !== undefined) PROGRESS.flightPass = !!data.progress.flightPass; if (data.progress.devMode !== undefined) PROGRESS.devMode = !!data.progress.devMode; if (data.progress.firstPerson !== undefined) PROGRESS.firstPerson = !!data.progress.firstPerson; if (data.progress.vehicleFreeLook !== undefined) PROGRESS.vehicleFreeLook = !!data.progress.vehicleFreeLook; if (data.progress.motoJump !== undefined) PROGRESS.motoJump = !!data.progress.motoJump; if (typeof data.progress.gfx === 'string' && /^(auto|low|mid|high)$/.test(data.progress.gfx)) PROGRESS.gfx = data.progress.gfx; if (data.progress.invLost !== undefined) PROGRESS.invLost = !!data.progress.invLost; if (data.progress.showPerf !== undefined) PROGRESS.showPerf = !!data.progress.showPerf; if (data.progress.lookSens !== undefined) PROGRESS.lookSens = saveNumber(data.progress.lookSens, 1, 0.4, 2); try { if (PROGRESS.devMode && typeof setDevMode === 'function') setDevMode(true); } catch (e) {} }   // 【fix47】永久往返机票也要能存下来　【fix63】开发者模式跨重启保留（用户要求不要默认自动退出）　【fix516】第一人称视角跨重启保留　【fix538】车辆自由视角
+  if (data.progress) { PROGRESS.tankUnlocked = !!data.progress.tankUnlocked; if (data.progress.flightPass !== undefined) PROGRESS.flightPass = !!data.progress.flightPass; if (data.progress.devMode !== undefined) PROGRESS.devMode = !!data.progress.devMode; if (typeof data.progress.devGold === 'number') PROGRESS.devGold = data.progress.devGold; else if (PROGRESS.devMode) PROGRESS.devGold = 0; /* fix633 旧存档无 devGold：退出归零，不把 999999 当备份 */ if (data.progress.firstPerson !== undefined) PROGRESS.firstPerson = !!data.progress.firstPerson; if (data.progress.vehicleFreeLook !== undefined) PROGRESS.vehicleFreeLook = !!data.progress.vehicleFreeLook; if (data.progress.motoJump !== undefined) PROGRESS.motoJump = !!data.progress.motoJump; if (typeof data.progress.gfx === 'string' && /^(auto|low|mid|high)$/.test(data.progress.gfx)) PROGRESS.gfx = data.progress.gfx; if (data.progress.invLost !== undefined) PROGRESS.invLost = !!data.progress.invLost; if (data.progress.showPerf !== undefined) PROGRESS.showPerf = !!data.progress.showPerf; if (data.progress.lookSens !== undefined) PROGRESS.lookSens = saveNumber(data.progress.lookSens, 1, 0.4, 2); try { if (PROGRESS.devMode && typeof setDevMode === 'function') setDevMode(true); } catch (e) {} }   // 【fix47】永久往返机票也要能存下来　【fix63】开发者模式跨重启保留（用户要求不要默认自动退出）　【fix516】第一人称视角跨重启保留　【fix538】车辆自由视角
   // 【fix507】成就进度恢复（静默，不重复发奖）
   try {
     if (data.achv) {
@@ -41075,7 +41097,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.44' +
+    'FPS ' + _dbgFps + ' v1.0.45' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
