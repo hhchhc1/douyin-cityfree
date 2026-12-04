@@ -40996,7 +40996,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.40' +
+    'FPS ' + _dbgFps + ' v1.0.41' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +

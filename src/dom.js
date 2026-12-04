@@ -1827,7 +1827,9 @@ function install(G, sys, ui, mainCanvasEl) {
     if (contentH > linesH) top += (contentH - linesH) / 2;
     hctx.textBaseline = 'middle';
     var sh = parseShadow(cs.textShadow);
-    if (sh) {
+    // 【fix629】手机端完全不吃文字阴影：fix591 只把模糊半径设 0，但 (0,2px) 的**偏移**仍在，
+    // 真机上表现为"黄字后面还叠一层黑字"。用户明确要求去掉，这里直接跳过阴影设置。
+    if (sh && !G.__cfLowHud) {
       hctx.shadowColor = cssColor(sh.color);
       // 【fix591】手机上把文字阴影的模糊半径去掉、只保留偏移：阴影模糊是 2D 画布里最贵的操作之一，
       // 整屏几十处文字每帧都做会直接吃掉十几毫秒；保留偏移仍能保证亮天空下的可读性。
