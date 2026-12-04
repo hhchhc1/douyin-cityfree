@@ -202,6 +202,18 @@
       </div>
       <p class="set-desc set-dim">选择会随存档一起保存；第三人称是默认背后的跟随视角。</p>
     </div>
+    <!-- 【fix623·2026-12-04·用户："设置里边增加一个调灵敏度的选项"】
+         根因：视角拖动和准星拖动的比例写死在 LOOK_SENS / AIM_* 常量里，玩家没法按手感调。
+         修复：设置面板加滑块，统一乘到视角拖动、车辆自由视角、坦克/直升机瞄准和准星拖动上，并存进存档。 -->
+    <div class="set-sec">
+      <h4>🎯 灵敏度</h4>
+      <p class="set-desc">调<b>拖动视角/准星</b>的快慢：手机滑屏幕、电脑右键拖视角、长按攻击键拖准星都会跟着变。数值越大，手指动一点转得越多。</p>
+      <div class="set-range-row">
+        <input class="set-range" id="setLookSens" type="range" min="0.4" max="2" step="0.1" value="1">
+        <span class="set-range-val" id="setLookSensVal">1.0×</span>
+      </div>
+      <p class="set-desc set-dim">默认 1.0×；0.4× 更稳、2.0× 更快。选择会随存档保存。</p>
+    </div>
     <!-- 【fix538·2026-11-18·用户："设置里加一个是否开启车辆视角可拖动，默认不开"】 -->
     <div class="set-sec">
       <h4>🚗 车辆视角拖动</h4>

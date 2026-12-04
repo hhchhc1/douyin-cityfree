@@ -12684,7 +12684,13 @@ const _ropeFrom = new THREE.Vector3(0, 1, 0), _ropeTo = new THREE.Vector3();
 // 【fix567·2026-11-24·用户："手机上画质比较低，枪战的时候会很卡，有时候直接崩溃自动退出"】
 // gfx：画质档位。'auto' = 跟随自动降质（旧行为）；'low'/'mid'/'high' = 玩家手动锁定。
 // 手动锁定后 updateAutoQuality() 不再插手 —— 用户明确选了档位，就不该被系统偷偷改回去。
-const PROGRESS = { tankUnlocked: false, flightPass: false, devMode: false, signTheme: 0, firstPerson: false, vehicleFreeLook: false, motoJump: false, gfx: 'auto', invLost: false, showPerf: false };   // 【fix63】开发者模式要能跨重启记住   // flightPass=永久往返机票（fix47）   // 【fix516】firstPerson=第一人称视角开关   // 【fix538】vehicleFreeLook=开车时能否自由拖动视角（默认关）   // 【fix539】motoJump=摩托车能否按空格跳跃（默认关）   // 【fix567】gfx=画质档位（auto/low/mid/high）   // 【fix576b】invLost=外族入侵时阵地失守（城市旗被恶魔旗换掉，下次打进攻战）   // 【fix622】showPerf=设置里的性能数据浮层开关（默认关）
+const PROGRESS = { tankUnlocked: false, flightPass: false, devMode: false, signTheme: 0, firstPerson: false, vehicleFreeLook: false, motoJump: false, gfx: 'auto', invLost: false, showPerf: false, lookSens: 1 };   // 【fix63】开发者模式要能跨重启记住   // flightPass=永久往返机票（fix47）   // 【fix516】firstPerson=第一人称视角开关   // 【fix538】vehicleFreeLook=开车时能否自由拖动视角（默认关）   // 【fix539】motoJump=摩托车能否按空格跳跃（默认关）   // 【fix567】gfx=画质档位（auto/low/mid/high）   // 【fix576b】invLost=外族入侵时阵地失守（城市旗被恶魔旗换掉，下次打进攻战）   // 【fix622】showPerf=设置里的性能数据浮层开关（默认关）   // 【fix623】lookSens=视角/准星拖动灵敏度倍率（0.4~2，默认 1）
+// 【fix623】视角/准星灵敏度的统一倍率。存档被手改坏时兜底回 1.0，避免拖动直接飞出去。
+function lookSensMul() {
+  const v = Number(PROGRESS.lookSens);
+  if (!isFinite(v) || v <= 0) return 1;
+  return Math.max(0.4, Math.min(2, v));
+}
 // 黑帮大本营固定站岗成员（addBlackHQ 填充；任务二统计剩余人数用）
 const GANG_HQ_GUARDS = [];
 // 黑帮站岗成员的统一制服色（比纯黑亮，保证在深色豪宅/石板上能看清轮廓）
@@ -18259,18 +18265,18 @@ function applyAimDrag(dx, dy) {
     // 炮口朝 (cos,-sin) 偏 —— 正好落在屏幕左边。所以手指右拖必须用**减号**才是"往右瞄"。
     // 【fix532】坦克灵敏度减半：用户"坦克的准星灵敏度太高"，炮塔比手指快一截。
     const _vAimSens = (typeof currentCar !== 'undefined' && currentCar && currentCar.isTank) ? 0.5 : 1;
-    vehAimYaw = THREE.MathUtils.clamp(vehAimYaw - dx * AIM_DRAG_SENS * _vAimSens, -0.85, 0.85);
-    vehAimPitch = THREE.MathUtils.clamp(vehAimPitch - dy * AIM_DRAG_SENS * _vAimSens, VEH_AIM_PITCH_MIN, VEH_AIM_PITCH_MAX);
+    vehAimYaw = THREE.MathUtils.clamp(vehAimYaw - dx * AIM_DRAG_SENS * _vAimSens * lookSensMul(), -0.85, 0.85);
+    vehAimPitch = THREE.MathUtils.clamp(vehAimPitch - dy * AIM_DRAG_SENS * _vAimSens * lookSensMul(), VEH_AIM_PITCH_MIN, VEH_AIM_PITCH_MAX);
   } else if (state === 'walk') {
     // 【2026-10-13】长按开火键拖动 = **直接移动屏幕上的准星光标**（aimCurX/Y）。
     // 不再走 walkAimYaw/walkAimPitch 那套"角度偏移"，因为现在准星是屏幕空间的实体光标，
     // 弹道由它的反投影决定，两者必须共用同一个量，否则又会"准星和弹道对不上"。
     // 同时保留原来的"视角跟随"：手指拖动时镜头也跟着转，手感不变。
     const YAW_VIEW = 0.62;
-    camYaw  -= dx * LOOK_SENS * YAW_VIEW;
-    camPitch = THREE.MathUtils.clamp(camPitch + dy * LOOK_SENS * YAW_VIEW, -0.7, 1.2);
-    aimCurX += dx * AIM_CUR_SENS_DRAG;
-    aimCurY += dy * AIM_CUR_SENS_DRAG;
+    camYaw  -= dx * LOOK_SENS * lookSensMul() * YAW_VIEW;
+    camPitch = THREE.MathUtils.clamp(camPitch + dy * LOOK_SENS * lookSensMul() * YAW_VIEW, -0.7, 1.2);
+    aimCurX += dx * AIM_CUR_SENS_DRAG * lookSensMul();
+    aimCurY += dy * AIM_CUR_SENS_DRAG * lookSensMul();
     clampAimCursor();
   }
 }
@@ -18393,9 +18399,9 @@ addEventListener('touchmove', e => {
       // 【fix538】开关打开时，驾驶中滑动屏幕空白处 = 自由看四周（和步行同手感）。
       // 炮塔/机头瞄准仍然走"长按攻击键拖动"（applyAimDrag），两套手势不冲突。
       if (state === 'drive' && currentCar && PROGRESS.vehicleFreeLook) {
-        vehCamYaw = normAngle(vehCamYaw - (t.clientX - lookLX) * LOOK_SENS);
+        vehCamYaw = normAngle(vehCamYaw - (t.clientX - lookLX) * LOOK_SENS * lookSensMul());
         vehCamPitch = Math.max(VEH_CAM_PITCH_MIN, Math.min(VEH_CAM_PITCH_MAX,
-          vehCamPitch + (t.clientY - lookLY) * LOOK_SENS));
+          vehCamPitch + (t.clientY - lookLY) * LOOK_SENS * lookSensMul()));
       } else if (canVehicleAim()) {
         // 坦克/直升机：滑动 = 转动炮塔/机头去瞄准（上下左右都能动），相机本身不动
         // 【fix532·2026-11-18·用户："手机版直升机按住机枪键左右调整准星是反的"】
@@ -18403,20 +18409,20 @@ addEventListener('touchmove', e => {
         // 屏幕右向量是 (-cos,0,sin)，vehAimYaw 加号会让炮口往屏幕左边偏。这里改回减号。
         // 坦克再乘 0.5：用户反馈"坦克准星灵敏度太高"。
         const _vAimSens = (currentCar && currentCar.isTank) ? 0.5 : 1;
-        vehAimYaw -= (t.clientX - lookLX) * LOOK_SENS * _vAimSens;
+        vehAimYaw -= (t.clientX - lookLX) * LOOK_SENS * lookSensMul() * _vAimSens;
         vehAimYaw = Math.max(-VEH_AIM_YAW_MAX, Math.min(VEH_AIM_YAW_MAX, vehAimYaw));
         vehAimPitch = Math.max(VEH_AIM_PITCH_MIN, Math.min(VEH_AIM_PITCH_MAX,
-          vehAimPitch - (t.clientY - lookLY) * LOOK_SENS * _vAimSens));   // 上滑 = 往上瞄
+          vehAimPitch - (t.clientY - lookLY) * LOOK_SENS * lookSensMul() * _vAimSens));   // 上滑 = 往上瞄
       } else {
-        camYaw -= (t.clientX - lookLX) * LOOK_SENS;          // 左右滑动：水平转视角
-        camPitch = Math.max(-0.7, Math.min(1.2, camPitch + (t.clientY - lookLY) * LOOK_SENS));   // 上下滑动：俯仰（上滑抬头）
+        camYaw -= (t.clientX - lookLX) * LOOK_SENS * lookSensMul();          // 左右滑动：水平转视角
+        camPitch = Math.max(-0.7, Math.min(1.2, camPitch + (t.clientY - lookLY) * LOOK_SENS * lookSensMul()));   // 上下滑动：俯仰（上滑抬头）
         // 【2026-10-13 用户要求】滑动屏幕也要能调准星 → 同向推动准星光标。
         // 这样"滑动转视角"和"长按开火键调准星"两种手势都能移动准星，
         // 且弹道由准星反投影得到，天然"指哪打哪"。
         // 符号：手指向右拖(dx>0) → 准星向右(aimCurX+)；手指向下拖(dy>0) → 准星向下(aimCurY+)。
         if (state === 'walk') {
-          aimCurX += (t.clientX - lookLX) * AIM_CUR_SENS_SLIDE;
-          aimCurY += (t.clientY - lookLY) * AIM_CUR_SENS_SLIDE;
+          aimCurX += (t.clientX - lookLX) * AIM_CUR_SENS_SLIDE * lookSensMul();
+          aimCurY += (t.clientY - lookLY) * AIM_CUR_SENS_SLIDE * lookSensMul();
           clampAimCursor();
         }
       }
@@ -18476,12 +18482,12 @@ addEventListener('mousemove', e => {
   // 【fix538】开车 + 开了"车辆视角可拖动"：改写相对车头的偏移。
   // 不能直接改 camYaw —— 相机每帧都会用 currentCar.angle + vehCamYaw 覆盖它。
   if (state === 'drive' && currentCar && PROGRESS.vehicleFreeLook) {
-    vehCamYaw = normAngle(vehCamYaw + dx * LOOK_SENS);
-    vehCamPitch = THREE.MathUtils.clamp(vehCamPitch + dy * LOOK_SENS, VEH_CAM_PITCH_MIN, VEH_CAM_PITCH_MAX);
+    vehCamYaw = normAngle(vehCamYaw + dx * LOOK_SENS * lookSensMul());
+    vehCamPitch = THREE.MathUtils.clamp(vehCamPitch + dy * LOOK_SENS * lookSensMul(), VEH_CAM_PITCH_MIN, VEH_CAM_PITCH_MAX);
   } else {
     // 【旧分支 fix33】左右翻转：用户实测右键拖动"上下对、左右反"，改用加号（向右拖 → 视角向右转）。
-    camYaw  += dx * LOOK_SENS;                                   // 左右拖动：水平转视角
-    camPitch = THREE.MathUtils.clamp(camPitch + dy * LOOK_SENS, -0.7, 1.2);  // 上下拖动：俯仰（上拖抬头）
+    camYaw  += dx * LOOK_SENS * lookSensMul();                                   // 左右拖动：水平转视角
+    camPitch = THREE.MathUtils.clamp(camPitch + dy * LOOK_SENS * lookSensMul(), -0.7, 1.2);  // 上下拖动：俯仰（上拖抬头）
   }
   pcLookLX = e.clientX; pcLookLY = e.clientY;
 });
@@ -24842,6 +24848,7 @@ function attack() {
   // 【足球】比赛进行中：攻击键不再挥拳/开枪，改由 updateSoccer 接管「踢球」，
   // 否则在球场上按攻击键会一边开枪一边踢球，既破坏比赛也容易误伤刚召来的队友。
   if (typeof SOC !== 'undefined' && SOC && SOC.active) return;
+  _combatUntil = performance.now() + 2200;   // 【fix626】开火后 2.2 秒内按战斗负载收紧可见半径
   // 驾驶状态下：直升机/坦克可以射击
   if (state === 'drive' && currentCar) {
     if (currentCar.isHelicopter || currentCar.isTank) {
@@ -25000,7 +25007,48 @@ function inv588MagicDmgMul() {
   // 战场上万花筒和城市里打人用同一套伤害。命中链路（fix606 的枪口→瞄准点斜率）保留不变。
   return 1;
 }
-function inv588MagicHitScan(px, pz, dx, dz, range, muzzleY, slope) {
+// 【fix626·2026-12-04·用户："战斗时帧率不稳，有时候降到个位数。卡住"】
+// 根因：inv588MagicHitScan() 每次调用都全量遍历 residents/cops/cars/traffic/policeCars
+// （约 300 个对象），每条还要 terrainHeight() + hasLineOfSight3D()；万花筒一次齐射 13 条、
+// fireCd 0.09（约 11 次/秒），等于每秒 4 万多次全量扫描，手机 CPU 直接被打爆。
+// 修复：一次齐射先预筛一次射程内候选目标，13 条弹道共用同一份列表，扫描量降到 1/13。
+// 候选只按距离粗筛，命中判定/高度容差/遮挡检测全部保持原样，手感与伤害不变。
+function inv588MagicCandidates(px, pz, range) {
+  const out = [];
+  const add = (o, k, w, cy, air) => {
+    if (!o) return;
+    const dx = o.x - px, dz = o.z - pz;
+    if (dx * dx + dz * dz > (range + 6) * (range + 6)) return;
+    out.push({ o: o, k: k, w: w, cy: cy, air: air });
+  };
+  for (const v of residents) {
+    if (!v.alive) continue;
+    if (invasionActive && !v.isInvader) continue;
+    add(v, 'r', 0.95, terrainHeight(v.x, v.z) + 1.05, false);
+  }
+  for (const c of cops) {
+    if (!c.alive || invasionActive) continue;
+    add(c, 'c', 0.95, terrainHeight(c.x, c.z) + 1.05, false);
+  }
+  for (const v of cars) {
+    if (!v || v.exploded) continue;
+    const cy = (v.group && v.group.position) ? v.group.position.y + 1.2 : terrainHeight(v.x, v.z) + 1.2;
+    add(v, 'car', (v.radius || 1.6) + (v.isHelicopter ? 2.0 : 0.5), cy, !!v.isHelicopter);
+  }
+  for (const v of traffic) {
+    if (!v || v.exploded) continue;
+    add(v, 'car', (v.radius || 1.6) + 0.5, terrainHeight(v.x, v.z) + 1.2, false);
+  }
+  for (const v of policeCars) {
+    if (!v || v.exploded) continue;
+    add(v, 'car', (v.radius || 1.6) + 0.5, terrainHeight(v.x, v.z) + 1.2, false);
+  }
+  if (typeof milHeli !== 'undefined' && milHeli && !milHeli.exploded) {
+    add(milHeli, 'heli', 4.8, milHeli.y, true);
+  }
+  return out;
+}
+function inv588MagicHitScan(px, pz, dx, dz, range, muzzleY, slope, cand) {
   const my = (typeof muzzleY === 'number') ? muzzleY : 1.35;
   const sl = (typeof slope === 'number') ? slope : 0;
   let best = null, bd = range;
@@ -25025,32 +25073,11 @@ function inv588MagicHitScan(px, pz, dx, dz, range, muzzleY, slope) {
     }
     bd = t; best = { k: k, o: o, t: t, cy: cy };
   };
-  for (const v of residents) {
-    if (!v.alive) continue;
-    if (invasionActive && !v.isInvader) continue;   // 任务中友军不挡万花筒弹道
-    test(v, 'r', 0.95, terrainHeight(v.x, v.z) + 1.05, false);
-  }
-  for (const c of cops) {
-    if (!c.alive || invasionActive) continue;       // 任务中警察是友军，不挡弹
-    test(c, 'c', 0.95, terrainHeight(c.x, c.z) + 1.05, false);
-  }
-  for (const v of cars) {
-    if (!v || v.exploded) continue;
-    const cy = (v.group && v.group.position) ? v.group.position.y + 1.2 : terrainHeight(v.x, v.z) + 1.2;
-    // 飞碟/直升机：按空中目标扫描，弹道高度跟准星俯仰走。
-    test(v, 'car', (v.radius || 1.6) + (v.isHelicopter ? 2.0 : 0.5), cy, !!v.isHelicopter);
-  }
-  for (const v of traffic) {
-    if (!v || v.exploded) continue;
-    test(v, 'car', (v.radius || 1.6) + 0.5, terrainHeight(v.x, v.z) + 1.2, false);
-  }
-  for (const v of policeCars) {
-    if (!v || v.exploded) continue;
-    test(v, 'car', (v.radius || 1.6) + 0.5, terrainHeight(v.x, v.z) + 1.2, false);
-  }
-  // 军方直升机是独立对象，不在 cars 里；单独按 3D 空中目标扫描。
-  if (typeof milHeli !== 'undefined' && milHeli && !milHeli.exploded) {
-    test(milHeli, 'heli', 4.8, milHeli.y, true);
+  // 【fix626】优先用齐射级预筛候选；没有候选（外部单独调用）时才退回全量扫描。
+  const list = cand || inv588MagicCandidates(px, pz, range);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    test(e.o, e.k, e.w, e.cy, e.air);
   }
   return best;
 }
@@ -25132,6 +25159,7 @@ function inv588MagicVolley(w) {
   }
   const aim = aimDirection();
   const px = person.position.x, pz = person.position.z, my = (person.position.y || 0) + 1.35;
+  const _magicCand = inv588MagicCandidates(px, pz, 190);   // 【fix626】一次齐射只预筛一次，13 条弹道共用
   const baseA = Math.atan2(aim.x, aim.z);
   // 【2026-11-30·fix605·用户："万花筒不能打天上的东西，比如直升飞机就打不到"】
   // 原来万花筒只用水平方向 aim.x/aim.z，弹道永远贴在 1.35m，空中目标根本进不了判定。
@@ -25201,7 +25229,7 @@ function inv588MagicVolley(w) {
     let travel = sp.r * (0.82 + Math.random() * 0.18);
     // 【fix599】不再只扫 INVADERS：统一扫描人/警察/车/敌方坦克/飞碟。
     // 【fix605】带上枪口高度和俯仰斜率，空中目标/越战壕射击都走 3D 弹道。
-    const hit = inv588MagicHitScan(px, pz, dx, dz, travel, my, magicSlope);
+    const hit = inv588MagicHitScan(px, pz, dx, dz, travel, my, magicSlope, _magicCand);
     const hd = hit ? hit.t : travel;
     const tx = hit ? hit.o.x : px + dx * travel;
     const tz = hit ? hit.o.z : pz + dz * travel;
@@ -32341,7 +32369,7 @@ function saveGame() {
     equippedClothes: equippedClothes.slice(),   // 2026-10-13：穿戴状态也要存
     ownedCars: ownedCars.slice(),
     ammo: { ...ammoCount }, missions: { ...missions }, drivingId: state === 'drive' && currentCar ? currentCar.saveId : null,
-    progress: { tankUnlocked: !!PROGRESS.tankUnlocked, flightPass: !!PROGRESS.flightPass, devMode: !!PROGRESS.devMode, firstPerson: !!PROGRESS.firstPerson, vehicleFreeLook: !!PROGRESS.vehicleFreeLook, motoJump: !!PROGRESS.motoJump, gfx: PROGRESS.gfx || 'auto', invLost: !!PROGRESS.invLost, showPerf: !!PROGRESS.showPerf },
+    progress: { tankUnlocked: !!PROGRESS.tankUnlocked, flightPass: !!PROGRESS.flightPass, devMode: !!PROGRESS.devMode, firstPerson: !!PROGRESS.firstPerson, vehicleFreeLook: !!PROGRESS.vehicleFreeLook, motoJump: !!PROGRESS.motoJump, gfx: PROGRESS.gfx || 'auto', invLost: !!PROGRESS.invLost, showPerf: !!PROGRESS.showPerf, lookSens: lookSensMul() },
     achv: { done: ACHY.done, count: ACHY.count, folkSeen: ACHY.folkSeen, tpFree: ACHY.tpFree },   // 【fix507】成就进度持久化
     inventory: { medkit: invCount('medkit'), stamkit: invCount('stamkit'), atkpack: invCount('atkpack'), defpack: invCount('defpack'),
                  magicshard: invCount('magicshard'), magicammo: invCount('magicammo') },   // 【fix564/fix589/fix595】背包消耗品+万花筒材料
@@ -32469,7 +32497,7 @@ function restoreSaveGame() {
   currentWeapon = WEAPONS[data.currentWeapon] && ownedWeapons.includes(data.currentWeapon) ? data.currentWeapon : 'fist';
   if (data.missions) { missions.baseIntro = !!data.missions.baseIntro; missions.tankGate = typeof data.missions.tankGate === 'string' ? data.missions.tankGate : !!data.missions.tankGate; }
   // 解锁状态（坦克使用权等）
-  if (data.progress) { PROGRESS.tankUnlocked = !!data.progress.tankUnlocked; if (data.progress.flightPass !== undefined) PROGRESS.flightPass = !!data.progress.flightPass; if (data.progress.devMode !== undefined) PROGRESS.devMode = !!data.progress.devMode; if (data.progress.firstPerson !== undefined) PROGRESS.firstPerson = !!data.progress.firstPerson; if (data.progress.vehicleFreeLook !== undefined) PROGRESS.vehicleFreeLook = !!data.progress.vehicleFreeLook; if (data.progress.motoJump !== undefined) PROGRESS.motoJump = !!data.progress.motoJump; if (typeof data.progress.gfx === 'string' && /^(auto|low|mid|high)$/.test(data.progress.gfx)) PROGRESS.gfx = data.progress.gfx; if (data.progress.invLost !== undefined) PROGRESS.invLost = !!data.progress.invLost; if (data.progress.showPerf !== undefined) PROGRESS.showPerf = !!data.progress.showPerf; try { if (PROGRESS.devMode && typeof setDevMode === 'function') setDevMode(true); } catch (e) {} }   // 【fix47】永久往返机票也要能存下来　【fix63】开发者模式跨重启保留（用户要求不要默认自动退出）　【fix516】第一人称视角跨重启保留　【fix538】车辆自由视角
+  if (data.progress) { PROGRESS.tankUnlocked = !!data.progress.tankUnlocked; if (data.progress.flightPass !== undefined) PROGRESS.flightPass = !!data.progress.flightPass; if (data.progress.devMode !== undefined) PROGRESS.devMode = !!data.progress.devMode; if (data.progress.firstPerson !== undefined) PROGRESS.firstPerson = !!data.progress.firstPerson; if (data.progress.vehicleFreeLook !== undefined) PROGRESS.vehicleFreeLook = !!data.progress.vehicleFreeLook; if (data.progress.motoJump !== undefined) PROGRESS.motoJump = !!data.progress.motoJump; if (typeof data.progress.gfx === 'string' && /^(auto|low|mid|high)$/.test(data.progress.gfx)) PROGRESS.gfx = data.progress.gfx; if (data.progress.invLost !== undefined) PROGRESS.invLost = !!data.progress.invLost; if (data.progress.showPerf !== undefined) PROGRESS.showPerf = !!data.progress.showPerf; if (data.progress.lookSens !== undefined) PROGRESS.lookSens = saveNumber(data.progress.lookSens, 1, 0.4, 2); try { if (PROGRESS.devMode && typeof setDevMode === 'function') setDevMode(true); } catch (e) {} }   // 【fix47】永久往返机票也要能存下来　【fix63】开发者模式跨重启保留（用户要求不要默认自动退出）　【fix516】第一人称视角跨重启保留　【fix538】车辆自由视角
   // 【fix507】成就进度恢复（静默，不重复发奖）
   try {
     if (data.achv) {
@@ -33472,9 +33500,20 @@ var _cpuEco = (typeof _cpuEco === 'undefined') ? 0 : _cpuEco;   // 0=正常 / 1=
 // 现在 0.92/0.86 基本看不出来，只作为最后手段。
 // 【fix569】自动省电从 0.86 再收到 0.72（人 216m / 车 288m），手动低画质 0.56（人 168m / 车 224m）。
 // 之前 0.86 几乎没减少 draw call，玩家自然感觉"降质了还是卡"。
+// 【fix626】战斗高负载判定：入侵战场、3 星以上通缉、或玩家正在开火（attack() 每次续期）。
+// 只在手机上用于收紧可见半径，桌面保持原样，避免影响观感。
+var _combatUntil = 0;
+function combatHeavy() {
+  if (typeof invasionActive !== 'undefined' && invasionActive) return true;
+  if (typeof wanted !== 'undefined' && wanted >= 3) return true;
+  return performance.now() < _combatUntil;
+}
 function ecoCullScale() {
   const e = perfEco();
-  return e >= 3 ? 0.56 : (e >= 2 ? 0.72 : (e === 1 ? 0.92 : 1));
+  const base = e >= 3 ? 0.56 : (e >= 2 ? 0.72 : (e === 1 ? 0.92 : 1));
+  // 战斗时再收一档：人 300→234m、车 400→312m（在夜雾里肉眼几乎看不出），draw call 明显下降。
+  if (isMobile && combatHeavy()) return base * 0.78;
+  return base;
 }
 // 省电模式下允许像素比再往下探一点，但**绝不下探到 0.62**：
 // 实测降到 0.62 帧率并没有变好（瓶颈不在填充率），只换来一片模糊。
@@ -33505,37 +33544,33 @@ function updateAutoQuality() {
   //   而帧率一点没变好（说明瓶颈不在填充率），玩家只看到"又糊、人走近才出现"。
   // 现在：**只有真的低于 28fps 才降质**；回到 34fps 就升回来。
   // 中间 28~34fps 是缓冲带，不动作 —— 避免在临界点反复横跳。
-  if (fps < (isMobile ? 38 : 28)) {   // 【fix589】手机 30fps 体感就已经"卡"，阈值 28→38
+  // 【fix626】战斗短促且掉帧极深，旧逻辑要连续 3 秒 <28fps 才降质，往往还没动手战斗已经卡完了。
+  // 现在 <30fps 连续 2 秒就降，Severe(<18fps) 一步到底并直接进省电档。
+  if (fps < 30) {
     _qBad++; _qGood = 0;
-    if (_qBad >= 3) {          // 连续 3 个 1 秒窗都低于阈值才动手（偶发掉帧不降质）
-      // 【fix589】30~38fps 这一段先只走「省电档」（收窄 AI 半径/减少同屏对象），不动分辨率：
-      // 用户明确反馈"降分辨率还是很卡还更糊"，说明瓶颈在 CPU 不在填充率。
-      if (isMobile && fps >= 30 && _cpuEco < 2) {
-        _cpuEco++;
-        _qBad = 0; _qCooldownUntil = now + 7000;
-        try { setHint('已开启「省电模式」：减少同屏对象以保流畅'); } catch (e) {}
-        return;
-      }
+    if (_qBad >= 2) {          // 连续 2 个 1 秒窗低于 30fps 就动手
       const prMin = ecoPixelMin();
       if (pixelRatio > prMin + 0.01) {
         // 【fix569】renderer.setPixelRatio() 会重建 WebGL  drawing buffer，手机上单次就能卡 100~300ms。
         // 旧逻辑每次只降 0.12、冷却 4 秒 → 从 1.25 掉到 0.9 要连续重建 3 次，玩家感觉就是"一卡一卡的"。
         // 现在 Severe（<16fps）一步到底；【fix570】普通掉帧 0.18 → 0.14：
         // 既然下限已经抬到 1.0，就不必一掉帧先砍一大块清晰度，优先靠同时推进的 CPU 省电档保帧率。
-        const target = Math.max(prMin, pixelRatio - (fps < 16 ? 0.5 : 0.14));
+        const target = Math.max(prMin, pixelRatio - (fps < 18 ? 0.55 : 0.2));
         pixelRatio = target;
         try { renderer.setPixelRatio(pixelRatio); } catch (e) {}
-        if (_cpuEco < 2) _cpuEco++;
-        _qBad = 0; _qSharp = 0; _qCooldownUntil = now + 9000;
+        if (fps < 18) _cpuEco = Math.min(2, _cpuEco + 2); else if (_cpuEco < 2) _cpuEco++;
+        _qBad = 0; _qSharp = 0; _qCooldownUntil = now + 5000;
         try { setHint('帧率偏低，已降低分辨率并减少同屏对象'); } catch (e) {}
       } else if (_cpuEco < 2) {
         // 分辨率已经到底了还在卡 → 进入省电模式：收窄远景 + 减少 AI/粒子/灯光
         _cpuEco++;
-        _qBad = 0; _qCooldownUntil = now + 7000;
+        _qBad = 0; _qCooldownUntil = now + 4000;
         try { setHint(_cpuEco === 1 ? '已开启「省电模式」：减少同屏对象以保帧率' : '已开启「省电模式」：进一步减负'); } catch (e) {}
       }
     }
   } else if (fps >= (isMobile ? 44 : 34)) {      // 回升阈值必须高于降级阈值，否则会在 34~38 之间反复横跳
+    // 【fix626】战斗中不升质：刚降下来又爬回去会造成反复卡顿
+    if (combatHeavy()) { _qGood = 0; _qSharp = 0; return; }
     _qGood++; _qBad = 0;
     // 【fix567】跑得很快且分辨率已经顶到上限 → 把上限往上抬一档。
     // 手机上 dpr 普遍 2.5~3，1.25 只相当于物理像素的 40%，看着确实糊；
@@ -40771,7 +40806,7 @@ const frameLoop = () => {
   // 【fix622】debug=1 时每 3 秒用 gl.finish() 采一次 GPU 真实耗时：
   // 3D 那行只是 CPU 提交耗时，只有 finish 才能看出"到底是不是 GPU 画不完"。
   const _gpuNow = performance.now();
-  if (debugHudEnabled() && _gpuNow - _gpuSampleAt > 3000) {
+  if ((_dbgQueryOn() || PROGRESS.showPerf) && _gpuNow - _gpuSampleAt > 3000) {
     _gpuSampleAt = _gpuNow;
     const _gt0 = performance.now();
     renderer.render(scene, camera);
@@ -40790,6 +40825,8 @@ const frameLoop = () => {
 // ===== 调试 HUD（URL 加 ?debug=1，或设置里打开「显示性能数据」才显示：FPS/渲染调用/三角形/可见人数）=====
 // 【fix622·2026-12-04·用户："在设置里边加一个显示这种数据的按钮"】根因：原来只有 URL 参数能开这层数据，
 // 玩家进游戏后无法自行开启；修复：把 PROGRESS.showPerf 纳入显示条件，保留 ?debug=1 的老入口。
+// 【fix624·2026-12-04·用户："这个数据稍微往下移或者字再小一点，不要遮住小地图"】根因：浮层固定 top:8px，
+// 正好压在左上角小地图上；修复：按小地图实际底边动态下移 8px，并把字号/内边距收小一点。
 let _dbgHud = null, _dbgLast = 0, _dbgFrames = 0, _dbgFps = 0, _dbgRPrev = 0, _dbgShown = false;
 // 【fix624】上游把「debug=1」的启动参数入口删了，只剩设置开关；测试仍需用 API 参数开面板，
 // 这里补一个缓存判断（小游戏没有地址栏，只能问启动参数），不重复调原生层。
@@ -40807,8 +40844,15 @@ function updateDebugHud() {
   if (!PROGRESS.showPerf && !_dbgQueryOn() && !/[?&]debug(=|&|$)/.test(location.search || '')) { if (_dbgHud && _dbgShown) { _dbgHud.style.display = 'none'; _dbgShown = false; } return; }
   if (!_dbgHud) {
     _dbgHud = document.createElement('div');
-    _dbgHud.style.cssText = 'position:fixed;top:8px;left:8px;z-index:99999;color:#0f0;font:12px/1.6 monospace;background:rgba(0,0,0,.6);padding:6px 9px;border-radius:5px;pointer-events:none;white-space:pre;';
+    _dbgHud.style.cssText = 'position:fixed;top:130px;left:8px;z-index:99999;color:#0f0;font:11px/1.45 monospace;background:rgba(0,0,0,.6);padding:5px 8px;border-radius:5px;pointer-events:none;white-space:pre;';
     document.body.appendChild(_dbgHud);
+  }
+  // 小地图位置可被玩家自定义，按它的实际底边避让；同时夹在视口内，避免跑到屏幕外。
+  const _mmEl = document.getElementById('minimap');
+  if (_mmEl) {
+    const _r = _mmEl.getBoundingClientRect();
+    const _top = Math.min(Math.max(8, Math.ceil(_r.bottom + 8)), Math.max(8, innerHeight - 120));
+    if (_dbgHud._mmTop !== _top) { _dbgHud.style.top = _top + 'px'; _dbgHud._mmTop = _top; }
   }
   // 【fix622】只在显示状态变化时写 style：shim 里每次写 style 都会 VERSION++ →
   // 原来每帧一行 style.display='block' 就等于每帧把 HUD 标脏，白白多出一次 39ms 的重绘。
@@ -40881,7 +40925,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.38' +
+    'FPS ' + _dbgFps + ' v1.0.39' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
@@ -41265,6 +41309,31 @@ function setPerf(on) {
   if (_pb) _pb.addEventListener('click', () => setPerf(!PROGRESS.showPerf));
 }
 syncPerfBtn();
+// 【fix623】视角/准星灵敏度滑块：拖动中只更新数值，松手后才写存档，避免高频 localStorage
+function syncLookSensRow() {
+  const el = document.getElementById('setLookSens');
+  const lab = document.getElementById('setLookSensVal');
+  const v = lookSensMul();
+  if (el && Number(el.value) !== v) el.value = String(v);
+  if (lab) lab.textContent = v.toFixed(1) + '×';
+}
+function setLookSens(v, save) {
+  const n = Number(v);
+  PROGRESS.lookSens = (isFinite(n) && n > 0) ? Math.max(0.4, Math.min(2, n)) : 1;
+  syncLookSensRow();
+  if (save !== false) {
+    try { saveGame(); } catch (e) {}
+    try { setHint('视角/准星灵敏度：' + lookSensMul().toFixed(1) + '×'); } catch (e) {}
+  }
+}
+{
+  const _ls = document.getElementById('setLookSens');
+  if (_ls) {
+    _ls.addEventListener('input', () => setLookSens(_ls.value, false));
+    _ls.addEventListener('change', () => setLookSens(_ls.value, true));
+  }
+}
+syncLookSensRow();
 // ==================== 【fix567】画质档位 ====================
 // 用户反馈："手机上画质比较低，枪战很卡，有时候直接崩溃自动退出"。
 // 三个抱怨其实是一件事的两面：分辨率越高越清楚，但也越吃 GPU 填充率。
@@ -41330,7 +41399,7 @@ function syncLayoutModeTabs() {
   if (!layoutEditing) layoutEditMode = getCurMode();
   document.querySelectorAll('#layoutModeRow .mode-tab').forEach(x => x.classList.toggle('active', x.getAttribute('data-m') === layoutEditMode));
 }
-document.getElementById('settingsBtn').addEventListener('click', () => { document.getElementById('setPanel').style.display = 'block'; syncLayoutModeTabs(); syncViewModeButtons(); try { syncVehLookBtn(); } catch (e) {} try { syncMotoJumpBtn(); } catch (e) {} try { syncPerfBtn(); } catch (e) {} try { syncGfxRow(); } catch (e) {} });
+document.getElementById('settingsBtn').addEventListener('click', () => { document.getElementById('setPanel').style.display = 'block'; syncLayoutModeTabs(); syncViewModeButtons(); try { syncVehLookBtn(); } catch (e) {} try { syncMotoJumpBtn(); } catch (e) {} try { syncPerfBtn(); } catch (e) {} try { syncLookSensRow(); } catch (e) {} try { syncGfxRow(); } catch (e) {} });
 // 【fix180】设置面板里的开发者入口
 const _setDevBtn = document.getElementById('setDevBtn');
 if (_setDevBtn) _setDevBtn.addEventListener('click', () => { try { openDevPanel(true); } catch (e) {} });
