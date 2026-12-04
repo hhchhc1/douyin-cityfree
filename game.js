@@ -80,6 +80,18 @@ mainCanvas.getBoundingClientRect = mainCanvas.getBoundingClientRect || function 
   return { left: 0, top: 0, right: sys.windowWidth, bottom: sys.windowHeight, width: sys.windowWidth, height: sys.windowHeight };
 };
 
+// 启动封面必须先于 HUD 和同步建城上屏；主画布仍保持 WebGL，不创建 2D context。
+var bootSplash = null;
+try {
+  bootSplash = require('./src/bootSplash.js').create(G, tt, mainCanvas, sys);
+  if (bootSplash) {
+    G.__cfBootStage = bootSplash.stage;
+    G.__cfBootFinish = bootSplash.finish;
+  }
+} catch (eBoot) {
+  console.error('[boot] 启动封面失败，继续进入游戏', eBoot && eBoot.message, eBoot && eBoot.stack);
+}
+
 var dom = null;
 try {
   var uiData = require('./ui/huddata.js');
@@ -173,17 +185,27 @@ try {
   mark(10, 'offscreen webgl ' + G.__cfDiag.glOff);
 } catch (e) { mark(10, 'probe fail ' + (e && e.message)); }
 
-mark(8, 'require main');
-try {
-  require('./src/main.js');
-  mark(9, 'main ok');
-} catch (e) {
-  mark(9, 'main fail ' + (e && e.message));
-  console.error('[boot] 游戏主逻辑失败', e && e.message, e && e.stack);
-}
+var mainRequired = false;
+function runMain() {
+  if (mainRequired) return;
+  mainRequired = true;
+  mark(8, 'require main');
+  try {
+    require('./src/main.js');
+    mark(9, 'main ok');
+  } catch (e) {
+    mark(9, 'main fail ' + (e && e.message));
+    console.error('[boot] 游戏主逻辑失败', e && e.message, e && e.stack);
+  }
 
-G.__cfDiag.glMain = !!(mainCanvas.getContext && mainCanvas.getContext('webgl'));
-mark(11, 'main webgl ' + G.__cfDiag.glMain);
+  G.__cfDiag.glMain = !!(mainCanvas.getContext && mainCanvas.getContext('webgl'));
+  mark(11, 'main webgl ' + G.__cfDiag.glMain);
+  // 主循环已启动；封面模块再等两帧释放资源，由正常 3D + HUD 接替画面。
+  if (bootSplash) bootSplash.finish();
+}
+// 海报或回退背景真正上屏后再跑同步主逻辑；封面自身失败也不能阻断游戏。
+if (bootSplash) bootSplash.ready(runMain);
+else runMain();
 
 if (typeof tt.onHide === 'function') tt.onHide(function () {
   // 切后台时把还按着的手指全部补发 touchend，避免回来时摇杆/视角卡在按住状态

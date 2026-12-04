@@ -353,6 +353,8 @@ scene.add(stars);
 const moon = new THREE.Mesh(new THREE.SphereGeometry(22, 16, 12), new THREE.MeshBasicMaterial({ color: 0xdfe6f0, fog: false, transparent: true }));
 moon.visible = false; scene.add(moon);
 
+// 【fix643】启动页：同步建城期间在稳定阶段主动刷新，避免只有第一帧海报后长时间静止。
+try { if (window.__cfBootStage) window.__cfBootStage(1, renderer); } catch (eBoot1) {}
 // ========== 地形 / 城市 ==========
 const HALF = 500, CITY = 200, ROAD = 9;     // 世界半径、城市核心半径、道路宽度（扩大版图）
 const ISLAND_X = 0, ISLAND_Z = HALF - 30, ISLAND_R = 85, ISLAND_WALK_R = 90;
@@ -41028,7 +41030,6 @@ const frameLoop = () => {
   if (!_lightsCapped) {
     _lightsCapped = true;
     try { capSceneLights(); } catch (eL) {}
-    try { initSplash(); } catch (eSp) {}
     // 【fix623】车辆零件合并：真机 1317 次 draw call 里 566 次来自车辆（上游新加的
     // 警用/军用载具没走 makeCar 的顶点色合并），每次调用的固定开销约 36µs → 光车辆就 20ms。
     try { mergeLateVehicleParts(); } catch (eM) {}
@@ -41043,11 +41044,7 @@ const frameLoop = () => {
   // 【fix622】debug=1 时每 3 秒用 gl.finish() 采一次 GPU 真实耗时：
   // 3D 那行只是 CPU 提交耗时，只有 finish 才能看出"到底是不是 GPU 画不完"。
   const _gpuNow = performance.now();
-  // 【fix631】启动封面期间只画海报，不画 3D/不触发 HUD（dom.js 里按 __cfSplashOn 跳过）
-  if (splashOn) {
-    try { renderer.render(splashScene, splashCam); } catch (eS2) {}
-    if (performance.now() - splashT0 > 2000) { splashOn = false; window.__cfSplashOn = false; }
-  } else if ((_dbgQueryOn() || PROGRESS.showPerf) && _gpuNow - _gpuSampleAt > 3000) {
+  if ((_dbgQueryOn() || PROGRESS.showPerf) && _gpuNow - _gpuSampleAt > 3000) {
     _gpuSampleAt = _gpuNow;
     const _gt0 = performance.now();
     renderer.render(scene, camera);
@@ -41121,39 +41118,6 @@ function mergeLateVehicleParts() {
   }
   S.vcMerged = (S.vcMerged || 0) + made;
   S.vcCars = (S.vcCars || 0) + touched;
-}
-// ===== 【fix631】启动封面海报：首帧把 images/splash.png 铺满屏幕，1.6 秒后自动进入游戏 =====
-// 用独立的正交场景 + 全屏四边形渲染，不依赖 DOM 垫片的图片支持；cover 模式铺满不拉伸。
-let splashOn = false, splashT0 = 0, splashScene = null, splashCam = null, splashInited = false;
-function initSplash() {
-  if (splashInited) return;
-  splashInited = true;
-  try {
-    const img = (typeof tt !== 'undefined' && tt.createImage) ? tt.createImage() : new Image();
-    img.onload = () => {
-      try {
-        const tex = new THREE.Texture(img);
-        tex.needsUpdate = true;
-        tex.minFilter = THREE.LinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        splashScene = new THREE.Scene();
-        splashCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
-          new THREE.MeshBasicMaterial({ map: tex, depthTest: false, depthWrite: false }));
-        // cover：按屏幕/图片宽高比补到铺满，不拉伸（宽屏时裁上下，窄屏时裁左右）
-        const ar = (window.innerWidth || 1) / (window.innerHeight || 1);
-        const iar = (img.width || 1) / (img.height || 1);
-        const k = iar / ar;
-        if (k < 1) mesh.scale.set(1, 1 / k, 1); else mesh.scale.set(k, 1, 1);
-        splashScene.add(mesh);
-        splashT0 = performance.now();
-        splashOn = true;
-        window.__cfSplashOn = true;
-      } catch (eS1) { splashOn = false; window.__cfSplashOn = false; }
-    };
-    img.onerror = () => { splashOn = false; window.__cfSplashOn = false; };
-    img.src = 'images/splash.png';
-  } catch (eS0) { splashOn = false; window.__cfSplashOn = false; }
 }
 // ===== 调试 HUD（URL 加 ?debug=1，或设置里打开「显示性能数据」才显示：FPS/渲染调用/三角形/可见人数）=====
 // 【fix622·2026-12-04·用户："在设置里边加一个显示这种数据的按钮"】根因：原来只有 URL 参数能开这层数据，
@@ -41258,7 +41222,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.48' +
+    'FPS ' + _dbgFps + ' v1.0.49' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
@@ -41302,6 +41266,7 @@ function updateRaceCdHud() {
 // 所以第一次显示时才现场编译着色器 + 上传 GPU —— 那一帧就会明显卡一下（之后有缓存就不卡了）。
 // three.js 的 renderer.compile() 用 scene.traverse（**包含隐藏对象**）把场景里所有材质
 // 提前编译好。放在主循环启动前，正好落在加载画面里，玩家感觉不到。
+try { if (window.__cfBootStage) window.__cfBootStage(2, renderer); } catch (eBoot2) {}
 try { renderer.compile(scene, camera); } catch (e) { console.warn('[precompile]', e); }
 // ========== 【2026-10-21·fix38】手机 HUD 按钮布局自定义（位置 / 大小） ==========
 // 用户要求："除了人物属性，再弄一个设置，设置里边可以调整手机界面的那些按钮的位置
@@ -41767,6 +41732,7 @@ loadBtnLayout(); applyBtnLayout(); applyJoyLayout();
 // ③ 车载音乐：musicEl 原来第一次上车才 new Audio() + 设 src，移动端首次 play() 要现建
 //    媒体管线（下载/解码/混音图），主线程卡一下。加载阶段就建好并 load() 预解码
 //    （只加载不播放，不需要用户手势；首次上车 playNextMusic 直接复用它）。
+try { if (window.__cfBootStage) window.__cfBootStage(3, renderer); } catch (eBoot3) {}
 try {
   const _pwTrash = [];
   for (const heavy of [false, true]) {
@@ -41921,6 +41887,7 @@ try {
   } catch (e) { try { console.error('[zzLights]', e); } catch (e2) {} }
 })();
 try{setTimeout(function(){try{var _a=[];scene.traverse(function(o){if(o.isMesh)_a.push(o);});var _n=0;for(var _i=0;_i<_a.length;_i++){var _m=_a[_i];if(!_m.visible)continue;var _b=new THREE.Box3().setFromObject(_m);var _w=_b.max.x-_b.min.x,_d=_b.max.z-_b.min.z,_h=_b.max.y-_b.min.y,_cx=(_b.min.x+_b.max.x)/2,_cz=(_b.min.z+_b.max.z)/2;if(((_w>90&&_h<0.8&&_b.min.y>0.5&&_b.max.y<3.2)||((_w>10&&_w<90&&_d>12&&_d<90&&_h<1.6&&_b.min.y>-1&&_b.max.y<2.6)||(_w>20&&_d>8&&_h<3.0&&_b.min.y>0.6&&_b.max.y<3.2)||(_w>100&&_d<12&&_h<2.6&&_b.min.y>2.4&&_b.max.y<6.6)))&&_cz>-200&&_cz<-55&&Math.abs(_cx-2025)<175){_m.visible=false;_n++;}}window.__SLAB_N=_n;var _pn=0;for(var _j=0;_j<_a.length;_j++){var _r=_a[_j];try{var _g=_r.geometry&&_r.geometry.parameters?(_r.geometry.parameters.width)||0:0;var _dp=_r.geometry&&_r.geometry.parameters?(_r.geometry.parameters.depth)||0:0;if(_dp>300&&_g>=3&&_g<=16){var _mm=_r.material;if(Array.isArray(_mm)){for(var _k=0;_k<_mm.length;_k++){_mm[_k].polygonOffset=true;_mm[_k].polygonOffsetFactor=-10;_mm[_k].polygonOffsetUnits=-10;}}else if(_mm){_mm.polygonOffset=true;_mm.polygonOffsetFactor=-10;_mm.polygonOffsetUnits=-10;}_r.renderOrder=2;_pn++;}}catch(eX){}}var _g2=0;for(var _q=0;_q<_a.length;_q++){var _s=_a[_q];try{if(!_s.visible)continue;var _bb=new THREE.Box3().setFromObject(_s);var _ww=_bb.max.x-_bb.min.x,_dd=_bb.max.z-_bb.min.z,_hh=_bb.max.y-_bb.min.y;if(_ww>=15&&_dd>=8&&_hh<=3.6&&_bb.min.y>=0.25&&_bb.max.y<=3.8&&_bb.min.z>-210&&_bb.max.z>-40&&_bb.min.x<2260&&_bb.max.x>1890){_s.visible=false;_g2++;}}catch(eY){}}window.__SLAB_N=_n+_g2;var _g3=0;for(var _z=0;_z<_a.length;_z++){var _t2=_a[_z];try{if(!_t2.visible)continue;var _b3=new THREE.Box3().setFromObject(_t2);var _w3=_b3.max.x-_b3.min.x,_d3=_b3.max.z-_b3.min.z,_h3=_b3.max.y-_b3.min.y;var _cx3=(_b3.min.x+_b3.max.x)/2,_cz3=(_b3.min.z+_b3.max.z)/2;if(_h3<1.6&&_b3.min.y>0.35&&_b3.max.y<2.6&&_w3>10&&_d3>5&&_cx3>1850&&_cx3<2300&&_cz3>-460&&_cz3<-40){_t2.visible=false;_g3++;}}catch(eZ3){}}window.__SLAB_N=_n+_g2+_g3;window.__PO_N=_pn;window.__SLAB3=_g3;}catch(eQ){}},300);}catch(eR){}
+try { if (window.__cfBootStage) window.__cfBootStage(4, renderer); } catch (eBoot4) {}
 renderer.setAnimationLoop(frameLoop);
 // 页面隐藏（切后台/关标签页）：停音效与音乐；回来时恢复
 function pauseGameAudio() {
