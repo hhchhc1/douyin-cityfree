@@ -1,5 +1,16 @@
+(async function () {
+var __cfYieldT0=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+function __cfYieldIfDue(){
+  var n=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+  if(n-__cfYieldT0<800) return;
+  __cfYieldT0=n;
+  return new Promise(function(res){
+    if(typeof requestAnimationFrame==='function') requestAnimationFrame(function(){res();});
+    else setTimeout(function(){res();},16);
+  });
+}
 // ===== 运行时错误可视化：出现未捕获错误时在屏幕顶部红条显示，避免"突然黑屏/空白"无从排查 =====
-function __showErr(msg) {
+;await __cfYieldIfDue();function __showErr(msg) {
   try {
     let d = document.getElementById('__errbar');
     if (!d) {
@@ -10,12 +21,12 @@ function __showErr(msg) {
     d.textContent = '⚠ 运行错误（请把这一条截图发给开发者）\n' + msg;
   } catch (e) {}
 }
-window.addEventListener('error', e => { if (e && (e.message || e.filename)) __showErr((e.message || '') + '\n@ ' + (e.filename || '') + ':' + (e.lineno || 0)); });
-window.addEventListener('unhandledrejection', e => { try { __showErr('Promise 未处理: ' + ((e.reason && (e.reason.message || e.reason)) || 'unknown')); } catch (_) {} });
+;await __cfYieldIfDue();window.addEventListener('error', e => { if (e && (e.message || e.filename)) __showErr((e.message || '') + '\n@ ' + (e.filename || '') + ':' + (e.lineno || 0)); });
+;await __cfYieldIfDue();window.addEventListener('unhandledrejection', e => { try { __showErr('Promise 未处理: ' + ((e.reason && (e.reason.message || e.reason)) || 'unknown')); } catch (_) {} });
 // 防止误触浏览器快捷键把游戏页面切走（F1 帮助、退格回退等）
 // ⚠️ 输入框里必须放行：这个监听是 capture 阶段，会**抢在输入框之前**拿到按键，
 //    之前无条件 preventDefault 导致密码框/祝福语框只能输入、不能删除（2026-10-12 用户报的 bug）
-window.addEventListener('keydown', e => {
+;await __cfYieldIfDue();window.addEventListener('keydown', e => {
   if (e.key === 'F1' || e.key === 'Backspace') {
     var tg = e.target;
     if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable ||
@@ -24,26 +35,26 @@ window.addEventListener('keydown', e => {
   }
 }, true);
 // 构建版本号：每次改动代码请把末尾数字 +1，右上角会显示，方便确认浏览器加载的是新文件而不是缓存
-const BUILD = document.querySelector('meta[name="cf-build"]').content;   // 【fix492】版本号唯一来源：head 里的 <meta name="cf-build">，守卫与运行时共用
+;await __cfYieldIfDue();const BUILD = document.querySelector('meta[name="cf-build"]').content;   // 【fix492】版本号唯一来源：head 里的 <meta name="cf-build">，守卫与运行时共用
 // 【修复·根因】NPC 武器尺寸归一化常量必须在这里就赋好值：
 // addWeaponMesh 在 3256 行（车流摩托车骑手的武器）就会被调用，而原定义在 6102 行 ——
 // 早期调用时它是 undefined，Math.pow(undefined / 枪长, undefined) = NaN，
 // rig.scale 被设成 NaN → 这把枪整把渲染不出来（顶点全 NaN），
 // 而且 NaN 沿父链传染：整台摩托车/骑手的矩阵都变 NaN → 包围球 NaN → 视锥剔除永久失效
 // （three.js 一直刷 "Computed radius is NaN" 就是这个）。这是"部分 NPC 手里的枪看不见"的老根因。
-var NPC_GUN_TARGET_LEN = 1.25;   // 目标枪长（米）：把各种枪按幂次压缩到这里附近
-var NPC_GUN_SIZE_EXP = 0.50;     // 尺寸压缩指数：短枪放大得多、长枪放大得少
-(function () { const el = document.getElementById('build'); if (el) el.textContent = 'build ' + BUILD; })();
+;await __cfYieldIfDue();var NPC_GUN_TARGET_LEN = 1.25;   // 目标枪长（米）：把各种枪按幂次压缩到这里附近
+;await __cfYieldIfDue();var NPC_GUN_SIZE_EXP = 0.50;     // 尺寸压缩指数：短枪放大得多、长枪放大得少
+;await __cfYieldIfDue();(function () { const el = document.getElementById('build'); if (el) el.textContent = 'build ' + BUILD; })();
 // ========== 场景 ==========
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 160, 520);
+;await __cfYieldIfDue();const scene = new THREE.Scene();
+;await __cfYieldIfDue();scene.background = new THREE.Color(0x87ceeb);
+;await __cfYieldIfDue();scene.fog = new THREE.Fog(0x87ceeb, 160, 520);
 
-const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.5, 560);
+;await __cfYieldIfDue();const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.5, 560);
 // 【手机性能】远平面原来 800，但雾最远只到 540（scene.fog.far = 360 + d*180）：
 // 540~800 之间的物体已经被雾染成天空色、肉眼完全看不见，却依然要参与整帧渲染。
 // 收到 560（略大于雾边界）后这部分物体直接被视锥裁掉，零视觉损失。
-camera.position.set(0, 6, -10);
+;await __cfYieldIfDue();camera.position.set(0, 6, -10);
 
 // ===== 【fix112】地面贴图工厂：沥青 / 混凝土 / 草地 / 石板 =====
 // 起因：用户看了"云上川大校园导览"的截图，说"新城市的地上太单一了"。
@@ -53,8 +64,8 @@ camera.position.set(0, 6, -10);
 // 用户拿了真实城墙照片对比："最好能做成一块一块的砖组成的那个感觉"。
 // 做法：canvas 画错缝砌法（一行 8 块、上下错半块）+ 每块砖的色差 + 灰缝 + 砖面颗粒，
 // 再按墙体尺寸设置 repeat，让砖的实际上墙尺寸约 0.5m × 0.33m。
-const _brickCache = {};
-function brickTexture() {
+;await __cfYieldIfDue();const _brickCache = {};
+;await __cfYieldIfDue();function brickTexture() {
   if (_brickCache.main) return _brickCache.main;
   const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d');
@@ -91,8 +102,8 @@ function brickTexture() {
   tex.anisotropy = 4;
   _brickCache.main = tex;
   return tex;
-}const _groundTexCache = {};
-function groundTexture(kind) {
+};await __cfYieldIfDue();const _groundTexCache = {};
+;await __cfYieldIfDue();function groundTexture(kind) {
   if (_groundTexCache[kind]) return _groundTexCache[kind];
   const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d');
@@ -181,8 +192,8 @@ function groundTexture(kind) {
   _groundTexCache[kind] = t;
   return t;
 }
-const _groundMatCache = {};
-function groundMaterial(kind) {
+;await __cfYieldIfDue();const _groundMatCache = {};
+;await __cfYieldIfDue();function groundMaterial(kind) {
   if (!_groundMatCache[kind]) _groundMatCache[kind] = new THREE.MeshLambertMaterial({ map: groundTexture(kind) });
   return _groundMatCache[kind];
 }
@@ -190,12 +201,12 @@ function groundMaterial(kind) {
 // ===== 【fix112】带云的天空穹顶 =====
 // 原来是纯色 scene.background（一片平蓝），用户要参考图那种"蓝天 + 大朵积云"。
 // 做法：内翻的半球 + canvas 贴图，depthTest 关掉、renderOrder 拉到最前 → 永远铺在最后面。
-let skyDome = null;
-const _skyTint = new THREE.Color();
-const _skyTintWhite = new THREE.Color(0xffffff);
-const _skyTintNight = new THREE.Color(0x101a30);
-const _skyTintDusk = new THREE.Color(0xffa060);
-function initSkyDome() {
+;await __cfYieldIfDue();let skyDome = null;
+;await __cfYieldIfDue();const _skyTint = new THREE.Color();
+;await __cfYieldIfDue();const _skyTintWhite = new THREE.Color(0xffffff);
+;await __cfYieldIfDue();const _skyTintNight = new THREE.Color(0x101a30);
+;await __cfYieldIfDue();const _skyTintDusk = new THREE.Color(0xffa060);
+;await __cfYieldIfDue();function initSkyDome() {
   const W = 2048, H = 1024;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
@@ -259,8 +270,8 @@ function initSkyDome() {
   scene.add(skyDome);
 }
 
-const coarsePointer = matchMedia('(pointer: coarse)').matches;
-const isMobile = coarsePointer || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 0);
+;await __cfYieldIfDue();const coarsePointer = matchMedia('(pointer: coarse)').matches;
+;await __cfYieldIfDue();const isMobile = coarsePointer || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 0);
 // 手机卡顿主要来自 draw call 数量（大量关节 NPC）与过高像素比，而不是抗锯齿本身。
 // 已把 NPC 每人的网格数砍半，腾出余量后重新开启抗锯齿提升画质；像素比仍上限 1.5 控填充率。
 // 【性能·根因一】分辨率与抗锯齿
@@ -273,16 +284,16 @@ const isMobile = coarsePointer || /Android|iPhone|iPad|iPod|Mobile/i.test(naviga
 // 【2026-10-20·fix28 调整】用户反馈"画质提升了但很卡"：说明 1.3 这档填充率对这台机器太重，
 // 于是上限 1.3→1.25（像素量再省 ~8%），并把下限 0.85→0.8（多一档自救空间），
 // 真正的提速主力是同一批改动里的 draw call 优化（红绿灯 InstancedMesh）和 CPU 减负。
-const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance' });
+;await __cfYieldIfDue();const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance' });
 // 【fix591】让 HUD 引擎知道是手机：关文字阴影模糊、放弃逐字字距，明显降低 2D 重绘耗时。
-try { window.__cfLowHud = !!isMobile; } catch (eLH) {}
+;await __cfYieldIfDue();try { window.__cfLowHud = !!isMobile; } catch (eLH) {}
 // 【fix593】手机端远平面 560→440：真机实测 3D 有 952~964 个 draw call、约 20.8ms，
 // 基本就是每调用 ~21µs 的固定开销。收窄可视范围能直接砍掉远处建筑的调用。
 // 雾最远只到 540（已经在全糊状态），收窄到 440 不会露出明显边界。
-if (isMobile) { try { camera.far = 440; camera.updateProjectionMatrix(); } catch (eFar) {} }
+;await __cfYieldIfDue();if (isMobile) { try { camera.far = 440; camera.updateProjectionMatrix(); } catch (eFar) {} }
 // 【fix426】手机上偶尔"整屏发白、UI 还在"：那是 WebGL 上下文被系统回收（内存吃紧时常见），
 // 画布被清空后再也不会自己恢复。这里拦截 contextlost，提示一次并自动重载页面恢复画面。
-try {
+;await __cfYieldIfDue();try {
   renderer.domElement.addEventListener("webglcontextlost", function (e) {
     e.preventDefault();
     try { setHint("画面丢失，正在自动恢复…"); } catch (e2) {}
@@ -299,7 +310,7 @@ try {
     }
   }, false);
 } catch (eGl) {}
-renderer.setSize(innerWidth, innerHeight);
+;await __cfYieldIfDue();renderer.setSize(innerWidth, innerHeight);
 // 像素比上下限：手机 0.85~1.25 可动态调整；桌面保持设备原始值（不降质）
 // 【fix567】改成 var：自动档在"持续跑得很流畅"时会把这个上限往上提，
 // 让性能有余量的机器自动变清晰 —— 这才是"自动"该有的行为，而不是只会往下掉。
@@ -307,36 +318,36 @@ renderer.setSize(innerWidth, innerHeight);
 // 根因：fix569 干掉 45 盏火把点光源后 GPU 余量释放，但像素比还停在 1.25（手机 DPR 2.5~3 的 40%），
 // 看着就是糊。1.25 → 1.45 只多约 35% 像素量，配合已有真实减负足够稳；
 // 下限 0.85 → 0.95，避免自动降档后糊成一片。
-var PIXEL_RATIO_MAX = isMobile ? 1.45 : Math.min(devicePixelRatio, 2);
-const PIXEL_RATIO_MIN = isMobile ? 0.95 : Math.min(devicePixelRatio, 2);
-let pixelRatio = PIXEL_RATIO_MAX;
-renderer.setPixelRatio(pixelRatio);
-document.body.appendChild(renderer.domElement);
+;await __cfYieldIfDue();var PIXEL_RATIO_MAX = isMobile ? 1.45 : Math.min(devicePixelRatio, 2);
+;await __cfYieldIfDue();const PIXEL_RATIO_MIN = isMobile ? 0.95 : Math.min(devicePixelRatio, 2);
+;await __cfYieldIfDue();let pixelRatio = PIXEL_RATIO_MAX;
+;await __cfYieldIfDue();renderer.setPixelRatio(pixelRatio);
+;await __cfYieldIfDue();document.body.appendChild(renderer.domElement);
 // GPU 上下文被系统回收（移动端内存吃紧时常见）时：阻止默认行为，让 three.js 自动恢复，避免黑屏卡死
 // 【2026-10-20·fix28】原来只写了 e.preventDefault()，**没有处理 webglcontextrestored**：
 // 上下文丢失时 GPU 驱动会重置，three.js 要在 restored 时把贴图/几何体/材质**全部重新上传一遍**，
 // 这期间画面必然是黑的；而且如果这时主循环还在照常 render + 改分辨率，很容易二次丢失 → 反复黑屏。
 // 现在：丢失时暂停渲染循环（别往死上下文里反复画），恢复后立刻补一帧并自动续上。
-var _ctxLost = false;
-renderer.domElement.addEventListener('webglcontextlost', e => {
+;await __cfYieldIfDue();var _ctxLost = false;
+;await __cfYieldIfDue();renderer.domElement.addEventListener('webglcontextlost', e => {
   e.preventDefault();
   _ctxLost = true;
   try { setHint('显卡被系统回收，正在恢复…'); } catch (err) {}
 });
-renderer.domElement.addEventListener('webglcontextrestored', () => {
+;await __cfYieldIfDue();renderer.domElement.addEventListener('webglcontextrestored', () => {
   _ctxLost = false;
   try { renderer.setPixelRatio(pixelRatio); renderer.render(scene, camera); } catch (e) {}
   try { setHint('已恢复'); } catch (err) {}
 });
 
-const hemi = new THREE.HemisphereLight(0xbcd8ff, 0x9a7f5a, 0.55);   // 天空冷光 + 地面暖反光，更有层次
-scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff2d8, 1.05);           // 暖色太阳
-sun.position.set(80, 150, 60);
-scene.add(sun);
+;await __cfYieldIfDue();const hemi = new THREE.HemisphereLight(0xbcd8ff, 0x9a7f5a, 0.55);   // 天空冷光 + 地面暖反光，更有层次
+;await __cfYieldIfDue();scene.add(hemi);
+;await __cfYieldIfDue();const sun = new THREE.DirectionalLight(0xfff2d8, 1.05);           // 暖色太阳
+;await __cfYieldIfDue();sun.position.set(80, 150, 60);
+;await __cfYieldIfDue();scene.add(sun);
 // 夜空：星点云 + 月亮（白天自动淡出，随镜头平移，营造包围感）
-const starGeo = new THREE.BufferGeometry();
-{
+;await __cfYieldIfDue();const starGeo = new THREE.BufferGeometry();
+;await __cfYieldIfDue();{
   const N = 300, arr = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = 520, s2 = Math.sqrt(1 - u * u);
@@ -346,18 +357,18 @@ const starGeo = new THREE.BufferGeometry();
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
 }
-const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 3.4, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, fog: false });
-const stars = new THREE.Points(starGeo, starMat);
-stars.frustumCulled = false;
-scene.add(stars);
-const moon = new THREE.Mesh(new THREE.SphereGeometry(22, 16, 12), new THREE.MeshBasicMaterial({ color: 0xdfe6f0, fog: false, transparent: true }));
-moon.visible = false; scene.add(moon);
+;await __cfYieldIfDue();const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 3.4, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, fog: false });
+;await __cfYieldIfDue();const stars = new THREE.Points(starGeo, starMat);
+;await __cfYieldIfDue();stars.frustumCulled = false;
+;await __cfYieldIfDue();scene.add(stars);
+;await __cfYieldIfDue();const moon = new THREE.Mesh(new THREE.SphereGeometry(22, 16, 12), new THREE.MeshBasicMaterial({ color: 0xdfe6f0, fog: false, transparent: true }));
+;await __cfYieldIfDue();moon.visible = false; ;await __cfYieldIfDue();scene.add(moon);
 
 // 【fix643】启动页：同步建城期间在稳定阶段主动刷新，避免只有第一帧海报后长时间静止。
-try { if (window.__cfBootStage) window.__cfBootStage(1, renderer); } catch (eBoot1) {}
+;await __cfYieldIfDue();try { if (window.__cfBootStage) window.__cfBootStage(1, renderer); } catch (eBoot1) {}
 // ========== 地形 / 城市 ==========
-const HALF = 500, CITY = 200, ROAD = 9;     // 世界半径、城市核心半径、道路宽度（扩大版图）
-const ISLAND_X = 0, ISLAND_Z = HALF - 30, ISLAND_R = 85, ISLAND_WALK_R = 90;
+;await __cfYieldIfDue();const HALF = 500, CITY = 200, ROAD = 9;     // 世界半径、城市核心半径、道路宽度（扩大版图）
+;await __cfYieldIfDue();const ISLAND_X = 0, ISLAND_Z = HALF - 30, ISLAND_R = 85, ISLAND_WALK_R = 90;
 // 南岛 3v3 足球场参数（2026-10-15 加入）。岛只有半径 85，放不下标准球场，
 // 所以用 20×14 的小场（3v3 够用）；位置在西北街区内部，已避开环岛路(半径45)与 3 纵 3 横主路。
 // 常量放这里是因为 terrainHeight 要压平这块地，足球模块也要引用它。
@@ -366,28 +377,28 @@ const ISLAND_X = 0, ISLAND_Z = HALF - 30, ISLAND_R = 85, ISLAND_WALK_R = 90;
 // 但环岛路**实际铺装**只有 7 米宽（半径 41.25~48.75，含路缘），所以草皮能推到 40.05 还没碰到路。
 // 重新穷举后取 24×20（面积 480，比 23×18 的 414 再大 16%，比最早的 20×14 大 71%）。
 // 最远草皮角离岛心 40.05 < 41.25（环岛路铺装内缘），离各条主路也都还有 0.5m 以上。
-const PITCH = { x: -17.25, z: 454.75, hw: 12, hd: 10, gy: 1.55, goalZ: 3.0 };
-const BRIDGE_HALF_WIDTH = 6, BRIDGE_START_Z = 160, BRIDGE_DECK_START_Z = 210;
-const BRIDGE_END_Z = ISLAND_Z - ISLAND_R, BRIDGE_RAMP_END_Z = BRIDGE_END_Z + 50, BRIDGE_LIMIT_Z = 520;
-const OCEAN_HALF = HALF * 1.25, WORLD_LIMIT_X = OCEAN_HALF - 10;
+;await __cfYieldIfDue();const PITCH = { x: -17.25, z: 454.75, hw: 12, hd: 10, gy: 1.55, goalZ: 3.0 };
+;await __cfYieldIfDue();const BRIDGE_HALF_WIDTH = 6, BRIDGE_START_Z = 160, BRIDGE_DECK_START_Z = 210;
+;await __cfYieldIfDue();const BRIDGE_END_Z = ISLAND_Z - ISLAND_R, BRIDGE_RAMP_END_Z = BRIDGE_END_Z + 50, BRIDGE_LIMIT_Z = 520;
+;await __cfYieldIfDue();const OCEAN_HALF = HALF * 1.25, WORLD_LIMIT_X = OCEAN_HALF - 10;
 // 【fix125】存档坐标的合法范围：原来的 ±WORLD_LIMIT_X(±615) 只包住主城，
 // 玩家在荷芷市(x 965~1518) 或古建区(x 1700~2040) 存档后，读档会被夹到 x=615 ——
 // 那里正好是主城东边海岸的浅水区，于是『一退出重进就掉到那片闪烁的水里』。
-const SAVE_LIMIT_X = 2450, SAVE_LIMIT_Z_MIN = -1250, SAVE_LIMIT_Z_MAX = 700;
-const WORLD_LIMIT_Z_MIN = -WORLD_LIMIT_X, WORLD_LIMIT_Z_MAX = ISLAND_Z + ISLAND_WALK_R + 10;
-const roads = []; for (let r = -CITY; r <= CITY; r += 40) roads.push(r); // 道路中心线（只在城市核心）
+;await __cfYieldIfDue();const SAVE_LIMIT_X = 2450, SAVE_LIMIT_Z_MIN = -1250, SAVE_LIMIT_Z_MAX = 700;
+;await __cfYieldIfDue();const WORLD_LIMIT_Z_MIN = -WORLD_LIMIT_X, WORLD_LIMIT_Z_MAX = ISLAND_Z + ISLAND_WALK_R + 10;
+;await __cfYieldIfDue();const roads = []; ;await __cfYieldIfDue();for (let r = -CITY; r <= CITY; r += 40) roads.push(r); // 道路中心线（只在城市核心）
 // ========== 阵营配色（同阵营同色，必须在 makeTrafficVehicle 之前定义） ==========
 // 警察：深蓝警服 + 荧光肩章 + 金色徽章
-const COP_COLORS = { cloth: 0x1a237e, pant: 0x16205c, shoe: 0x141414, accent: 0x00e5ff, badge: 0xffd54f };
+;await __cfYieldIfDue();const COP_COLORS = { cloth: 0x1a237e, pant: 0x16205c, shoe: 0x141414, accent: 0x00e5ff, badge: 0xffd54f };
 // 警车车身：黑漆（近黑带一点冷蓝，避免纯黑在夜景里完全看不见轮廓）
-const COP_CAR_PAINT = 0xf2f4f7;   // 警车白色车漆（原来是 0x14161a，纯黑，看着像 bug）
+;await __cfYieldIfDue();const COP_CAR_PAINT = 0xf2f4f7;   // 警车白色车漆（原来是 0x14161a，纯黑，看着像 bug）
 // 民用摩托骑手：藏青工装，和帮派颜色明确区分（绝不能像警察）
-const RIDER_COLORS = { cloth: 0x33475b, pant: 0x2a3a4a, shoe: 0x1a1a1a };
+;await __cfYieldIfDue();const RIDER_COLORS = { cloth: 0x33475b, pant: 0x2a3a4a, shoe: 0x1a1a1a };
 // 普通平民：灰色便装一套
-const CIVILIAN_OUTFIT = { cloth: 0x9aa7b0, pant: 0x5f6b75, shoe: 0x2b2b2b };
-const buildings = [];
-const platforms = [];   // 可跳上的台阶/裙楼平台 {minX,maxX,minZ,maxZ,top}
-const treeObstacles = [];   // 树实体碰撞（所有人/车都不能穿过）{x,z,r}
+;await __cfYieldIfDue();const CIVILIAN_OUTFIT = { cloth: 0x9aa7b0, pant: 0x5f6b75, shoe: 0x2b2b2b };
+;await __cfYieldIfDue();const buildings = [];
+;await __cfYieldIfDue();const platforms = [];   // 可跳上的台阶/裙楼平台 {minX,maxX,minZ,maxZ,top}
+;await __cfYieldIfDue();const treeObstacles = [];   // 树实体碰撞（所有人/车都不能穿过）{x,z,r}
 
 // ---------- 黑帮大本营：位置常量 ----------
 // 原来在 (180,280)，离世界中心只有 hypot(180,280)=333，而两条环道带是
@@ -399,43 +410,43 @@ const treeObstacles = [];   // 树实体碰撞（所有人/车都不能穿过）
 //   3) 环道车流会开上山顶庭院。
 // 现在挪到 (350,310)：离世界中心 468，比外环上限 392 多出 76m，
 // 扣掉山丘半径 55 和路半宽余量后还有富余，两条环道都碰不到这里。
-const GANG_HQ_X = 350, GANG_HQ_Z = 310;
-const GANG_HQ_HILL_R = 55;        // 山丘/平台半径（terrainHeight 与视觉模型共用同一常量）
-const GANG_HQ_CLEAR = 100;       // 城区/乡村/环道建筑、树、棕榈的禁入半径
-const GANG_HQ_NO_VEHICLE_R = 50; // 车辆禁入半径（庭院只允许那辆固定黑色加长林肯）
-function gangHqDist(x, z) { return Math.hypot(x - GANG_HQ_X, z - GANG_HQ_Z); }
-function nearGangHq(x, z, r) { return gangHqDist(x, z) < r; }
+;await __cfYieldIfDue();const GANG_HQ_X = 350, GANG_HQ_Z = 310;
+;await __cfYieldIfDue();const GANG_HQ_HILL_R = 55;        // 山丘/平台半径（terrainHeight 与视觉模型共用同一常量）
+;await __cfYieldIfDue();const GANG_HQ_CLEAR = 100;       // 城区/乡村/环道建筑、树、棕榈的禁入半径
+;await __cfYieldIfDue();const GANG_HQ_NO_VEHICLE_R = 50; // 车辆禁入半径（庭院只允许那辆固定黑色加长林肯）
+;await __cfYieldIfDue();function gangHqDist(x, z) { return Math.hypot(x - GANG_HQ_X, z - GANG_HQ_Z); }
+;await __cfYieldIfDue();function nearGangHq(x, z, r) { return gangHqDist(x, z) < r; }
 
-const WATER_Y = -0.6;
+;await __cfYieldIfDue();const WATER_Y = -0.6;
 // 【fix576d·2026-11-26·用户："把水域再少一点，就这里战场就不要有水了，不然看不见"】
 // 战场范围一次性集中到这里：terrainHeight（抬台地/挖沟）、addInvBattlefield（摆工事）、
 // 焦土网格、小地图、外敌出生点全部读这一份，改边界只改这里。
 // 原来 300×155 太窄（用户："太小了战场"），现在 380×245。
-var INV_FIELD = { x0: -190, x1: 190, z0: -545, z1: -300 };
+;await __cfYieldIfDue();var INV_FIELD = { x0: -190, x1: 190, z0: -545, z1: -300 };
 // 战场整体抬成 1.9m 高的台地：战壕深 1.5m → 沟底最低 0.4m，永远在海面(-0.6)之上。
 // fix576c 把主地面直接压低 1.8m，结果大片草地掉到水面以下、海面从沟里透出来（用户截图整片蓝）。
-var INV_FIELD_BASE = 1.9;
+;await __cfYieldIfDue();var INV_FIELD_BASE = 1.9;
 // 4 道战壕基准线。蛇形偏移由 invTrenchZ() 统一算，
 // terrainHeight（挖沟）和 addInvBattlefield（摆沙袋/登记碰撞）必须用同一个函数，
 // 否则沟挖在 A 处、沙袋摆在 B 处，看着就是"两排沙袋放在平地上"。
-var INV_TRENCH_Z = [-500, -445, -390, -345];
-var INV_TRENCH_AMP = 3.4;      // 蛇形摆幅（±3.4m）
-var INV_TRENCH_FREQ = 0.143;   // 摆动频率（约 44m 一个周期）
+;await __cfYieldIfDue();var INV_TRENCH_Z = [-500, -445, -390, -345];
+;await __cfYieldIfDue();var INV_TRENCH_AMP = 3.4;      // 蛇形摆幅（±3.4m）
+;await __cfYieldIfDue();var INV_TRENCH_FREQ = 0.143;   // 摆动频率（约 44m 一个周期）
 // 【fix587·2026-11-28·用户："战场有点格式化了，做得逼真真实一点"】
 // 原中心线只有单一正弦，整条沟像用尺子画的。叠加一层小振幅高-frequency 摆动，
 // 沙袋墙/碰撞盒/火把都走同一个 invTrenchZ，所以弯曲后依然严丝合缝。
-function invTrenchZ(baseZ, x) {
+;await __cfYieldIfDue();function invTrenchZ(baseZ, x) {
   return baseZ + INV_TRENCH_AMP * Math.sin(x * INV_TRENCH_FREQ)
        + 1.15 * Math.sin(x * 0.31 + baseZ * 0.07);
 }
 // 确定性哈希：同一个战场位置每次加载得到同一结果，但相邻位置差别很大。
-function invHash(a, b) {
+;await __cfYieldIfDue();function invHash(a, b) {
   const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return v - Math.floor(v);
 }
 // 沙袋胸墙的通行口：原来每 30m 固定 5m 口，远近看都像尺子量出来的。
 // 改成每段 24~34m、口宽 4~8m、位置由哈希抖动；视觉与碰撞共用这个函数。
-function invTrenchGap(x, baseZ) {
+;await __cfYieldIfDue();function invTrenchGap(x, baseZ) {
   const k = Math.floor((x + 190) / 29);
   const s = x + 190 - k * 29;
   const start = 3 + invHash(k, baseZ) * 9;
@@ -445,13 +456,13 @@ function invTrenchGap(x, baseZ) {
 // 【fix578】夜战真光源：战场火把的地面光斑材质 + 可复用的近身点光源池。
 // 固定光源池只有 3(手机)/4(桌面) 盏，永远跟着玩家挪到最近的火把上 ——
 // 这样既真的照亮人/沙袋，又不会像 fix569 之前那样把 45 盏点光全塞进 shader。
-var INV_TORCH_SPOTS = [];
-var INV_TORCH_LIGHTS = [];
-var invTorchPoolMat = null;
+;await __cfYieldIfDue();var INV_TORCH_SPOTS = [];
+;await __cfYieldIfDue();var INV_TORCH_LIGHTS = [];
+;await __cfYieldIfDue();var invTorchPoolMat = null;
 // 【fix576e·2026-11-26·用户："不要让这个战场有一些现代化的建筑了，不然显得很突兀"】
 // 外围厂房/仓库和乡村小房子是按环道随机撒的，扩战场后正好撒进战场里（截图里那栋黑底霓虹楼
 // 就是 outerStyles 里的 'neon' 风格）。所有外围生成器都要先过这个判定。
-function inInvField(x, z, pad) {
+;await __cfYieldIfDue();function inInvField(x, z, pad) {
   const p = pad || 0;
   return x > INV_FIELD.x0 - p && x < INV_FIELD.x1 + p &&
          z > INV_FIELD.z0 - p && z < INV_FIELD.z1 + p;
@@ -460,15 +471,15 @@ function inInvField(x, z, pad) {
 // 用户反馈集中在"敌人跑进城里""坦克被战壕卡住""敌人打不到军方飞机坦克""战场缺补给"。
 // 根因是外敌、异族载具、军方载具各有各的边界/碰撞/伤害分支，改一处漏一处。
 // 这里收成一套公共函数：所有 fix588 的新逻辑都从这里取，避免再次走样。
-var INV588_PICKUPS = [];
-var INV588_BUFF = { atkT: 0, defT: 0, magicT: 0, magicPrev: null };
-var INV588_FLAG = { stage: 0, x: 0, z: 0 };
-var INV588_PICKUP_T = 0;
+;await __cfYieldIfDue();var INV588_PICKUPS = [];
+;await __cfYieldIfDue();var INV588_BUFF = { atkT: 0, defT: 0, magicT: 0, magicPrev: null };
+;await __cfYieldIfDue();var INV588_FLAG = { stage: 0, x: 0, z: 0 };
+;await __cfYieldIfDue();var INV588_PICKUP_T = 0;
 // 【fix595·2026-11-30】万花筒碎片/子弹持久化状态。碎片和子弹数量放在 INV 背包里，
 // owned 单独存：临时战场拾取的 magic 不能变成永久武器，只有 925 碎片合成才算真正拥有。
-var CF595_MAGIC = { owned: false, lastAmmoT: 0, noAmmoT: 0 };
+;await __cfYieldIfDue();var CF595_MAGIC = { owned: false, lastAmmoT: 0, noAmmoT: 0 };
 // 把目标/点位夹回战场内部：玩家站在城里时，敌人最多压到战壕南沿，不再追进城市。
-function inv588Clamp(p, pad) {
+;await __cfYieldIfDue();function inv588Clamp(p, pad) {
   const d = (typeof pad === 'number') ? pad : 0;
   p.x = Math.max(INV_FIELD.x0 + d, Math.min(INV_FIELD.x1 - d, p.x));
   p.z = Math.max(INV_FIELD.z0 + d, Math.min(INV_FIELD.z1 - d, p.z));
@@ -476,12 +487,12 @@ function inv588Clamp(p, pad) {
 }
 // 坦克/飞碟通用：车底 2.4m 以下（沙袋、铁丝网、浅沟胸墙）直接跨过去，
 // 只有真正的高墙/碉堡才挡路；地面高度继续用 terrainHeight，轮胎不会悬空。
-function inv588TankCollide(p, r, gy) {
+;await __cfYieldIfDue();function inv588TankCollide(p, r, gy) {
   collideBuildingsFast(p, r, gy + 2.4);
   // 战场内按战场边界夹取；五星通缉在城里追玩家时仍走原城市边界，不能把坦克拽回战场。
   if (invasionActive) inv588Clamp(p, 1); else clampCity(p);
 }
-function inv588TankHitsTall(x, z, r, gy) {
+;await __cfYieldIfDue();function inv588TankHitsTall(x, z, r, gy) {
   for (const b of buildings) {
     if (b.maxX < x - r || b.minX > x + r || b.maxZ < z - r || b.minZ > z + r) continue;
     const cx = Math.max(b.minX, Math.min(x, b.maxX)), cz = Math.max(b.minZ, Math.min(z, b.maxZ));
@@ -492,7 +503,7 @@ function inv588TankHitsTall(x, z, r, gy) {
 }
 // 敌方所有武器对一个目标的统一结算入口：人 / 城管 / 军方飞机 / 军方坦克 / 玩家。
 // 原来各分支只认 resident 和 cop，所以军方飞机坦克完全不会被敌人打掉。
-function inv588DamageTarget(tgt, dmg, gun, fromX, fromZ, attacker) {
+;await __cfYieldIfDue();function inv588DamageTarget(tgt, dmg, gun, fromX, fromZ, attacker) {
   if (!tgt) return;
   // 【fix611】战损比：外敌开火时先记射手。玩家这条链路 npcShotPlayer 不往下传 fromUnit，
   // 所以单独挂到 person 上；死亡分支（hurtPlayer）会在 4 秒窗内读它。
@@ -516,7 +527,7 @@ function inv588DamageTarget(tgt, dmg, gun, fromX, fromZ, attacker) {
   }
 }
 // 地形高度：城市（含道路）保持平整，外圈乡村丘陵起伏，南侧海滩向水面下坡
-function terrainHeight(x, z) {
+;await __cfYieldIfDue();function terrainHeight(x, z) {
   // 【fix190】用户要求：把主城与新城市之间那条灰色地带变成深海。
   // 地形直接压到 -9（低于 WATER_Y=-0.6），海面平面就会露出来，看上去就是一片深蓝海。
   // 范围取 x 508~872（主城边界 500 之外、新城区 880 之前），z ±1100 覆盖整段航道。
@@ -706,7 +717,7 @@ function terrainHeight(x, z) {
   return h;
 }
 // 人物在海洋区域半个身体没入水中，陆地上走地面
-function personGroundY(x, z) {
+;await __cfYieldIfDue();function personGroundY(x, z) {
   const m = Math.max(Math.abs(x), Math.abs(z));
   // 桥区域 + 南方新岛区域都不算海洋
   const onBridge = Math.abs(x) <= BRIDGE_HALF_WIDTH && z >= BRIDGE_START_Z && z <= BRIDGE_LIMIT_Z;
@@ -730,7 +741,7 @@ function personGroundY(x, z) {
   return terrainHeight(x, z);
 }
 // 判断是否在道路/桥面/桥引道上（禁止刷实体阻挡物）
-function isOnRoadOrBridge(x, z) {
+;await __cfYieldIfDue();function isOnRoadOrBridge(x, z) {
   // 城市主干道（roads 网格）
   for (const r of roads) {
     if (Math.abs(x - r) < ROAD / 2 + 1.5 && Math.abs(z) <= CITY) return true;
@@ -774,13 +785,13 @@ function isOnRoadOrBridge(x, z) {
 // 外围弯曲公路：判断点到折线的最短距离。
 // 注意不能用"最近采样点"来判断 —— 采样点之间有十几米空隙，会在路中间漏判成非道路，
 // 车会被当成在越野地形上。distToAnyOuterRoad 走的是线段距离，无空洞。
-function isOnOuterRoad(x, z) {
+;await __cfYieldIfDue();function isOnOuterRoad(x, z) {
   if (typeof OUTER_ROAD_PATHS === 'undefined' || !OUTER_ROAD_PATHS.length) return false;
   return distToAnyOuterRoad(x, z) < ROAD / 2 + 1.5;
 }
 
 // 地面（草地→沙滩→海面分带贴图 + 高度场）
-(function makeGround() {
+;await __cfYieldIfDue();(function makeGround() {
   const c = document.createElement('canvas'); c.width = c.height = 1024;
   const ctx = c.getContext('2d');
   // 底色渐变：北（草地）→ 南（深海）
@@ -929,7 +940,7 @@ window.addFarGround = function () {   // 【fix104】挂到 window：它原本�
 })();
 
 // 随地形起伏铺设的带状面（马路/人行道）：竖向长边沿 Z、横向长边沿 X，分段贴合 terrainHeight，不再一马平川
-function layStrip(w, len, segs, cx, cz, mat, yoff, vertical) {
+;await __cfYieldIfDue();function layStrip(w, len, segs, cx, cz, mat, yoff, vertical) {
   const geo = vertical ? new THREE.PlaneGeometry(w, len, 1, segs) : new THREE.PlaneGeometry(len, w, segs, 1);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setZ(i, terrainHeight(cx + pos.getX(i), cz - pos.getY(i)) + yoff);
@@ -940,17 +951,17 @@ function layStrip(w, len, segs, cx, cz, mat, yoff, vertical) {
 }
 
 // 人行道（浅灰，沿马路两侧分段铺设，不横穿路口，随地形起伏）
-const sideMat = new THREE.MeshLambertMaterial({ color: 0x9a9a9a });
-const blockSize = roads[1] - roads[0];          // 街区边长（40）
-const sideLen = blockSize - ROAD;               // 街区内部人行道长度（不穿过路口）
-for (let i = 0; i < roads.length; i++) {
+;await __cfYieldIfDue();const sideMat = new THREE.MeshLambertMaterial({ color: 0x9a9a9a });
+;await __cfYieldIfDue();const blockSize = roads[1] - roads[0];          // 街区边长（40）
+;await __cfYieldIfDue();const sideLen = blockSize - ROAD;               // 街区内部人行道长度（不穿过路口）
+;await __cfYieldIfDue();for (let i = 0; i < roads.length; i++) {
   const cx = roads[i];
   for (let j = 0; j < roads.length - 1; j++) {
     const mz = (roads[j] + roads[j + 1]) / 2;
     [-ROAD / 2 - 1.5, ROAD / 2 + 1.5].forEach(off => layStrip(3, sideLen, 6, cx + off, mz, sideMat, 0.04, true));
   }
 }
-for (let j = 0; j < roads.length; j++) {
+;await __cfYieldIfDue();for (let j = 0; j < roads.length; j++) {
   const cz = roads[j];
   for (let i = 0; i < roads.length - 1; i++) {
     const mx = (roads[i] + roads[i + 1]) / 2;
@@ -959,20 +970,20 @@ for (let j = 0; j < roads.length; j++) {
 }
 
 // 马路路面（深灰，横竖条带，分段贴合地形起伏）
-const roadMat = new THREE.MeshLambertMaterial({ color: 0x2e2e2e });
+;await __cfYieldIfDue();const roadMat = new THREE.MeshLambertMaterial({ color: 0x2e2e2e });
 // 【2026-10-21·fix37 移植·旧分支 fix21】路口灰块闪烁 = 横竖两条路都铺在 y=0.02 同一平面，
 // 交叉处重叠 → 深度冲突（Z-fighting），相机一动交叉块就闪。
 // 把"沿 X 坐标排列（南北向）"那组路抬高 0.01，交叉点由它盖住另一组，闪烁消失；
 // 两路同为深灰，抬高 1cm 肉眼完全看不出差别。
-roads.forEach(cx => layStrip(ROAD, CITY * 2, 60, cx, 0, roadMat, 0.02, true));
-roads.forEach(cz => layStrip(ROAD, CITY * 2, 60, 0, cz, roadMat, 0.03, false));
+;await __cfYieldIfDue();roads.forEach(cx => layStrip(ROAD, CITY * 2, 60, cx, 0, roadMat, 0.02, true));
+;await __cfYieldIfDue();roads.forEach(cz => layStrip(ROAD, CITY * 2, 60, 0, cz, roadMat, 0.03, false));
 
 // ========== 外围弯曲公路（环形 + 放射支线，连接城市与海岸/军事基地） ==========
 // 说明：外围原本只有网格状直路，越往外越是空旷丘陵。现在补一圈"会拐弯"的环形公路，
 // 再从环路上引出几条放射支线通往海边和军事基地，让外围也能开车跑到。
 // 路面用细分 PlaneGeometry 沿曲线铺设，逐段贴合地形高度。
-const OUTER_ROADS = [];   // 采样点 {x,z}，供 isOnRoadOrBridge / AI 贴路使用
-function layCurve(pts, width, mat, yoff) {
+;await __cfYieldIfDue();const OUTER_ROADS = [];   // 采样点 {x,z}，供 isOnRoadOrBridge / AI 贴路使用
+;await __cfYieldIfDue();function layCurve(pts, width, mat, yoff) {
   // pts: [{x,z}...]，把相邻点连成一条带状路面；逐顶点贴合地形
   const verts = [], idx = [], uvs = [];
   for (let i = 0; i < pts.length; i++) {
@@ -1000,30 +1011,30 @@ function layCurve(pts, width, mat, yoff) {
   scene.add(m);
   return m;
 }
-function curvePoints(fn, n) {
+;await __cfYieldIfDue();function curvePoints(fn, n) {
   const out = [];
   for (let i = 0; i <= n; i++) { const p = fn(i / n); out.push({ x: p.x, z: p.z }); }
   return out;
 }
 // 1) 两条绕城的弯曲环道（半径不同、带波动，不是正圆）
-const outerRingMat = new THREE.MeshLambertMaterial({ color: 0x2b2f36 });
+;await __cfYieldIfDue();const outerRingMat = new THREE.MeshLambertMaterial({ color: 0x2b2f36 });
 // 内环：基准半径 300。
   // 关键点：z 方向被压到 0.92，所以真实半径是 r*sqrt(cos²+(0.92sin)²)，最小只有 0.92r。
   // 城市对角线方向的街区房子最远能到半径 264，再加路面半宽 4 + 余量，
   // 内环的真实半径必须 >= 280 才不会压到城市房子，因此这里给 r 加下限 305（0.92*305=281）。
-const RING1_MIN_R = 305;
+;await __cfYieldIfDue();const RING1_MIN_R = 305;
 // 内环绕开地标用的是"半径 + 上限"的形式：
 //   r = min(基础半径 + 绕行增量, RING1_MAX_R)
 // 之前用 proj + r + 16 这种无上限的投影，会在黑帮山丘方向一次把半径推高 97 米，
 // 把环道顶到 ring2 上（两条路几乎贴在一起）还留下 64 米的折角。
 // 现在允许绕，但绕不出去就保持原样——顶多压到一小段路肩，不会毁掉整条环。
-const RING1_MAX_R = 366;
+;await __cfYieldIfDue();const RING1_MAX_R = 366;
 // 外环上限：必须落在海水下坡起点(400)之内，否则路面会沉到海面下。
 // terrainHeight 在 Chebyshev 距离 > HALF-100 = 400 处开始向 WATER_Y 过渡。
 // 必须声明在 rebuildRingRadiusTables() 之前：那个函数在本文件初始化时就跑一轮，
 // 用 const 晚声明会踩 TDZ，整个脚本中断（表现为 OUTER_ROAD_PATHS is not defined）。
-const RING2_MAX_R = 392;
-const RING_KEEP_CLEAR = [
+;await __cfYieldIfDue();const RING2_MAX_R = 392;
+;await __cfYieldIfDue();const RING_KEEP_CLEAR = [
   { x: 180, z: 272, r: 36 },    // 黑帮别墅 + 围墙（30x20 主体半对角 18，加围墙）
   { x: -280, z: 120, r: 58 },  // 军事基地（80x70，半对角 53）
   { x: 260, z: 160, r: 40 },   // 商业区购物中心 + 店铺群
@@ -1037,7 +1048,7 @@ const RING_KEEP_CLEAR = [
 // 用闭式解而不是"检测到重叠就往外推"的循环写法——后者在圆边缘不连续，
 // 会让相邻采样点的半径突然差几十米，路面出现折角（实测 58 米间距）。
 // cap 由调用方按环道传入：内环 366、外环 392。共用一个上限会让外环算出内环的半径。
-function ringRadiusClear(a, baseR, keepClear, cap) {
+;await __cfYieldIfDue();function ringRadiusClear(a, baseR, keepClear, cap) {
   const dx = Math.cos(a), dz = Math.sin(a);
   const A = dx * dx + dz * dz;
   let r = baseR;
@@ -1057,8 +1068,8 @@ function ringRadiusClear(a, baseR, keepClear, cap) {
 // 阈值 KEEP_CLEAR_MIN_SIZE 只用来滤掉小装饰（箱子、桶、树）——
 // 几百个小圆会把半径表顶得到处都是，反而让路面自己变乱；
 // 小装饰交给 clearPathAgainstBuildings 的逐点避让处理。
-const KEEP_CLEAR_MIN_SIZE = 11;
-function keepClearCirclesFromBuildings(extra) {
+;await __cfYieldIfDue();const KEEP_CLEAR_MIN_SIZE = 11;
+;await __cfYieldIfDue();function keepClearCirclesFromBuildings(extra) {
   const list = extra ? extra.slice() : [];
   for (const b of buildings) {
     const w = b.maxX - b.minX, d = b.maxZ - b.minZ;
@@ -1075,12 +1086,12 @@ function keepClearCirclesFromBuildings(extra) {
 // 直接用 128 个点采样会在地标圆的切线附近出现"斜率爆炸"：闭式解在极小的角度范围内
 // 从无约束跳到有约束，128 点采不出来，相邻两点半径能差 60 米（实测），路面直接出现折角。
 // 先在高分辨率上把这段陡坡抹平，再降采样，就得到平滑的环道。
-const RING_TABLE_N = 1024;
+;await __cfYieldIfDue();const RING_TABLE_N = 1024;
 // 平滑遍数要足够多才有意义：三抽头滤波的扩散长度只有 sqrt(遍数) 个采样点，
 // 24 遍只能摊开约 5 格，而地标圆切线处的半径跳变横跨十几格（实测 40 米）。
 // 300 遍的扩散长度约 17 格，足够把这段陡坡抹成平缓过渡。1024*300 的运算量可忽略。
-const RING_SMOOTH_PASS = 300;
-function buildRingRadiusTable(baseFn, clearFn) {
+;await __cfYieldIfDue();const RING_SMOOTH_PASS = 300;
+;await __cfYieldIfDue();function buildRingRadiusTable(baseFn, clearFn) {
   const tbl = new Float64Array(RING_TABLE_N);
   for (let i = 0; i < RING_TABLE_N; i++) {
     const a = i / RING_TABLE_N * Math.PI * 2;
@@ -1103,23 +1114,23 @@ function buildRingRadiusTable(baseFn, clearFn) {
 // 之前基准是 300±38（262..338），而半径带只有 [305,366]：
 // 基准下半截被下限削掉、上半截撞上限，结果带外想绕建筑的弧长被挤没了，
 // 环道又从房子身上压过去。改成 326±10，两侧各留约 20 米余量给绕行。
-const ring1Base = a => 326 + Math.sin(a * 3.1) * 10 + Math.cos(a * 1.7) * 9;
+;await __cfYieldIfDue();const ring1Base = a => 326 + Math.sin(a * 3.1) * 10 + Math.cos(a * 1.7) * 9;
 // 外环基准：内环上限 366、外环下限 375，两环留 9 米净距（> 两路半宽和 8.25）。
 // 外环只能在 375..392 之间摆动——再往外就沉进海面下坡，所以基准取带的中部 382。
-const ring2Base = a => 382 + Math.sin(a * 2.3 + 1.1) * 4 + Math.cos(a * 3.7) * 4;
+;await __cfYieldIfDue();const ring2Base = a => 382 + Math.sin(a * 2.3 + 1.1) * 4 + Math.cos(a * 3.7) * 4;
 // 半径表做成"可重算"的：先按固定地标算一版让外围厂房带有位置可用，
 // 等 buildOuterRoadMeshes() 里所有真实建筑都登记后，再按真实碰撞盒重算一遍。
 // 只算一次固定版本的话，商业区的店铺行这类随机建筑就不在避让范围里。
-let ringRadiusTables = null;
-function rebuildRingRadiusTables(keepClear) {
+;await __cfYieldIfDue();let ringRadiusTables = null;
+;await __cfYieldIfDue();function rebuildRingRadiusTables(keepClear) {
   const floor = t => Math.max(RING1_MIN_R, t);
   ringRadiusTables = [
     buildRingRadiusTable(ring1Base, (a, base) => floor(ringRadiusClear(a, floor(base), keepClear, RING1_MAX_R))),
     buildRingRadiusTable(ring2Base, (a, base) => ringRadiusClear(a, base, keepClear, RING2_MAX_R))
   ];
 }
-rebuildRingRadiusTables(RING_KEEP_CLEAR);
-function sampleRingRadius(tbl, t) {
+;await __cfYieldIfDue();rebuildRingRadiusTables(RING_KEEP_CLEAR);
+;await __cfYieldIfDue();function sampleRingRadius(tbl, t) {
   const f = ((t % 1) + 1) % 1 * RING_TABLE_N;
   const i0 = Math.floor(f) % RING_TABLE_N;
   const i1 = (i0 + 1) % RING_TABLE_N;
@@ -1129,30 +1140,30 @@ function sampleRingRadius(tbl, t) {
 // 采样密度：环道周长约 1900-2200 米。地标绕行需要在几十米的弧长内完成进出，
 // 128 点（间距 15 米）根本采不出平滑的进出弧，实测出现 24-60 米的折角。
 // 320 点把间距压到 6-7 米，进出弧才有足够点数过渡。
-const RING_POINTS = 320;
+;await __cfYieldIfDue();const RING_POINTS = 320;
 // 环道用正圆，不做 z 向压缩。
 // 之前 z 乘 0.9/0.92，导致"半径表的 r"和实际欧氏半径不是一回事：
 //   内环 r=366 时欧氏半径在 337..366 之间浮动，外环 r=392 时是 353..392。
 // 两条带的欧氏半径于是互相穿插（内环最远 366、外环最近 342），
 // 靠"错开角度"才勉强拉开 24 米，避让一改就又缠上。
 // 用正圆后欧氏半径就是 r，半径带可以直接算准、也不会被采样角度影响。
-function ringPointsFromTable(tbl) {
+;await __cfYieldIfDue();function ringPointsFromTable(tbl) {
   return curvePoints(t => {
     const a = t * Math.PI * 2;
     const r = sampleRingRadius(tbl, t);
     return { x: Math.cos(a) * r, z: Math.sin(a) * r };
   }, RING_POINTS);
 }
-const ring1 = ringPointsFromTable(ringRadiusTables[0]);
-const ring2 = ringPointsFromTable(ringRadiusTables[1]);
+;await __cfYieldIfDue();const ring1 = ringPointsFromTable(ringRadiusTables[0]);
+;await __cfYieldIfDue();const ring2 = ringPointsFromTable(ringRadiusTables[1]);
 // 注意：这里先不铺路面网格。建筑（商业区、工业区、乡村、军事基地…）是在后面
 // 陆续生成的，它们带随机位置，环道无法靠固定避让圆全部躲开。
 // 路面网格推迟到 buildOuterRoadMeshes()，等 buildings 全部登记后再按实际碰撞盒让路。
 // 内环采样点导出给外围厂房带放置用（沿环道外侧成组排布）
-let OUTER_RING_PTS = ring1;
-let OUTER_RING_N = ring1.length;
+;await __cfYieldIfDue();let OUTER_RING_PTS = ring1;
+;await __cfYieldIfDue();let OUTER_RING_N = ring1.length;
 // 2) 放射支线：从环道连到海岸 / 军事基地 / 小桥
-function spur(from, to, bow, n) {
+;await __cfYieldIfDue();function spur(from, to, bow, n) {
   return curvePoints(t => {
     const x = from.x + (to.x - from.x) * t;
     const z = from.z + (to.z - from.z) * t;
@@ -1165,10 +1176,10 @@ function spur(from, to, bow, n) {
 // 所有外围路的折线（每条路各自成链），用于"点到线段"距离计算。
 // 只留点列表的话量不了线段距离，放建筑会压路。
 // 注意：必须先声明再在下面 push，const 有 TDZ，写在后面会 ReferenceError。
-const OUTER_ROAD_PATHS = [ring1, ring2];
-const spurMat = new THREE.MeshLambertMaterial({ color: 0x30343c });
-const outerSpurPaths = [];
-for (const dest of [
+;await __cfYieldIfDue();const OUTER_ROAD_PATHS = [ring1, ring2];
+;await __cfYieldIfDue();const spurMat = new THREE.MeshLambertMaterial({ color: 0x30343c });
+;await __cfYieldIfDue();const outerSpurPaths = [];
+;await __cfYieldIfDue();for (const dest of [
   { x: -60, z: 250 },   // 南侧海岸公路
   { x: 190, z: 300 },   // 黑帮山丘方向
   { x: -280, z: 130 },  // 军事基地
@@ -1182,16 +1193,16 @@ for (const dest of [
   outerSpurPaths.push(pts);
   OUTER_ROAD_PATHS.push(pts);
 }
-OUTER_ROADS.push.apply(OUTER_ROADS, ring1);
-OUTER_ROADS.push.apply(OUTER_ROADS, ring2);
-OUTER_ROADS.push.apply(OUTER_ROADS, [].concat.apply([], outerSpurPaths));
+;await __cfYieldIfDue();OUTER_ROADS.push.apply(OUTER_ROADS, ring1);
+;await __cfYieldIfDue();OUTER_ROADS.push.apply(OUTER_ROADS, ring2);
+;await __cfYieldIfDue();OUTER_ROADS.push.apply(OUTER_ROADS, [].concat.apply([], outerSpurPaths));
 // ========== 外围路面网格生成（必须在所有 buildings 登记完成之后调用） ==========
 // 做法：把路点沿路线的横向/径向外推，让出路点半宽 + 2 米的净空。
 // 关键约束：单点位移必须设上限。没有上限时，一栋挡路的大楼会把整个环道顶变形，
 // 既会出现折角，还可能把内环推到外环上。所以这里给每次让路加 maxShift 预算，
 // 绕不出去就停在路肩上——宁可路面擦着墙角，也不要路网整体崩坏。
-const OUTER_SHIFT_BUDGET = 40;
-function pointBlockedByBuilding(x, z, halfWidth) {
+;await __cfYieldIfDue();const OUTER_SHIFT_BUDGET = 40;
+;await __cfYieldIfDue();function pointBlockedByBuilding(x, z, halfWidth) {
   const lim = halfWidth + 2;
   for (const b of buildings) {
     if (x > b.minX - lim && x < b.maxX + lim && z > b.minZ - lim && z < b.maxZ + lim) return b;
@@ -1201,7 +1212,7 @@ function pointBlockedByBuilding(x, z, halfWidth) {
 // 从 p 出发找不被建筑卡住的位置，最多偏出 budget 米。
 // 先按候选方向逐步推进（能保持与原线平行），失败再按环形扫描：
 // 只试 4 个方向的话，遇到被围住的点（比如落在军事基地院子里的支线端点）会完全走不动。
-function nudgePointClear(p, halfWidth, budget, dirs) {
+;await __cfYieldIfDue();function nudgePointClear(p, halfWidth, budget, dirs) {
   const step = 2;
   const maxSteps = Math.max(1, Math.round(budget / step));
   let cur = { x: p.x, z: p.z };
@@ -1230,7 +1241,7 @@ function nudgePointClear(p, halfWidth, budget, dirs) {
 // 关键实现：存的不是坐标，而是"位移向量"。折角只出现在位移场里，
 // 对位移场做平滑，再加回原始坐标，这样平滑永远不会偷偷把路推离原线。
 // （早期版本平滑的是坐标，结果平滑本身消耗预算，避让额度被吃光，最后等于没避让。）
-function clearPathAgainstBuildings(pts, halfWidth, rMin, rMax) {
+;await __cfYieldIfDue();function clearPathAgainstBuildings(pts, halfWidth, rMin, rMax) {
   const n = pts.length;
   const orig = pts.map(p => ({ x: p.x, z: p.z }));
   // 半径带约束：把路点半径限制在 [rMin, rMax]。
@@ -1381,7 +1392,7 @@ for (let iter = 0; iter < 60; iter++) {
 }
 // 扁平列表 OUTER_ROADS 只用于快速采样，权威数据是 OUTER_ROAD_PATHS。
 // 每次改路径后整表重建，避免用 indexOf 定位旧点（多个路径可能共享点对象）。
-function rebuildFlatOuterRoads() {
+;await __cfYieldIfDue();function rebuildFlatOuterRoads() {
   OUTER_ROADS.length = 0;
   for (const pts of OUTER_ROAD_PATHS) OUTER_ROADS.push.apply(OUTER_ROADS, pts);
 }
@@ -1389,7 +1400,7 @@ function rebuildFlatOuterRoads() {
 // 两环净距 9 米，大于两路半宽和 8.25，所以永远不会粘连。
 // 带约束和"不压建筑"是同级的，交替投影里每轮先避让、再钳半径——
 // 反过来会让被建筑卡住的点彻底走不动（实测 20 个路点压进房子）。
-const RING_BANDS = [
+;await __cfYieldIfDue();const RING_BANDS = [
   { min: RING1_MIN_R, max: 366 },
   { min: 375, max: RING2_MAX_R }
 ];
@@ -1404,7 +1415,7 @@ const RING_BANDS = [
 // 而路面网格是最后铺的，本来就盖在这些建筑脚下。
 // 残留问题是实在避不开的（实测 860 个路点里约 10 个，约 1%），
 // 好过让车被彻底卡死——实驾探针曾在 (225,264) 连续卡住 174 帧。
-function trimBuildingsFromRoadCorridor(pts, halfWidth) {
+;await __cfYieldIfDue();function trimBuildingsFromRoadCorridor(pts, halfWidth) {
   const lim = halfWidth + 3;
   for (const b of buildings) {
     // 大本营自带的碰撞盒（hq:true）一律不许收缩。
@@ -1442,7 +1453,7 @@ function trimBuildingsFromRoadCorridor(pts, halfWidth) {
     }
   }
 }
-function buildOuterRoadMeshes() {
+;await __cfYieldIfDue();async function buildOuterRoadMeshes() {
   // 所有 buildings 到齐了，重算半径表：这一次是对真实碰撞盒避让，
   // 固定地标清单只作为补充。之前的版本只算固定清单，环道会压过商业区店铺行。
   rebuildRingRadiusTables(keepClearCirclesFromBuildings(RING_KEEP_CLEAR));
@@ -1457,10 +1468,10 @@ function buildOuterRoadMeshes() {
   // 只做一轮的话：收盒子是针对"当时的旧路点"做的，之后 ringPointsFromTable 又按
   // 新半径表重新生成了整条环道，而最后 clearPathAgainstBuildings 的位移有上限、
   // 还有半径带钳制，于是最终路面会重新压回若干栋楼（实测环道上有 10 栋侵入）。
-  for (let pass = 0; pass < 3; pass++) {
+  for (let pass = 0; pass < 3; pass++) {await __cfYieldIfDue();
     // 先把建筑碰撞盒收出走廊，再让路——顺序反过来的话，
     // 让路阶段看到的还是未收过的盒子，会一直绕不开。
-    for (let i = 0; i < OUTER_ROAD_PATHS.length; i++) {
+    for (let i = 0; i < OUTER_ROAD_PATHS.length; i++) {await __cfYieldIfDue();
       trimBuildingsFromRoadCorridor(OUTER_ROAD_PATHS[i], halfWidths[i]);
     }
     // 收完盒子再按实际剩余的建筑重算一次半径表：
@@ -1468,7 +1479,7 @@ function buildOuterRoadMeshes() {
     rebuildRingRadiusTables(keepClearCirclesFromBuildings(RING_KEEP_CLEAR));
     OUTER_ROAD_PATHS[0] = ringPointsFromTable(ringRadiusTables[0]);
     OUTER_ROAD_PATHS[1] = ringPointsFromTable(ringRadiusTables[1]);
-    for (let i = 0; i < OUTER_ROAD_PATHS.length; i++) {
+    for (let i = 0; i < OUTER_ROAD_PATHS.length; i++) {await __cfYieldIfDue();
       const band = RING_BANDS[i] || null;
       OUTER_ROAD_PATHS[i] = clearPathAgainstBuildings(
         OUTER_ROAD_PATHS[i], halfWidths[i], band ? band.min : null, band ? band.max : null
@@ -1477,10 +1488,10 @@ function buildOuterRoadMeshes() {
   }
   // 收尾再收一次盒子：保证最终路点和所有碰撞盒严格不重叠。
   // trimBuildingsFromRoadCorridor 只往里收、单调收敛，重复调用安全。
-  for (let i = 0; i < OUTER_ROAD_PATHS.length; i++) {
+  for (let i = 0; i < OUTER_ROAD_PATHS.length; i++) {await __cfYieldIfDue();
     trimBuildingsFromRoadCorridor(OUTER_ROAD_PATHS[i], halfWidths[i]);
   }
-  for (let i = 0; i < OUTER_ROAD_PATHS.length; i++) {
+  for (let i = 0; i < OUTER_ROAD_PATHS.length; i++) {await __cfYieldIfDue();
     const halfWidth = halfWidths[i];
     layCurve(OUTER_ROAD_PATHS[i], halfWidth * 2, i < 2 ? outerRingMat : spurMat, 0.03);
   }
@@ -1490,7 +1501,7 @@ function buildOuterRoadMeshes() {
   OUTER_RING_N = OUTER_RING_PTS.length;
 }
 // 点到所有外围折线的最短距离
-function distToAnyOuterRoad(x, z) {
+;await __cfYieldIfDue();function distToAnyOuterRoad(x, z) {
   let best = 1e9;
   for (const pts of OUTER_ROAD_PATHS) {
     for (let i = 1; i < pts.length; i++) {
@@ -1509,7 +1520,7 @@ function distToAnyOuterRoad(x, z) {
 }
 
 // 道路中央黄色虚线（分段贴合地形，重复纹理，让路面不再单调）
-(function addRoadMarkings() {
+;await __cfYieldIfDue();(function addRoadMarkings() {
   const c = document.createElement('canvas'); c.width = 4; c.height = 64;
   const g = c.getContext('2d');
   g.clearRect(0, 0, 4, 64);
@@ -1529,11 +1540,11 @@ function distToAnyOuterRoad(x, z) {
 // （本项目自己的注释就写着"安卓机每帧超过五六百次就开始掉帧、发热，最后被系统杀进程"）。
 // 现在改成**一个 InstancedMesh + instanceColor**：1 次 draw call 画完 121 个灯泡，
 // 每个灯泡依然能按路口相位单独变红/黄/绿（instanceColor 是逐实例的，视觉完全一致）。
-const lights = [];
-var lightIJ = [];        // 每个实例对应的路口 [i, j]（InstancedMesh 的实例挂不上 userData，单独存一份）
-var lightColCache = [];  // 每个实例上一次的颜色，省掉没变化时的重复 setColorAt
-var _lightColorTmp = new THREE.Color();
-(function addLights() {
+;await __cfYieldIfDue();const lights = [];
+;await __cfYieldIfDue();var lightIJ = [];        // 每个实例对应的路口 [i, j]（InstancedMesh 的实例挂不上 userData，单独存一份）
+;await __cfYieldIfDue();var lightColCache = [];  // 每个实例上一次的颜色，省掉没变化时的重复 setColorAt
+;await __cfYieldIfDue();var _lightColorTmp = new THREE.Color();
+;await __cfYieldIfDue();(function addLights() {
   const poleMat = new THREE.MeshLambertMaterial({ color: 0x444444 });
   const boxMat = new THREE.MeshLambertMaterial({ color: 0x1a1a1a });
   const poleGeo = new THREE.CylinderGeometry(0.12, 0.16, 5.5, 6);
@@ -1574,7 +1585,7 @@ var _lightColorTmp = new THREE.Color();
 })();
 
 // 建筑（玻璃幕墙高楼，窗户用 canvas 贴图）
-function makeBuildingTexture(style) {
+;await __cfYieldIfDue();function makeBuildingTexture(style) {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 192;
   const ctx = c.getContext('2d');
@@ -1823,8 +1834,8 @@ function makeBuildingTexture(style) {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }
-const buildingTextureCache = new Map();
-function getBuildingTexture(style, repeatX, repeatY) {
+;await __cfYieldIfDue();const buildingTextureCache = new Map();
+;await __cfYieldIfDue();function getBuildingTexture(style, repeatX, repeatY) {
   const key = style + ':' + repeatX + ':' + repeatY;
   let tex = buildingTextureCache.get(key);
   if (!tex) {
@@ -1839,35 +1850,35 @@ function getBuildingTexture(style, repeatX, repeatY) {
 // 于是每栋楼都拿到一张唯一贴图 + 一个唯一材质 —— 静态合批的 key 各不相同，
 // 几百栋楼就变成几百次绘制调用，这是"场景基准近 700 次调用"的最大来源。
 // 现在平铺次数改由几何体 UV 承担（uvBox），材质只按 style 复用，同风格的楼真正合并成一批。
-const _buildingMatCache = new Map();
-function buildingBodyMaterial(style) {
+;await __cfYieldIfDue();const _buildingMatCache = new Map();
+;await __cfYieldIfDue();function buildingBodyMaterial(style) {
   let m = _buildingMatCache.get(style);
   if (!m) { m = new THREE.MeshLambertMaterial({ map: getBuildingTexture(style, 1, 1) }); _buildingMatCache.set(style, m); }
   return m;
 }
 // 生成一个"把贴图平铺 rx×ry 次"烘焙进 UV 的盒子（贴图 wrap 必须是 RepeatWrapping）
-function uvBox(w, h, d, rx, ry) {
+;await __cfYieldIfDue();function uvBox(w, h, d, rx, ry) {
   const geo = new THREE.BoxGeometry(w, h, d);
   const uv = geo.attributes.uv;
   if (uv) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rx, uv.getY(i) * ry);
   return geo;
 }
-const treeTrunkGeo = new THREE.CylinderGeometry(0.25, 0.4, 2.0, 8);
-const treeCrownGeo = new THREE.SphereGeometry(1.4, 8, 7);
-const treeTrunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4a2b });
-const treeCrownMat = new THREE.MeshLambertMaterial({ color: 0x3f7d2e });
-const palmTrunkGeo = new THREE.CylinderGeometry(0.16, 0.3, 3.4, 8);
-const palmLeafGeo = new THREE.PlaneGeometry(1.7, 0.5);
-const palmCoconutGeo = new THREE.SphereGeometry(0.2, 8, 6);
-const palmTrunkMat = new THREE.MeshLambertMaterial({ color: 0x8a6b3a });
-const palmLeafMat = new THREE.MeshLambertMaterial({ color: 0x2f7d32, side: THREE.DoubleSide });
-const palmCoconutMat = new THREE.MeshLambertMaterial({ color: 0x5a3a1a });
-const lampPoleGeo = new THREE.CylinderGeometry(0.09, 0.13, 4.2, 6);
-const lampArmGeo = new THREE.BoxGeometry(0.7, 0.1, 0.1);
-const lampBulbGeo = new THREE.SphereGeometry(0.14, 8, 6);
-const lampMat = new THREE.MeshLambertMaterial({ color: 0x555555 });
-const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfff2cc });
-function makeTree() {
+;await __cfYieldIfDue();const treeTrunkGeo = new THREE.CylinderGeometry(0.25, 0.4, 2.0, 8);
+;await __cfYieldIfDue();const treeCrownGeo = new THREE.SphereGeometry(1.4, 8, 7);
+;await __cfYieldIfDue();const treeTrunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4a2b });
+;await __cfYieldIfDue();const treeCrownMat = new THREE.MeshLambertMaterial({ color: 0x3f7d2e });
+;await __cfYieldIfDue();const palmTrunkGeo = new THREE.CylinderGeometry(0.16, 0.3, 3.4, 8);
+;await __cfYieldIfDue();const palmLeafGeo = new THREE.PlaneGeometry(1.7, 0.5);
+;await __cfYieldIfDue();const palmCoconutGeo = new THREE.SphereGeometry(0.2, 8, 6);
+;await __cfYieldIfDue();const palmTrunkMat = new THREE.MeshLambertMaterial({ color: 0x8a6b3a });
+;await __cfYieldIfDue();const palmLeafMat = new THREE.MeshLambertMaterial({ color: 0x2f7d32, side: THREE.DoubleSide });
+;await __cfYieldIfDue();const palmCoconutMat = new THREE.MeshLambertMaterial({ color: 0x5a3a1a });
+;await __cfYieldIfDue();const lampPoleGeo = new THREE.CylinderGeometry(0.09, 0.13, 4.2, 6);
+;await __cfYieldIfDue();const lampArmGeo = new THREE.BoxGeometry(0.7, 0.1, 0.1);
+;await __cfYieldIfDue();const lampBulbGeo = new THREE.SphereGeometry(0.14, 8, 6);
+;await __cfYieldIfDue();const lampMat = new THREE.MeshLambertMaterial({ color: 0x555555 });
+;await __cfYieldIfDue();const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfff2cc });
+;await __cfYieldIfDue();function makeTree() {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(treeTrunkGeo, treeTrunkMat);
   trunk.position.y = 1.0; g.add(trunk);
@@ -1876,7 +1887,7 @@ function makeTree() {
   return g;
 }
 // 椰树（海滩）
-function makePalm() {
+;await __cfYieldIfDue();function makePalm() {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(palmTrunkGeo, palmTrunkMat);
   trunk.position.y = 1.7; trunk.rotation.z = (Math.random() - 0.5) * 0.4; g.add(trunk);
@@ -1892,7 +1903,7 @@ function makePalm() {
   return g;
 }
 // 路灯
-function makeLamp() {
+;await __cfYieldIfDue();function makeLamp() {
   const g = new THREE.Group();
   const pole = new THREE.Mesh(lampPoleGeo, lampMat);
   pole.position.y = 2.1; g.add(pole);
@@ -1904,7 +1915,7 @@ function makeLamp() {
 }
 
 // 人字顶（小屋斜屋顶 + 烟囱）
-function addGableRoof(x, gy, z, w, d, h) {
+;await __cfYieldIfDue();function addGableRoof(x, gy, z, w, d, h) {
   const roofM = BLD_M_ROOF, chimM = BLD_M_CHIM;
   const half = w * 0.5 + 0.6, tilt = 0.62, len = d + 0.6;
   for (const sgn of [1, -1]) {
@@ -1923,23 +1934,23 @@ function addGableRoof(x, gy, z, w, d, h) {
 // 这些配件一直是每栋楼各 new 一份 —— 静态合批按材质分组，每多一个唯一材质就多一次
 // 绘制调用：几百栋楼 × 每个配件一份 = 白白多出几百次调用。共享之后配件全部并批。
 // 【fix154】压顶/腰线这类"贴在墙面上的薄板"加一点深度前置：它和墙体共面时不再互抢像素（白色长条闪烁）。
-const BLD_M_TRIM  = new THREE.MeshLambertMaterial({ color: 0x8e949b, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -1.5 });   // 女儿墙 / 压顶
-const BLD_M_DARK  = new THREE.MeshLambertMaterial({ color: 0x727980 });   // 设备层 / 檐口
-const BLD_M_MECH  = new THREE.MeshLambertMaterial({ color: 0x7d848b });   // 屋顶机房
-const BLD_M_STEEL = new THREE.MeshLambertMaterial({ color: 0x9aa2aa });   // 空调机组 / 柱廊
-const BLD_M_ANT   = new THREE.MeshLambertMaterial({ color: 0xcccccc });   // 天线杆
-const BLD_M_BRIDGE= new THREE.MeshLambertMaterial({ color: 0x9ec6de });   // 双塔连廊
-const BLD_M_RAIL  = new THREE.MeshLambertMaterial({ color: 0x30353a });   // 阳台栏杆
-const BLD_M_FLOOR = new THREE.MeshLambertMaterial({ color: 0x8b8f94 });   // 阳台楼板
-const BLD_M_CROWN = new THREE.MeshLambertMaterial({ color: 0x666666, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -1.5 });   // 摩天楼尖顶/女儿墙
-const BLD_M_PYR   = new THREE.MeshLambertMaterial({ color: 0x8a3b2f });   // 居民楼金字塔顶
-const BLD_M_TANK  = new THREE.MeshLambertMaterial({ color: 0x7a7a7a });   // 屋顶水箱
-const BLD_M_ROOF  = new THREE.MeshLambertMaterial({ color: 0x9a4a3a });   // 人字屋顶瓦
-const BLD_M_CHIM  = new THREE.MeshLambertMaterial({ color: 0x8a6d3b });   // 烟囱
-const BLD_M_POLE  = new THREE.MeshLambertMaterial({ color: 0x6b4f2a });   // 遮阳棚立柱
+;await __cfYieldIfDue();const BLD_M_TRIM  = new THREE.MeshLambertMaterial({ color: 0x8e949b, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -1.5 });   // 女儿墙 / 压顶
+;await __cfYieldIfDue();const BLD_M_DARK  = new THREE.MeshLambertMaterial({ color: 0x727980 });   // 设备层 / 檐口
+;await __cfYieldIfDue();const BLD_M_MECH  = new THREE.MeshLambertMaterial({ color: 0x7d848b });   // 屋顶机房
+;await __cfYieldIfDue();const BLD_M_STEEL = new THREE.MeshLambertMaterial({ color: 0x9aa2aa });   // 空调机组 / 柱廊
+;await __cfYieldIfDue();const BLD_M_ANT   = new THREE.MeshLambertMaterial({ color: 0xcccccc });   // 天线杆
+;await __cfYieldIfDue();const BLD_M_BRIDGE= new THREE.MeshLambertMaterial({ color: 0x9ec6de });   // 双塔连廊
+;await __cfYieldIfDue();const BLD_M_RAIL  = new THREE.MeshLambertMaterial({ color: 0x30353a });   // 阳台栏杆
+;await __cfYieldIfDue();const BLD_M_FLOOR = new THREE.MeshLambertMaterial({ color: 0x8b8f94 });   // 阳台楼板
+;await __cfYieldIfDue();const BLD_M_CROWN = new THREE.MeshLambertMaterial({ color: 0x666666, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -1.5 });   // 摩天楼尖顶/女儿墙
+;await __cfYieldIfDue();const BLD_M_PYR   = new THREE.MeshLambertMaterial({ color: 0x8a3b2f });   // 居民楼金字塔顶
+;await __cfYieldIfDue();const BLD_M_TANK  = new THREE.MeshLambertMaterial({ color: 0x7a7a7a });   // 屋顶水箱
+;await __cfYieldIfDue();const BLD_M_ROOF  = new THREE.MeshLambertMaterial({ color: 0x9a4a3a });   // 人字屋顶瓦
+;await __cfYieldIfDue();const BLD_M_CHIM  = new THREE.MeshLambertMaterial({ color: 0x8a6d3b });   // 烟囱
+;await __cfYieldIfDue();const BLD_M_POLE  = new THREE.MeshLambertMaterial({ color: 0x6b4f2a });   // 遮阳棚立柱
 
 // 遮阳棚：红白条纹斜篷（小房子门口）
-function addAwning(x, gy, z, w) {
+;await __cfYieldIfDue();function addAwning(x, gy, z, w) {
   const c = document.createElement('canvas'); c.width = 64; c.height = 16;
   const ctx = c.getContext('2d');
   for (let i = 0; i < 4; i++) { ctx.fillStyle = (i % 2 ? '#f0e8dc' : '#c0392b'); ctx.fillRect(0, i * 4, 64, 4); }
@@ -1957,9 +1968,9 @@ function addAwning(x, gy, z, w) {
 }
 
 // ---- 摩天楼夜景：窗户微光（远看一整片）+ 楼脚淡淡的地面光（照亮路边）----
-const skyGlowMats = [];
-let skyPoolMat = null;
-function makeWindowGlowTexture() {
+;await __cfYieldIfDue();const skyGlowMats = [];
+;await __cfYieldIfDue();let skyPoolMat = null;
+;await __cfYieldIfDue();function makeWindowGlowTexture() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 128;
   const x = c.getContext('2d');
   x.fillStyle = '#000'; x.fillRect(0, 0, 64, 128);
@@ -1972,18 +1983,18 @@ function makeWindowGlowTexture() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
-const _winTex = makeWindowGlowTexture();
+;await __cfYieldIfDue();const _winTex = makeWindowGlowTexture();
 // 【性能】全城摩天楼共用一份发光材质：原来每座楼都 clone 一张新贴图 + 新建一个材质，
 // 117 座楼 = 117 张重复贴图 + 117 个无法静态合批的材质。平铺次数改由 UV 承担。
-let _skyGlowMat = null;
-function skyGlowMaterial() {
+;await __cfYieldIfDue();let _skyGlowMat = null;
+;await __cfYieldIfDue();function skyGlowMaterial() {
   if (!_skyGlowMat) {
     _skyGlowMat = new THREE.MeshBasicMaterial({ map: _winTex, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     skyGlowMats.push(_skyGlowMat);
   }
   return _skyGlowMat;
 }
-function addSkyGlow(bx, bz, gy, w, d, h) {
+;await __cfYieldIfDue();function addSkyGlow(bx, bz, gy, w, d, h) {
   const mat = skyGlowMaterial();
   const glow = new THREE.Mesh(uvBox(w + 0.26, h, d + 0.26, Math.max(1, Math.round(w / 9)), Math.max(2, Math.round(h / 11))), mat);
   glow.position.set(bx, gy + h / 2, bz); glow.renderOrder = 1; scene.add(glow);
@@ -2008,16 +2019,16 @@ function addSkyGlow(bx, bz, gy, w, d, h) {
 //   警察局在东侧 (140, 60)，医院在西侧 (-140, 60)。
 // 城市街区生成器会跳过这两块地（nearCivicBlock），具体建筑由文件后段的
 // addPoliceStation() / addHospital() 负责搭建（窗户、标牌、旗杆、停车场都在那边）。
-const POLICE_STATION = { x: 140, z: 60 };
-const HOSPITAL = { x: -140, z: 60 };
-const CIVIC_CLEAR_R = 27;   // 预留半径（街区半宽 20 + 建筑外溢余量）
-function nearCivicBlock(x, z) {
+;await __cfYieldIfDue();const POLICE_STATION = { x: 140, z: 60 };
+;await __cfYieldIfDue();const HOSPITAL = { x: -140, z: 60 };
+;await __cfYieldIfDue();const CIVIC_CLEAR_R = 27;   // 预留半径（街区半宽 20 + 建筑外溢余量）
+;await __cfYieldIfDue();function nearCivicBlock(x, z) {
   return Math.hypot(x - POLICE_STATION.x, z - POLICE_STATION.z) < CIVIC_CLEAR_R ||
          Math.hypot(x - HOSPITAL.x, z - HOSPITAL.z) < CIVIC_CLEAR_R;
 }
-const blockMids = [];
-for (let i = 0; i < roads.length - 1; i++) blockMids.push((roads[i] + roads[i + 1]) / 2);
-blockMids.forEach(mx => blockMids.forEach(mz => {
+;await __cfYieldIfDue();const blockMids = [];
+;await __cfYieldIfDue();for (let i = 0; i < roads.length - 1; i++) blockMids.push((roads[i] + roads[i + 1]) / 2);
+;await __cfYieldIfDue();blockMids.forEach(mx => blockMids.forEach(mz => {
   if (Math.abs(mx) <= 20 && Math.abs(mz) <= 20) return;   // 中央 4 个街区留给中央公园
   if (nearCivicBlock(mx, mz)) return;                     // 警察局 / 医院的街区：整块留给公共建筑
   // 每街区尝试 2~3 栋（不是"必须放 2~3 栋"）：放不下就跳过，密度自适应 ——
@@ -2315,7 +2326,7 @@ blockMids.forEach(mx => blockMids.forEach(mz => {
 // ============================================================
 // ⚠️ 写成具名函数并返回统计值：batchStaticScene() 会把同材质的静态块合并成一个 Mesh，
 //    合批之后既数不出"几块草坪"、也读不到原来的材质颜色 —— 探针只能靠这里的返回值验证。
-function buildCentralPark() {
+;await __cfYieldIfDue();function buildCentralPark() {
   const stat = { lots: 0, benches: 0, flowers: 0, fountain: false, monument: false };
   // 【2026-10-13 用户报"中央公园旁边那圈土黄色圆环一直在闪、很卡"】
   // 根因：草坪/环形步道离地只有 4~5cm，还和地形、彼此几乎共面 → z-fighting（深度冲突），
@@ -2386,12 +2397,12 @@ function buildCentralPark() {
   });
   return stat;
 }
-var CENTRAL_PARK_STATS = buildCentralPark();
+;await __cfYieldIfDue();var CENTRAL_PARK_STATS = buildCentralPark();
 
 // 主干道中央黄色虚线（2026-10-13 用户："城市里的道路就是两种，有点单一"）：
 // 横竖各挑一条当主干道，画上黄色中线，让主干道和普通小路一眼能区分。
 // 只在路面正上方 6cm 处铺极薄的牌子，不产生碰撞、不影响车流。
-function markMainRoads() {
+;await __cfYieldIfDue();function markMainRoads() {
   let added = 0;
   const dashMat = new THREE.MeshBasicMaterial({ color: 0xf2c14e });
   const dashGeoV = new THREE.BoxGeometry(0.5, 0.02, 3.2);   // 南北向主干道（x=0）上的线段
@@ -2405,10 +2416,10 @@ function markMainRoads() {
   }
   return added;
 }
-var MAIN_ROAD_DASHES = markMainRoads();
+;await __cfYieldIfDue();var MAIN_ROAD_DASHES = markMainRoads();
 
 // 乡村 + 海滩：外圈丘陵小房子/树，南侧沙滩椰树
-(function addOutskirts() {
+;await __cfYieldIfDue();(function addOutskirts() {
   // 乡村小房子（人字顶 + 烟囱，实体；起点超出最外圈马路，避免压路/桥）
   for (let i = 0; i < 50; i++) {
     const a = Math.random() * Math.PI * 2, r = 210 + Math.random() * 95;
@@ -2568,7 +2579,7 @@ var MAIN_ROAD_DASHES = markMainRoads();
 })();
 
 // 路灯（沿马路两侧人行道，避开路口与马路中间）
-(function addStreetlamps() {
+;await __cfYieldIfDue();(function addStreetlamps() {
   for (let i = 1; i < roads.length - 1; i += 2) {
     const cx = roads[i];
     for (let j = 0; j < blockMids.length; j += 2) {
@@ -2590,7 +2601,7 @@ var MAIN_ROAD_DASHES = markMainRoads();
 })();
 
 // 长椅（公园/路边，实体不可穿过）
-function buildBench(x, z, facing) {
+;await __cfYieldIfDue();function buildBench(x, z, facing) {
   const g = new THREE.Group();
   const woodM = new THREE.MeshLambertMaterial({ color: 0x8a6d3b });
   const legM = new THREE.MeshLambertMaterial({ color: 0x5a5a5a });
@@ -2605,7 +2616,7 @@ function buildBench(x, z, facing) {
   treeObstacles.push({ x, z, r: 1.2 });
 }
 // 公交站（双柱 + 顶棚，柱实体）
-function buildBusStop(x, z) {
+;await __cfYieldIfDue();function buildBusStop(x, z) {
   const gy = terrainHeight(x, z);
   const poleM = new THREE.MeshLambertMaterial({ color: 0x444444 });
   const roofM = new THREE.MeshLambertMaterial({ color: 0x3a6ea5 });
@@ -2624,7 +2635,7 @@ function buildBusStop(x, z) {
 // 说明：旧版那 4 棵树/长椅由新版的花坛+长椅（每街区 6 张）与街区绿化替代。
 
 // 街道家具：消防栓 / 公交站（散落在路边，增添细节）
-(function addFurniture() {
+;await __cfYieldIfDue();(function addFurniture() {
   const hydM = new THREE.MeshLambertMaterial({ color: 0xd0342c });
   for (let i = 0; i < 26; i++) {
     const c = roads[1 + ((Math.random() * (roads.length - 2)) | 0)];
@@ -2651,17 +2662,17 @@ function buildBusStop(x, z) {
 // 需要排除静态批处理的额外动态物体（会自己旋转/移动的景观）。
 // 之前没登记这里，batchStaticScene() 会把摩天轮的网格合并进静态批次并
 // 从父节点上摘除，结果轮子只剩几块、动画也失效。往这个数组 push 即可豁免。
-const dynamicExtras = [];
+;await __cfYieldIfDue();const dynamicExtras = [];
 // 运行时（batchStaticScene 之后）新建的动态物体登记处。
 // dynamicRoots 只是一次性快照，之后买的车、任务圆柱、临时特效都不在里面，
 // 一旦有人再跑一次批处理就会被合并摘除。registerDynamicObject() 解决这个。
-const runtimeDynamic = new Set();
-function registerDynamicObject(obj) {
+;await __cfYieldIfDue();const runtimeDynamic = new Set();
+;await __cfYieldIfDue();function registerDynamicObject(obj) {
   if (obj && obj.isObject3D) runtimeDynamic.add(obj);
   return obj;
 }
-function unregisterDynamicObject(obj) { runtimeDynamic.delete(obj); }
-const FERRIS = {
+;await __cfYieldIfDue();function unregisterDynamicObject(obj) { runtimeDynamic.delete(obj); }
+;await __cfYieldIfDue();const FERRIS = {
   // 海滨游乐园：西南丘陵。这里地面平整（58m 内起伏仅 0.6m），
   // 且离黑社会大本营 (180,280) 有 430m，不会和黑帮山头叠在一起。
   x: -250, z: 300,          // 城区之外，靠近海岸
@@ -2674,19 +2685,19 @@ const FERRIS = {
 // turned：本次乘坐已转过的角度。下机判据是"转满一圈、轿厢回到最低点"，
 // 而不是"坐满 N 秒"——用时间判会在半空把人直接扔回站台（之前 dur=60 而一圈要 114s，
 // 结果每次都在轮子顶端弹飞，看起来就是"摩天轮不能用"）。
-const ferrisRide = { active: false, idx: -1, t: 0, turned: 0, maxTurns: 3 };
+;await __cfYieldIfDue();const ferrisRide = { active: false, idx: -1, t: 0, turned: 0, maxTurns: 3 };
 
 // ============================================================
 // Task #9：付费摩天轮 —— 底部 LED 灯圈 / 向上照明 / 祝福语 / 浪漫音乐
 // 全部用 var + function 声明（本项目硬性约定：顶层 const 会踩 TDZ 白屏）
 // ============================================================
-var FERRIS_MUSIC_SRC = 'music/FerrisRomantic.mp3';
+;await __cfYieldIfDue();var FERRIS_MUSIC_SRC = 'music/FerrisRomantic.mp3';
 
 // ---- 底部 LED 灯圈的点光源（夜里 + 玩家靠近才点亮）----
-var ferrisNightLights = [];
-var towerGlowMats = [];   // 【fix117】新城区塔楼夜里点亮的材质（由 buildSouthDistrict 填充）
-var towerPoolMat = null;     // 【fix117】塔楼脚下的暖光地贴（夜里才显示）
-function updateFerrisLights() {
+;await __cfYieldIfDue();var ferrisNightLights = [];
+;await __cfYieldIfDue();var towerGlowMats = [];   // 【fix117】新城区塔楼夜里点亮的材质（由 buildSouthDistrict 填充）
+;await __cfYieldIfDue();var towerPoolMat = null;     // 【fix117】塔楼脚下的暖光地贴（夜里才显示）
+;await __cfYieldIfDue();function updateFerrisLights() {
   if (!ferrisNightLights.length) return;
   const nightF = Math.max(0, Math.min(1, 1 - dayLightF * 1.7));
   // 和大本营一样：夜里整夜常亮，不做距离剔除（LED 灯圈本来就该一直亮着）。
@@ -2701,7 +2712,7 @@ function updateFerrisLights() {
 }
 // 【2026-10-19·fix22】南岛球场四角泛光灯：和 updateFerrisLights 同一套逻辑
 // ——夜里按 nightF 渐亮，天亮 visible=false 熄灭（不参与白天着色）。在主循环里被调用。
-function updateSoccerPitchLights() {
+;await __cfYieldIfDue();function updateSoccerPitchLights() {
   if (!socPitchLights.length) return;
   const nightF = Math.max(0, Math.min(1, 1 - dayLightF * 1.7));
   const on = nightF >= 0.04;
@@ -2716,9 +2727,9 @@ function updateSoccerPitchLights() {
 // ---- 祝福语：粉色荧光大字，平铺在摩天轮正下方的地面上 ----
 // 【2026-10-13 用户要求】"祝福语我想在中间的这行上面和下面也展示祝福语"
 // → 改成**三行**：原来只有中间一行，现在上下各加一行（上下中都是同一句）。
-var ferrisWishText = '';
-var ferrisWishMesh = null, ferrisWishTex = null, ferrisWishCanvas = null;
-function makeFerrisWishMesh() {
+;await __cfYieldIfDue();var ferrisWishText = '';
+;await __cfYieldIfDue();var ferrisWishMesh = null, ferrisWishTex = null, ferrisWishCanvas = null;
+;await __cfYieldIfDue();function makeFerrisWishMesh() {
   if (ferrisWishMesh) return ferrisWishMesh;
   ferrisWishCanvas = document.createElement('canvas');
   // 【fix15 用户要求】三行间距再拉大：画布高度 768 → 1024（正方形），
@@ -2744,7 +2755,7 @@ function makeFerrisWishMesh() {
   scene.add(ferrisWishMesh);
   return ferrisWishMesh;
 }
-function drawFerrisWish(text) {
+;await __cfYieldIfDue();function drawFerrisWish(text) {
   makeFerrisWishMesh();
   const c = ferrisWishCanvas, g = c.getContext('2d');
   g.clearRect(0, 0, c.width, c.height);
@@ -2789,8 +2800,8 @@ function drawFerrisWish(text) {
 // 玩家只要站到字的长边那一头看过去，40 米长的一行字就变成一条通向远方的斜线/竖线，
 // 远端的字被透视压成一团，"只有横着写才能完整读完"。
 // 这里每帧把平面绕 Y 轴转到「长边垂直于视线」，字就永远横着铺在眼前，从左到右一路读完。
-var _wishYaw = null;
-function updateFerrisWishFacing(dt) {
+;await __cfYieldIfDue();var _wishYaw = null;
+;await __cfYieldIfDue();function updateFerrisWishFacing(dt) {
   if (!ferrisWishMesh || !ferrisWishMesh.visible) return;
   const vx = camera.position.x - FERRIS.x, vz = camera.position.z - FERRIS.z;
   const L = Math.hypot(vx, vz);
@@ -2804,8 +2815,8 @@ function updateFerrisWishFacing(dt) {
 }
 
 // ---- 乘坐时播放的浪漫音乐（独立于车载电台，互不打断）----
-var ferrisMusicEl = null, ferrisMusicResumed = false;
-function startFerrisMusic() {
+;await __cfYieldIfDue();var ferrisMusicEl = null, ferrisMusicResumed = false;
+;await __cfYieldIfDue();function startFerrisMusic() {
   // 上车前若车载电台在放，先记下来，下机后再接回去
   ferrisMusicResumed = !!(currentMusic && !currentMusic.paused);
   if (currentMusic) { try { currentMusic.pause(); } catch (e) {} }
@@ -2822,23 +2833,23 @@ function startFerrisMusic() {
   // 万一被拦也静默失败，不能让它把整个 boardFerris 打断。
   if (pr && pr.catch) pr.catch(() => {});
 }
-function stopFerrisMusic() {
+;await __cfYieldIfDue();function stopFerrisMusic() {
   if (ferrisMusicEl) { try { ferrisMusicEl.pause(); } catch (e) {} }
   if (ferrisMusicResumed && !musicMuted) { try { playNextMusic(); } catch (e) {} }
   ferrisMusicResumed = false;
 }
 
 // ---- 手机版付费面板（没有 E 键，必须给一个能点的按钮）----
-var ferrisPanelOpen = false;
-var ferrisBtnEl = null;        // 缓存 #ferrisBtn，避免每帧 getElementById
-var ferrisOffBtnEl = null;     // 缓存 #ferrisOffBtn（乘坐中的"马上下来"）
-function ferrisIntroSeen() { try { return localStorage.getItem('ferrisIntro') === '1'; } catch (e) { return false; } }
-function markFerrisIntroSeen() { try { localStorage.setItem('ferrisIntro', '1'); } catch (e) {} }
-function updateFerrisWishCount() {
+;await __cfYieldIfDue();var ferrisPanelOpen = false;
+;await __cfYieldIfDue();var ferrisBtnEl = null;        // 缓存 #ferrisBtn，避免每帧 getElementById
+;await __cfYieldIfDue();var ferrisOffBtnEl = null;     // 缓存 #ferrisOffBtn（乘坐中的"马上下来"）
+;await __cfYieldIfDue();function ferrisIntroSeen() { try { return localStorage.getItem('ferrisIntro') === '1'; } catch (e) { return false; } }
+;await __cfYieldIfDue();function markFerrisIntroSeen() { try { localStorage.setItem('ferrisIntro', '1'); } catch (e) {} }
+;await __cfYieldIfDue();function updateFerrisWishCount() {
   const inp = document.getElementById('fpInput'), c = document.getElementById('fpCount');
   if (inp && c) c.textContent = (inp.value || '').length + ' / 20';
 }
-function openFerrisPanel(focus) {
+;await __cfYieldIfDue();function openFerrisPanel(focus) {
   const p = document.getElementById('ferrisPanel');
   if (!p) return;
   const desc = document.getElementById('fpDesc');
@@ -2854,14 +2865,14 @@ function openFerrisPanel(focus) {
   // 由点击/E 键打开时才自动聚焦：手机键盘直接弹起来（自动弹出的介绍不走这条，避免键盘抢屏）
   if (focus && inp) { try { inp.focus(); } catch (e) {} }
 }
-function closeFerrisPanel() {
+;await __cfYieldIfDue();function closeFerrisPanel() {
   const p = document.getElementById('ferrisPanel');
   if (p) p.style.display = 'none';
   ferrisPanelOpen = false;
   const inp = document.getElementById('fpInput');
   if (inp) { try { inp.blur(); } catch (e) {} }   // 收起手机键盘
 }
-function ferrisPayAndRide() {
+;await __cfYieldIfDue();function ferrisPayAndRide() {
   const inp = document.getElementById('fpInput');
   // 先收祝福语（允许留空，留空就不显示字），最多 20 字
   ferrisWishText = inp ? String(inp.value || '').slice(0, 20) : '';
@@ -2874,7 +2885,7 @@ function ferrisPayAndRide() {
   boardFerris();
 }
 // 面板按钮一次性绑定（脚本在 body 末尾，此时 DOM 已就绪）
-(function initFerrisPanel() {
+;await __cfYieldIfDue();(function initFerrisPanel() {
   const pay = document.getElementById('fpPay');
   const cancel = document.getElementById('fpCancel');
   const inp = document.getElementById('fpInput');
@@ -2893,9 +2904,9 @@ function ferrisPayAndRide() {
 
 // ========== 南岛立牌：编辑面板（fix16） ==========
 // 逻辑与摩天轮祝福语面板一致：走近浮出按钮 → 打开面板 → 输文字 / 选颜色 → 确定后重画贴图。
-var islandPanelOpen = false, islandBtnEl = null;
-var _isBoardSel = null, _isTextSel = null, _isGlowSel = true;   // 面板里的临时选择，点"确定"才生效
-function islandSwatch(containerId, list, cur, onPick) {
+;await __cfYieldIfDue();var islandPanelOpen = false, islandBtnEl = null;
+;await __cfYieldIfDue();var _isBoardSel = null, _isTextSel = null, _isGlowSel = true;   // 面板里的临时选择，点"确定"才生效
+;await __cfYieldIfDue();function islandSwatch(containerId, list, cur, onPick) {
   const box = document.getElementById(containerId);
   if (!box) return;
   box.innerHTML = '';
@@ -2912,11 +2923,11 @@ function islandSwatch(containerId, list, cur, onPick) {
     box.appendChild(el);
   });
 }
-function updateIslandGlowBtn() {
+;await __cfYieldIfDue();function updateIslandGlowBtn() {
   const b = document.getElementById('isGlow');
   if (b) b.textContent = '文字发光：' + (_isGlowSel ? '开' : '关');
 }
-function openIslandPanel(focus) {
+;await __cfYieldIfDue();function openIslandPanel(focus) {
   const p = document.getElementById('islandPanel');
   if (!p) return;
   _isBoardSel = islandSignState.board;
@@ -2934,14 +2945,14 @@ function openIslandPanel(focus) {
   islandPanelOpen = true;
   if (focus && inp) { try { inp.focus(); } catch (e) {} }
 }
-function closeIslandPanel() {
+;await __cfYieldIfDue();function closeIslandPanel() {
   const p = document.getElementById('islandPanel');
   if (p) p.style.display = 'none';
   islandPanelOpen = false;
   const inp = document.getElementById('isInput');
   if (inp) { try { inp.blur(); } catch (e) {} }   // 收起手机键盘
 }
-function islandSignApply() {
+;await __cfYieldIfDue();function islandSignApply() {
   const inp = document.getElementById('isInput');
   islandSignState.text = inp ? String(inp.value || '').trim().slice(0, 12) : '';
   if (_isBoardSel !== null) islandSignState.board = _isBoardSel;
@@ -2952,11 +2963,11 @@ function islandSignApply() {
   setHint(islandSignState.text ? '南岛立牌已更新：' + islandSignState.text : '南岛立牌已清空文字');
   sfx('coin');
 }
-function updateIslandCount() {
+;await __cfYieldIfDue();function updateIslandCount() {
   const inp = document.getElementById('isInput'), c = document.getElementById('isCount');
   if (c && inp) c.textContent = String(inp.value || '').length + ' / 12';
 }
-(function initIslandPanel() {
+;await __cfYieldIfDue();(function initIslandPanel() {
   const ok = document.getElementById('isOk');
   const cancel = document.getElementById('isCancel');
   const glow = document.getElementById('isGlow');
@@ -2972,7 +2983,7 @@ function updateIslandCount() {
 })();
 
 // 两点之间的杆件（辐条/斜撑/支腿都用它）
-function makeStrut(ax, ay, az, bx, by, bz, r, mat) {
+;await __cfYieldIfDue();function makeStrut(ax, ay, az, bx, by, bz, r, mat) {
   const dx = bx - ax, dy = by - ay, dz = bz - az;
   const len = Math.hypot(dx, dy, dz);
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), mat);
@@ -2982,7 +2993,7 @@ function makeStrut(ax, ay, az, bx, by, bz, r, mat) {
 }
 
 // 给摩天轮粉色招牌写"售票处"用的发光字贴图（canvas 透明底 + 白字霓虹光晕）
-function ferrisSignTextTexture() {
+;await __cfYieldIfDue();function ferrisSignTextTexture() {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 192;
   const g = c.getContext('2d');
@@ -3009,7 +3020,7 @@ function ferrisSignTextTexture() {
   return tex;
 }
 
-function buildFerrisWheel() {
+;await __cfYieldIfDue();function buildFerrisWheel() {
   const R = FERRIS.R, N = FERRIS.n;
   const baseY = terrainHeight(FERRIS.x, FERRIS.z);
   FERRIS.baseY = baseY;
@@ -3209,25 +3220,25 @@ function buildFerrisWheel() {
   FERRIS.board = { x: FERRIS.x, z: FERRIS.z - (R + 9), y: baseY };   // 【fix16】灰台已删，落脚点回到地面
   return G;
 }
-buildFerrisWheel();
+;await __cfYieldIfDue();buildFerrisWheel();
 
 // ========== 南岛立牌（跨海大桥对面，可编辑：牌面颜色 / 文字颜色 / 文字 / 发光）==========
 // 【fix16 用户要求】"新岛那里弄一个大一点的立牌，可以编辑，逻辑和摩天轮底下的祝福语一样，
 // 立牌颜色可选、字的颜色可选、字必须能发光发亮。"
 // 画法和 drawFerrisWish 同一套：canvas 写字（阴影模糊叠出发光）→ CanvasTexture →
 // MeshBasicMaterial（不受光照影响，夜里照样亮）贴在牌面上。
-var ISLAND_SIGN = { x: 20, z: 418, yaw: Math.PI };   // 岛上、朝 -Z（面向跨海大桥走过来的人）
-var islandSignState = { text: '欢迎来到南岛', board: 0x1b3a6b, txt: 0xffe066, glow: true };
-var ISLAND_BOARD_COLORS = [
+;await __cfYieldIfDue();var ISLAND_SIGN = { x: 20, z: 418, yaw: Math.PI };   // 岛上、朝 -Z（面向跨海大桥走过来的人）
+;await __cfYieldIfDue();var islandSignState = { text: '欢迎来到南岛', board: 0x1b3a6b, txt: 0xffe066, glow: true };
+;await __cfYieldIfDue();var ISLAND_BOARD_COLORS = [
   { n: '宝石蓝', v: 0x1b3a6b }, { n: '墨黑', v: 0x16161e }, { n: '酒红', v: 0x6b1220 },
   { n: '森林绿', v: 0x14522e }, { n: '紫罗兰', v: 0x3d1f6b }, { n: '象牙白', v: 0xe8e4d8 }
 ];
-var ISLAND_TEXT_COLORS = [
+;await __cfYieldIfDue();var ISLAND_TEXT_COLORS = [
   { n: '亮黄', v: 0xffe066 }, { n: '霓虹粉', v: 0xff4fa0 }, { n: '青蓝', v: 0x4fe3ff },
   { n: '荧光绿', v: 0x6dff8f }, { n: '纯白', v: 0xffffff }, { n: '橙红', v: 0xff6a3d }
 ];
-var islandSignGroup = null, islandSignCanvas = null, islandSignTex = null;
-function islandSignCanvasInit() {
+;await __cfYieldIfDue();var islandSignGroup = null, islandSignCanvas = null, islandSignTex = null;
+;await __cfYieldIfDue();function islandSignCanvasInit() {
   if (islandSignCanvas) return islandSignCanvas;
   islandSignCanvas = document.createElement('canvas');
   islandSignCanvas.width = 1024; islandSignCanvas.height = 512;
@@ -3235,8 +3246,8 @@ function islandSignCanvasInit() {
   islandSignTex.anisotropy = 4;
   return islandSignCanvas;
 }
-function islandHexCss(h) { return '#' + ('000000' + (h | 0).toString(16)).slice(-6); }
-function drawIslandSign() {
+;await __cfYieldIfDue();function islandHexCss(h) { return '#' + ('000000' + (h | 0).toString(16)).slice(-6); }
+;await __cfYieldIfDue();function drawIslandSign() {
   islandSignCanvasInit();
   const c = islandSignCanvas, g = c.getContext('2d');
   g.clearRect(0, 0, c.width, c.height);
@@ -3269,11 +3280,11 @@ function drawIslandSign() {
   }
   islandSignTex.needsUpdate = true;
 }
-function refreshIslandSign() {
+;await __cfYieldIfDue();function refreshIslandSign() {
   if (islandSignGroup && islandSignGroup.userData.boardMat) islandSignGroup.userData.boardMat.color.setHex(islandSignState.board);
   drawIslandSign();
 }
-function buildIslandSign() {
+;await __cfYieldIfDue();function buildIslandSign() {
   islandSignCanvasInit();
   const bx = ISLAND_SIGN.x, bz = ISLAND_SIGN.z;
   const gy = terrainHeight(bx, bz);
@@ -3308,15 +3319,15 @@ function buildIslandSign() {
   drawIslandSign();
   return G;
 }
-buildIslandSign();
+;await __cfYieldIfDue();buildIslandSign();
 
-const _ferrisWP = new THREE.Vector3(), _ferrisHub = new THREE.Vector3();
-let _ferrisBottomY = 0;   // 上车瞬间轿厢的世界高度，作为"回到最低点"的基准
-function ferrisGondolaWorld(i, out) {
+;await __cfYieldIfDue();const _ferrisWP = new THREE.Vector3(), _ferrisHub = new THREE.Vector3();
+;await __cfYieldIfDue();let _ferrisBottomY = 0;   // 上车瞬间轿厢的世界高度，作为"回到最低点"的基准
+;await __cfYieldIfDue();function ferrisGondolaWorld(i, out) {
   FERRIS.gondolas[i].getWorldPosition(out || _ferrisWP);
   return out || _ferrisWP;
 }
-function ferrisNearestGondola() {
+;await __cfYieldIfDue();function ferrisNearestGondola() {
   let bi = 0, by = 1e9;
   for (let i = 0; i < FERRIS.gondolas.length; i++) {
     const y = ferrisGondolaWorld(i, new THREE.Vector3()).y;
@@ -3324,11 +3335,11 @@ function ferrisNearestGondola() {
   }
   return bi;
 }
-function ferrisRefreshGold() {
+;await __cfYieldIfDue();function ferrisRefreshGold() {
   const sg = document.getElementById('shopGold');
   if (sg) sg.textContent = gold;
 }
-function boardFerris() {
+;await __cfYieldIfDue();function boardFerris() {
   if (ferrisRide.active) { exitFerris(); return; }
   if (gold < FERRIS.price) {
     setHint('摩天轮票价 ' + FERRIS.price + ' 金币，你还差 ' + (FERRIS.price - gold) + ' 金币');
@@ -3348,7 +3359,7 @@ function boardFerris() {
   startFerrisMusic();          // Task #9：坐上摩天轮就放浪漫音乐
   setHint('摩天轮：转一圈（约 ' + Math.round(2 * Math.PI / FERRIS.spin) + ' 秒）后自动回到站台，想提前结束就点屏幕下方的「马上下来」');
 }
-function exitFerris() {
+;await __cfYieldIfDue();function exitFerris() {
   if (!ferrisRide.active) return;
   stopFerrisMusic();           // Task #9：下机即停浪漫音乐（并接回车载电台）
   ferrisRide.active = false; ferrisRide.t = 0; ferrisRide.turned = 0;
@@ -3361,7 +3372,7 @@ function exitFerris() {
   sfx('hit');
   setHint('下次再来？摩天轮 ' + FERRIS.price + ' 金币/次');
 }
-function updateFerris(dt) {
+;await __cfYieldIfDue();function updateFerris(dt) {
   // Task #9：祝福语只在"正在坐"或"人就站在摩天轮附近"时显示
   if (ferrisWishMesh) {
     ferrisWishMesh.visible = !!ferrisWishText &&
@@ -3439,9 +3450,9 @@ function updateFerris(dt) {
     if (sNear) setHint('南岛立牌：点屏幕下方「编辑立牌」换颜色 / 改文字（字会发光）');
   }
 }
-const _ferrisDir = new THREE.Vector3();
+;await __cfYieldIfDue();const _ferrisDir = new THREE.Vector3();
 // 乘坐时的专用相机：从轮心沿轿厢方向往外拉，升到顶端时视野最开阔
-function ferrisCamera(dt) {
+;await __cfYieldIfDue();function ferrisCamera(dt) {
   const wp = ferrisGondolaWorld(ferrisRide.idx, _ferrisWP);
   _ferrisHub.set(FERRIS.x, FERRIS.baseY + FERRIS.hubH, FERRIS.z);
   _ferrisDir.copy(wp).sub(_ferrisHub);
@@ -3459,8 +3470,8 @@ function ferrisCamera(dt) {
 }
 
 // 飞车斜坡（仿火柴人绳索英雄：冲上坡把车弹到空中）
-const ramps = [];
-function makeRamp(x, z, angle) {
+;await __cfYieldIfDue();const ramps = [];
+;await __cfYieldIfDue();function makeRamp(x, z, angle) {
   const g = new THREE.Group();
   const rampM = new THREE.MeshLambertMaterial({ color: 0xd98a3a });
   const frameM = new THREE.MeshLambertMaterial({ color: 0x7a5a30 });
@@ -3481,11 +3492,11 @@ function makeRamp(x, z, angle) {
   return g;
 }
 // 斜坡放在马路侧边（人行道上，偏离道路中心线 6 单位），不再堵在马路中央
-[[-86, 20, 0], [126, -20, Math.PI], [-20, -114, Math.PI / 2], [20, 166, -Math.PI / 2], [-166, 60, 0], [166, -60, Math.PI]].forEach(([rx, rz, ra]) => makeRamp(rx, rz, ra));
+;await __cfYieldIfDue();[[-86, 20, 0], [126, -20, Math.PI], [-20, -114, Math.PI / 2], [20, 166, -Math.PI / 2], [-166, 60, 0], [166, -60, Math.PI]].forEach(([rx, rz, ra]) => makeRamp(rx, rz, ra));
 
 // ========== 车 ==========
 // 车内司机（坐姿：上身+头+搭方向盘的手，透过车窗可见）
-function makeDriver(isCop) {
+;await __cfYieldIfDue();function makeDriver(isCop) {
   const g = new THREE.Group();
   const black = new THREE.MeshLambertMaterial({ color: 0x1a1a1a });
   // 警察司机用 COP_COLORS.cloth；平民司机用中性的米灰，不能再用亮蓝色——
@@ -3510,7 +3521,7 @@ function makeDriver(isCop) {
   arm.position.set(0, 0.2, 0.2); arm.rotation.x = -0.7; g.add(arm);
   return g;
 }
-function profileGeometry(pts, width, chamfer) {
+;await __cfYieldIfDue();function profileGeometry(pts, width, chamfer) {
   const shape = new THREE.Shape();
   shape.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], pts[i][1]);
@@ -3522,13 +3533,13 @@ function profileGeometry(pts, width, chamfer) {
   geo.rotateY(-Math.PI / 2);
   return geo;
 }
-const _carMats = new Map();
-function carPaint(color) {
+;await __cfYieldIfDue();const _carMats = new Map();
+;await __cfYieldIfDue();function carPaint(color) {
   let m = _carMats.get(color);
   if (!m) { m = new THREE.MeshLambertMaterial({ color }); _carMats.set(color, m); }
   return m;
 }
-const CAR_MAT = {
+;await __cfYieldIfDue();const CAR_MAT = {
   glass:  new THREE.MeshLambertMaterial({ color: 0x1c2a38, transparent: true, opacity: 0.5 }),
   // 挡风玻璃专用：比侧窗更亮、更反光，带一点自发光，
   // 否则深色玻璃压在实心车漆上完全看不出是玻璃（这是原来"没有挡风玻璃"的根因）
@@ -3561,7 +3572,7 @@ const CAR_MAT = {
   caliper: new THREE.MeshLambertMaterial({ color: 0xb0281c })
 };
 
-const CAR_SHAPES = {
+;await __cfYieldIfDue();const CAR_SHAPES = {
   sedan: {
     L: 4.40, W: 1.76, H: 1.40, wheelR: 0.33, wheelW: 0.17, offY: 0.42, wb: 2.62, radius: 1.50, rideH: 0.55,
     hull: [[-2.18, 0.05], [-2.22, 0.42], [-2.08, 0.64], [-1.42, 0.70], [-0.56, 0.74], [1.04, 0.76], [1.92, 0.68], [2.24, 0.56], [2.28, 0.26], [2.00, 0.05]],
@@ -3617,8 +3628,8 @@ const CAR_SHAPES = {
 };
 
 // ========== 警车涂装贴花（门板"POLICE"+警徽、车头警徽） ==========
-let _copDoorTex = null, _copHoodTex = null;
-function copDoorTexture() {
+;await __cfYieldIfDue();let _copDoorTex = null, _copHoodTex = null;
+;await __cfYieldIfDue();function copDoorTexture() {
   if (_copDoorTex) return _copDoorTex;
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
   const x = c.getContext('2d');
@@ -3664,7 +3675,7 @@ function copDoorTexture() {
   _copDoorTex.anisotropy = 4;
   return _copDoorTex;
 }
-function copHoodTexture() {
+;await __cfYieldIfDue();function copHoodTexture() {
   if (_copHoodTex) return _copHoodTex;
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const x = c.getContext('2d');
@@ -3698,7 +3709,7 @@ function copHoodTexture() {
   return _copHoodTex;
 }
 
-function makeCar(kind, color, withDriver) {
+;await __cfYieldIfDue();function makeCar(kind, color, withDriver) {
   const g = new THREE.Group();
   const S = CAR_SHAPES[kind] || CAR_SHAPES.sedan;
   const M = CAR_MAT;
@@ -4199,7 +4210,7 @@ if (withDriver && driverAt) g.userData.driverAt = driverAt;
   } catch (e) { console.error('[merge car error]', e); }
 return g;
 }
-function randomCarStyle() {
+;await __cfYieldIfDue();function randomCarStyle() {
   const kinds = ['sedan', 'sedan', 'sedan', 'sedan', 'sports', 'sports', 'suv', 'suv', 'van', 'muscle', 'muscle', 'convertible', 'truck'];
   const kind = kinds[Math.floor(Math.random() * kinds.length)];
   const palettes = {
@@ -4220,7 +4231,7 @@ function randomCarStyle() {
 // 【fix42】整体重做：原来只有 2 个实心圆盘当轮子、8 根方管当车架，没有辐条/挡泥板/
 // 链条/脚踏/刹车，看起来像"钢筋焊的架子"。现在按真车结构补齐，且全部是静态件，
 // 会被顶点色合并，不增加 draw call。
-function makeBicycle(color) {
+;await __cfYieldIfDue();function makeBicycle(color) {
   const g = new THREE.Group();
   const bodyM = new THREE.MeshLambertMaterial({ color });
   const darkM = new THREE.MeshLambertMaterial({ color: 0x181818 });
@@ -4302,7 +4313,7 @@ function makeBicycle(color) {
 // 摩托车（带骑手）
 // 【fix42】补齐真车结构：前叉/减震、前挡泥板、仪表、后视镜、尾灯、转向灯、
 // 链条护罩、后挡泥板、消音器与防烫罩、脚踏、边撑。
-function makeMotorcycle(color) {
+;await __cfYieldIfDue();function makeMotorcycle(color) {
   const g = new THREE.Group();
   const bodyM = new THREE.MeshLambertMaterial({ color });
   const darkM = new THREE.MeshLambertMaterial({ color: 0x151515 });
@@ -4384,19 +4395,19 @@ function makeMotorcycle(color) {
 }
 
 // 玩家可驾驶车（停在路边；含一辆摩托车）
-const cars = [];
-let saveObjectSeq = 0;
-function nextSaveId(prefix) { return prefix + '-' + (++saveObjectSeq); }
-const carSpots = [[-154, -140, 0], [-140, -154, Math.PI / 2], [154, 20, Math.PI], [60, 154, -Math.PI / 2], [0, -154, 0]];
-const carTopSpeeds = { sports: 30, muscle: 27, convertible: 26, sedan: 23, suv: 21, cop: 28, van: 18, truck: 16, crane: 13, limo: 20 };   // 不同车型不同最大速度
-const carAccels = { sports: 24, muscle: 20, convertible: 20, sedan: 12, suv: 9, cop: 15, van: 6, truck: 5, crane: 4, limo: 8 };        // 不同车 0→极速 的加速度不同
-const fixedCarRoster = [
+;await __cfYieldIfDue();const cars = [];
+;await __cfYieldIfDue();let saveObjectSeq = 0;
+;await __cfYieldIfDue();function nextSaveId(prefix) { return prefix + '-' + (++saveObjectSeq); }
+;await __cfYieldIfDue();const carSpots = [[-154, -140, 0], [-140, -154, Math.PI / 2], [154, 20, Math.PI], [60, 154, -Math.PI / 2], [0, -154, 0]];
+;await __cfYieldIfDue();const carTopSpeeds = { sports: 30, muscle: 27, convertible: 26, sedan: 23, suv: 21, cop: 28, van: 18, truck: 16, crane: 13, limo: 20 };   // 不同车型不同最大速度
+;await __cfYieldIfDue();const carAccels = { sports: 24, muscle: 20, convertible: 20, sedan: 12, suv: 9, cop: 15, van: 6, truck: 5, crane: 4, limo: 8 };        // 不同车 0→极速 的加速度不同
+;await __cfYieldIfDue();const fixedCarRoster = [
   { kind: 'sedan', color: 0x3498db },
   { kind: 'sports', color: 0xff1e1e },
   { kind: 'truck', color: 0xdddddd },
   { kind: 'crane', color: 0xf0b429 }
 ];
-carSpots.forEach((s, i) => {
+;await __cfYieldIfDue();carSpots.forEach((s, i) => {
   let g, radius, topSpeed, accel, rideH = 0, saveKind = 'sedan', saveColor = 0x3498db;
   if (i === 4) { g = makeMotorcycle(0xff5533); radius = 0.65; topSpeed = 16; accel = 12; saveKind = 'motorcycle'; saveColor = 0xff5533; }
   else {
@@ -4411,7 +4422,7 @@ carSpots.forEach((s, i) => {
 // 商店车辆（不同车不同速度与耐久）
 // 注意：kind 可以是 bicycle / motorcycle / limo，这些不在 CAR_SHAPES 里，
 // buyCar() 会按 kind 分派到 makeBicycle / makeMotorcycle / makeCar。
-const CAR_SHOP = {
+;await __cfYieldIfDue();const CAR_SHOP = {
   bicycle:   { name: '自行车',   topSpeed: 12, accel: 9,  durability: 7,  price: 0,    color: 0x2ecc71, kind: 'bicycle',   seats: 1, icon: '🚲' },
   motorcycle:{ name: '摩托车',   topSpeed: 26, accel: 18, durability: 14,  price: 1500, color: 0xff5533, kind: 'motorcycle',seats: 1, icon: '🏍️' },
   sedan:   { name: '轿车',     topSpeed: 30, accel: 8,  durability: 27, price: 0,    color: 0x3498db, kind: 'sedan',     seats: 2, icon: '🚗' },
@@ -4425,11 +4436,11 @@ const CAR_SHOP = {
   crane:   { name: '吊车',     topSpeed: 18, accel: 4,  durability: 99, price: 9000, color: 0xf0b429, kind: 'crane',     seats: 1, icon: '🏗️', desc: '工地专用：开到材料堆按 E 吊起材料，运到交付区按 E 卸货赚钱和经验' },
   taxi:    { name: '出租车',   topSpeed: 32, accel: 10, durability: 54, price: 6000, color: 0xf1c40f, kind: 'taxi',      seats: 4, icon: '🚕', taxi: true, desc: '出租车：开到出租车停靠站按 E 接客，再送到指定地点按 E 让客人下车收钱' }
 };
-const ownedCars = [];
+;await __cfYieldIfDue();const ownedCars = [];
 
 // 主角出生地的房子 + 车库（走近车库卷帘门自动打开）
-const garageDoor = { mesh: null, open: 0, baseY: 0, x: -90, z: -70, car: null, lift: 4.4 };
-function makeHomeWallTexture() {
+;await __cfYieldIfDue();const garageDoor = { mesh: null, open: 0, baseY: 0, x: -90, z: -70, car: null, lift: 4.4 };
+;await __cfYieldIfDue();function makeHomeWallTexture() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#ece5d2'; ctx.fillRect(0, 0, 128, 128);
@@ -4441,7 +4452,7 @@ function makeHomeWallTexture() {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }
-function buildPlayerHome() {
+;await __cfYieldIfDue();function buildPlayerHome() {
   // 【fix566·2026-11-22·用户："把玩家的房子改成欧式小二层洋楼的风格，还有车库也和房子一起，
   //   可以把这块地皮占用大一点，精美一点"】
   // 重做成欧式二层小洋楼：
@@ -4789,7 +4800,7 @@ function buildPlayerHome() {
   cars.push(car);
   garageDoor.mesh = door; garageDoor.baseY = doorY; garageDoor.x = gx; garageDoor.z = gz; garageDoor.car = car; garageDoor.lift = gh + 0.4;
 }
-buildPlayerHome();
+;await __cfYieldIfDue();buildPlayerHome();
 
 // ============================================================
 // Task #11：内测开发者模式
@@ -4797,19 +4808,19 @@ buildPlayerHome();
 // 走近提示 → 输入密码 hhc81192 → 无限金币 + 无限技能点 + 人物属性可加可退。
 // 全部 var / function：本项目硬性约定，顶层 const 被运行时才调用的函数引用会踩 TDZ 白屏。
 // ============================================================
-var DEV_PASSWORD = 'hhc81192';
-var DEV_PILLAR = { x: -90, z: -78, r: 3.4 };
-var devMode = false, devPillar = null, devBtnEl = null, devExitEl = null, devPanelOpen = false;
+;await __cfYieldIfDue();var DEV_PASSWORD = 'hhc81192';
+;await __cfYieldIfDue();var DEV_PILLAR = { x: -90, z: -78, r: 3.4 };
+;await __cfYieldIfDue();var devMode = false, devPillar = null, devBtnEl = null, devExitEl = null, devPanelOpen = false;
 // 【fix182】统一的"是否开发者模式"判定：变量没置上（读档后常见）也算，
 // 只要玩家在设置里开过、存档里 devMode=true，就享受满耐力。
-function isDevOn() { return !!devMode || !!(typeof PROGRESS !== 'undefined' && PROGRESS && PROGRESS.devMode); }
+;await __cfYieldIfDue();function isDevOn() { return !!devMode || !!(typeof PROGRESS !== 'undefined' && PROGRESS && PROGRESS.devMode); }
 // 【fix15】开发者模式的"进入前快照"：退出时把金币原样还回去（原来不退，等于白送）。
 // 【fix40 清理】原来这里还有一个 devModeSpBackup（技能点快照）。fix31 改成"开发者模式
 // 只给无限金币、不再灌技能点"之后，它再也没有被赋过值 —— 退出分支里的
 // if (devModeSpBackup !== null) 永远为假，属于死代码。现删除。
-var devModeGoldBackup = null;
+;await __cfYieldIfDue();var devModeGoldBackup = null;
 
-function makeDevPillar() {
+;await __cfYieldIfDue();function makeDevPillar() {
   const H = 7;
   const g = new THREE.Group();
   // 半透明光柱：底粗顶细，紫→亮紫渐变（照抄任务光柱的做法，只换配色，1 个 draw call）
@@ -4846,25 +4857,25 @@ function makeDevPillar() {
   scene.add(g);
   devPillar = { group: g, beacon: beacon, halo: halo, baseY: gy, phase: 0 };
 }
-makeDevPillar();
+;await __cfYieldIfDue();makeDevPillar();
 
-function updateDevPillar(dt) {
+;await __cfYieldIfDue();function updateDevPillar(dt) {
   if (!devPillar) return;
   devPillar.phase += dt * 2;
   devPillar.beacon.rotation.y += dt * 1.6;
   devPillar.beacon.position.y = 7.9 + Math.sin(devPillar.phase) * 0.25;
   devPillar.halo.material.opacity = 0.45 + 0.25 * Math.sin(devPillar.phase * 1.4);
 }
-function devPillarDist() {
+;await __cfYieldIfDue();function devPillarDist() {
   if (!devPillar) return 1e9;
   return Math.hypot(person.position.x - DEV_PILLAR.x, person.position.z - DEV_PILLAR.z);
 }
 // 【fix15】刷新光柱旁那个入口按钮的文案：开发者模式下要显示"退出开发者模式"。
-function refreshDevBtnText() {
+;await __cfYieldIfDue();function refreshDevBtnText() {
   if (!devBtnEl) devBtnEl = document.getElementById('devBtn');
   if (devBtnEl) devBtnEl.textContent = devMode ? '退出开发者模式' : '开发者模式';
 }
-function setDevMode(on) {
+;await __cfYieldIfDue();function setDevMode(on) {
   devMode = !!on;
   PROGRESS.devMode = !!on;   // 【fix63】写进存档，重启后不再默认退出（用户要求）
   if (devMode) {
@@ -4894,7 +4905,7 @@ function setDevMode(on) {
 }
 // 【fix176】用户："把开发者选项弄到设置里边，不要在那个房子后边弄了"。
 // 在「商店」面板底部加一个入口，点了弹原来的密码面板（光柱入口保留，不影响老玩家）。
-(function () {
+;await __cfYieldIfDue();(function () {
   const addDevEntry = () => {
     const shop = document.getElementById('shop');
     if (!shop || document.getElementById('shopDevBtn')) return;
@@ -4993,7 +5004,7 @@ function setDevMode(on) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addDevEntry);
   else addDevEntry();
 })();
-function openDevPanel(focus) {
+;await __cfYieldIfDue();function openDevPanel(focus) {
   const p = document.getElementById('devPanel');
   if (!p) return;
   const desc = document.getElementById('dvDesc');
@@ -5017,21 +5028,21 @@ function openDevPanel(focus) {
   // 由点击/E 键打开时才自动聚焦：手机键盘直接弹起来输密码
   if (focus && inp && inp.style.display !== 'none') { try { inp.focus(); } catch (e) {} }
 }
-function closeDevPanel() {
+;await __cfYieldIfDue();function closeDevPanel() {
   const p = document.getElementById('devPanel');
   if (p) p.style.display = 'none';
   devPanelOpen = false;
   const inp = document.getElementById('dvInput');
   if (inp) { try { inp.blur(); } catch (e) {} }   // 收起手机键盘
 }
-function devTryUnlock() {
+;await __cfYieldIfDue();function devTryUnlock() {
   const inp = document.getElementById('dvInput');
   const v = inp ? String(inp.value || '') : '';
   if (v === DEV_PASSWORD) { closeDevPanel(); setDevMode(true); sfx('coin'); }
   else { setHint('密码错误'); sfx('hit'); if (inp) inp.value = ''; }
 }
 // 开发者模式下把技能点往回退（正常模式没有减点入口）
-function devSkillDown(key) {
+;await __cfYieldIfDue();function devSkillDown(key) {
   const sk = SKILLS.find(s => s.key === key);
   if (!sk) return;
   if ((player[sk.key] || 0) <= 0) return;
@@ -5045,7 +5056,7 @@ function devSkillDown(key) {
   sfx('coin');
   renderStats();
 }
-(function initDevPanel() {
+;await __cfYieldIfDue();(function initDevPanel() {
   const ok = document.getElementById('dvOk');
   const cancel = document.getElementById('dvCancel');
   const exit = document.getElementById('dvExit');
@@ -5065,14 +5076,14 @@ function devSkillDown(key) {
   if (panel) panel.addEventListener('click', function (e) { if (e.target === panel) closeDevPanel(); });
 })();
 
-const traffic = [];
-const policeCars = [];   // 提前声明：addTraffic()/trafficSpawnFree() 在本文件更早处执行，晚声明会踩 TDZ 导致黑屏
-const TRAFFIC_LANE = 1.8;   // 车流靠右行驶，沿垂直方向错开半车道，避免对向车头对撞
+;await __cfYieldIfDue();const traffic = [];
+;await __cfYieldIfDue();const policeCars = [];   // 提前声明：addTraffic()/trafficSpawnFree() 在本文件更早处执行，晚声明会踩 TDZ 导致黑屏
+;await __cfYieldIfDue();const TRAFFIC_LANE = 1.8;   // 车流靠右行驶，沿垂直方向错开半车道，避免对向车头对撞
 // 【性能】摩托车骑手"下车"统一入口。
 // 车流里的骑手在生成时就做了顶点色合并（关节被固化，20+ 网格压到 4 个，省掉大量绘制调用），
 // 这种骑手是"雕像"、无法走路挥拳。所以下车时统一换成新建的完整人形（配色仍是骑手制服 RIDER_COLORS），
 // 旧骑手直接从车上摘掉丢弃 —— 外观与原来的下车骑手一致，但不再占用渲染开销。
-function riderFigureFor(v, x, y, z, weaponType) {
+;await __cfYieldIfDue();function riderFigureFor(v, x, y, z, weaponType) {
   const old = (v && v.group && v.group.userData) ? v.group.userData.rider : null;
   let fig = (old && !(old.userData && old.userData.vcRigid)) ? old : null;   // 未做刚体合并的骑手仍按老逻辑复用
   if (old) { if (v.group) v.group.remove(old); if (v.group.userData) v.group.userData.rider = null; }
@@ -5088,7 +5099,7 @@ function riderFigureFor(v, x, y, z, weaponType) {
   if (weaponType && !(fig.userData && fig.userData.weapon)) addWeaponMesh(fig, weaponType);
   return fig;
 }
-function makeTrafficVehicle() {
+;await __cfYieldIfDue();function makeTrafficVehicle() {
   const isBike = Math.random() < 0.3;
   if (isBike) {
     const color = [0xff1e1e, 0x3498db, 0xf1c40f, 0x2ecc71, 0xe0115f][Math.floor(Math.random() * 5)];
@@ -5140,7 +5151,7 @@ function makeTrafficVehicle() {
   } catch (e) {}
   return { group: cg, radius: sh.radius, saveKind: st.kind, saveColor: st.color, topSpeed: carTopSpeeds[st.kind] || 22, accel: carAccels[st.kind] || 12, rideH: sh.rideH, durability: (CAR_SHOP[st.kind] && CAR_SHOP[st.kind].durability) || 27 };
 }
-(function addTraffic() {
+;await __cfYieldIfDue();(function addTraffic() {
   // 【手机性能】车流密度：手机上每条路只放 1 辆（原来 2 辆），全城车流从 44 辆降到 22 辆。
   // 开车时视野里的车少一半，绘制调用和 AI 计算都跟着降 —— 这是最直接见效的一刀。
   const perRoad = isMobile ? 1 : 2;
@@ -5181,8 +5192,8 @@ function makeTrafficVehicle() {
 // 和城市里一样靠右行驶。
 // 注意：必须等 buildOuterRoadMeshes() 把路点让开建筑之后才能建表和刷车，
 // 否则刷出来的车会停在一版"已经被推开的旧路点"上。
-const OUTER_TRAFFIC_TABLES = [];
-function outerPathTable(pts) {
+;await __cfYieldIfDue();const OUTER_TRAFFIC_TABLES = [];
+;await __cfYieldIfDue();function outerPathTable(pts) {
   const cum = [0];
   let total = 0;
   for (let i = 1; i < pts.length; i++) {
@@ -5193,7 +5204,7 @@ function outerPathTable(pts) {
   const closed = Math.hypot(last.x - first.x, last.z - first.z) < Math.max(8, total * 0.01);
   return { pts, cum, total, closed };
 }
-function outerPathAt(tb, s) {
+;await __cfYieldIfDue();function outerPathAt(tb, s) {
   let d = s % tb.total;
   if (d < 0) d += tb.total;
   let lo = 0, hi = tb.cum.length - 1;
@@ -5204,7 +5215,7 @@ function outerPathAt(tb, s) {
   const tx = (b.x - a.x) / segLen, tz = (b.z - a.z) / segLen;
   return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, tx, tz };
 }
-function rebuildOuterTrafficTables() {
+;await __cfYieldIfDue();function rebuildOuterTrafficTables() {
   OUTER_TRAFFIC_TABLES.length = 0;
   // 只给两条环道刷车（支线终点是院子/基地，路上车太多会和任务敌人挤在一起）
   for (let i = 0; i < Math.min(2, OUTER_ROAD_PATHS.length); i++) {
@@ -5212,7 +5223,7 @@ function rebuildOuterTrafficTables() {
     if (tb.total > 200) OUTER_TRAFFIC_TABLES.push(tb);
   }
 }
-function addOuterTraffic(countPerRing) {
+;await __cfYieldIfDue();function addOuterTraffic(countPerRing) {
   rebuildOuterTrafficTables();
   if (!OUTER_TRAFFIC_TABLES.length) return 0;
   let n = 0;
@@ -5244,7 +5255,7 @@ function addOuterTraffic(countPerRing) {
   return n;
 }
 // 工业区（东北方向）
-(function addIndustrialZone() {
+;await __cfYieldIfDue();(function addIndustrialZone() {
   const zoneX = 260, zoneZ = -180;
   // 工厂厂房
   const factoryMat = new THREE.MeshLambertMaterial({ color: 0x6a6a72 });
@@ -5285,7 +5296,7 @@ function addOuterTraffic(countPerRing) {
 })();
 
 // 住宅区（西北方向）
-(function addResidentialZone() {
+;await __cfYieldIfDue();(function addResidentialZone() {
   const zoneX = -260, zoneZ = -160;
   const houseColors = [0xd4a574, 0xc9b89e, 0xe8d4b8, 0xb8c4d4, 0xd4c4b8];
   for (let i = 0; i < 12; i++) {
@@ -5326,7 +5337,7 @@ function addOuterTraffic(countPerRing) {
 })();
 
 // 商业区（东南方向）
-(function addCommercialZone() {
+;await __cfYieldIfDue();(function addCommercialZone() {
   const zoneX = 260, zoneZ = 160;
   const shopColors = [0xe74c3c, 0x3498db, 0x2ecc71, 0xf39c12, 0x9b59b6];
   // 购物中心
@@ -5372,7 +5383,7 @@ function addOuterTraffic(countPerRing) {
 // ============================================================
 // 生成文字标牌：canvas 写大字，贴到一块朝外的薄板上。
 // 这是"建筑有标识"的关键 —— 光靠颜色看不出是警局还是医院。
-function makeSignPlane(text, w, h, bg, fg, border) {
+;await __cfYieldIfDue();function makeSignPlane(text, w, h, bg, fg, border) {
   const cv = document.createElement('canvas');
   cv.width = 512; cv.height = 128;
   const c2 = cv.getContext('2d');
@@ -5390,7 +5401,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
   );
 }
 
-(function addPoliceStation() {
+;await __cfYieldIfDue();(function addPoliceStation() {
   const cx = POLICE_STATION.x, cz = POLICE_STATION.z;
   const gy = terrainHeight(cx, cz);
   // 警局配色：深蓝主楼 + 白色腰线/顶檐 + 灰基座 + 蓝玻璃
@@ -5502,7 +5513,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
   ];
 })();
 
-(function addHospital() {
+;await __cfYieldIfDue();(function addHospital() {
   const cx = HOSPITAL.x, cz = HOSPITAL.z;
   const gy = terrainHeight(cx, cz);
   const white = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
@@ -5595,7 +5606,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 })();
 
 // 军事基地（西南方向）——无围墙，只保留内容物
-(function addMilitaryZone() {
+;await __cfYieldIfDue();(function addMilitaryZone() {
   const zoneX = -260, zoneZ = 160;
   const wallD = 60;   // 原围墙深度（岗哨位置仍需要）
   // 岗哨
@@ -5626,7 +5637,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 
 // ========== 环境元素（仿火柴人绳索英雄丰富细节） ==========
 // 桥梁（连接不同区域）
-(function addBridges() {
+;await __cfYieldIfDue();(function addBridges() {
   const bridgeMat = new THREE.MeshLambertMaterial({ color: 0x8a7a6a });
   const railMat = new THREE.MeshLambertMaterial({ color: 0x6a6a6a });
   // 东桥
@@ -5652,7 +5663,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 })();
 
 // 隧道（穿山通道）
-(function addTunnels() {
+;await __cfYieldIfDue();(function addTunnels() {
   const tunnelMat = new THREE.MeshLambertMaterial({ color: 0x4a4a4a });
   // 【2026-10-22·fix41】原来在 (0,-280) —— 正好落在新机场（北侧空地 x∈[-125,125]、
   // z∈[-298,-216]）的跑道位置上。这座隧道是纯装饰（无路线引用、无导出），
@@ -5667,7 +5678,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 })();
 
 // 广告牌（全部移到远离马路的位置）
-(function addBillboards() {
+;await __cfYieldIfDue();(function addBillboards() {
   const billboardMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   const frameMat = new THREE.MeshLambertMaterial({ color: 0x333333 });
   const billboards = [
@@ -5691,7 +5702,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 })();
 
 // 消防栓（移到人行道上，远离马路）
-(function addFireHydrants() {
+;await __cfYieldIfDue();(function addFireHydrants() {
   const hydM = new THREE.MeshLambertMaterial({ color: 0xd0342c });
   const positions = [
     [55, 55], [-55, 55], [55, -55], [-55, -55],
@@ -5706,7 +5717,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 })();
 
 // 长椅（移到公园/人行道，远离马路）
-(function addParkBenches() {
+;await __cfYieldIfDue();(function addParkBenches() {
   const benchMat = new THREE.MeshLambertMaterial({ color: 0x8b4513 });
   const frameMat = new THREE.MeshLambertMaterial({ color: 0x333333 });
   const benchPositions = [
@@ -5728,7 +5739,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 })();
 
 // 自动售货机（移到人行道远离马路）
-(function addVendingMachines() {
+;await __cfYieldIfDue();(function addVendingMachines() {
   const machineColors = [0x2980b9, 0xe74c3c, 0x27ae60];
   const positions = [
     [85, 85], [-85, 85], [85, -85], [-85, -85],
@@ -5761,7 +5772,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 //   处理：按项目一贯做法（fix126 删沙色大板、fix157 删草地大板）整块删除，不留任何"假地面"。
 //   棕榈树本身是逐棵用 terrainHeight 定位的贴地实体，保留；蓝水圆和 4 张橙色沙滩椅是这块
 //   假海滩的配套，一并去掉，免得草地上孤零零杵着几张椅子 / 一摊悬空蓝水。
-(function addBeachZone() {
+;await __cfYieldIfDue();(function addBeachZone() {
   const zx = 280, zz = 200, R = 70;
   // 沙黄圆盘 / 蓝色水圆 / 沙滩椅：全部删除（见上方 fix474 说明）
   // 棕榈树：保留，逐棵贴 terrainHeight，不构成虚体
@@ -5795,7 +5806,7 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 //   删掉后看台中间直接露出主地形的绿草（本来就是草地，视觉差别很小），
 //   看台 / 球门 / buildings 碰撞全部保留；可玩的 3v3 足球场在**南岛**、是另一套 PITCH，
 //   与本模块毫无关系，不受任何影响。
-(function addStadium() {
+;await __cfYieldIfDue();(function addStadium() {
   const zx = -280, zz = 200;
   // 绿茵圆盘：整块删除（见上方 fix474 说明）
   // 看台（环形）
@@ -5839,8 +5850,8 @@ function makeSignPlane(text, w, h, bg, fg, border) {
 // 几何体只带 position/normal/uv → 会被 batchStaticScene 按材质合批，不涨 draw call。
 // 【fix43】机场那架客机：由 addAirport 创建后挂到这里，供文件后段的"乘机过场"脚本驱动。
 // 用 var 声明是为了 hoisting —— 过场脚本在文件后段，靠这个模块级变量拿到飞机。
-var AIRLINER = null;
-(function addAirport() {
+;await __cfYieldIfDue();var AIRLINER = null;
+;await __cfYieldIfDue();(function addAirport() {
   // ---- 场地基准（所有坐标都从这 4 个数推出来，改场地只改这里）----
   const CX = 0, CZ = -257;          // 机场中心
   const RUN_Z = CZ - 28;            // 跑道中线 z = -285
@@ -6303,7 +6314,7 @@ var AIRLINER = null;
 //         同一批 AABB 同时被人物、车辆和子弹视线使用；每段工事都留缺口，
 //         外敌靠已有 hasLineOfSight 侧移逻辑绕行，不会被封死。
 // 全部用静态几何体（合批前创建），材质复用，不额外增加 draw call。
-(function addInvBattlefield() {
+;await __cfYieldIfDue();(function addInvBattlefield() {
   try {
     const BX0 = INV_FIELD.x0, BX1 = INV_FIELD.x1, BZ0 = INV_FIELD.z0, BZ1 = INV_FIELD.z1;
     const earth  = new THREE.MeshLambertMaterial({ color: 0x6b5b42 });
@@ -7104,7 +7115,7 @@ var AIRLINER = null;
 // 用户："战场上的火炬好像没有真正的照明作用，天黑的时候还是很黑，只是装饰。"
 // 只在玩家附近点亮 3(手机)/4(桌面) 盏 PointLight，并钉到最近的火把/篝火上。
 // 光源总数恒定，远处火把靠共享的加色地面光斑表现，兼顾"真照明"和手机帧率。
-function initInvTorchLights() {
+;await __cfYieldIfDue();function initInvTorchLights() {
   if (INV_TORCH_LIGHTS.length) return;
   const n = isMobile ? 3 : 4;
   for (let i = 0; i < n; i++) {
@@ -7120,7 +7131,7 @@ function initInvTorchLights() {
 // 【fix628·2026-12-04·用户："夜晚的战场很多地方还是很黑"】
 // 原 9 个点 + 22m 圆盘只覆盖几条线，战壕之间和两翼大片仍是纯黑。
 // 现在加密到 21 个、圆盘扩到 28m、亮度提高，整片阵地连续可见；仍是加色圆盘不占点光源配额。
-var INV588_FLOOD_PTS = [
+;await __cfYieldIfDue();var INV588_FLOOD_PTS = [
   { x: -9.5, z: -311 },
   { x: -70, z: -330 }, { x: 50, z: -330 }, { x: 80, z: -330 },
   { x: -130, z: -350 }, { x: -35, z: -350 }, { x: 40, z: -350 }, { x: 130, z: -350 },
@@ -7129,8 +7140,8 @@ var INV588_FLOOD_PTS = [
   { x: -60, z: -445 }, { x: 40, z: -445 },
   { x: -60, z: -470 }, { x: 0, z: -486 }, { x: -18, z: -520 }
 ];
-var INV588_NIGHT_GLOWS = [];
-function initInv588NightGlows() {
+;await __cfYieldIfDue();var INV588_NIGHT_GLOWS = [];
+;await __cfYieldIfDue();function initInv588NightGlows() {
   if (INV588_NIGHT_GLOWS.length) return;
   for (const p of INV588_FLOOD_PTS) {
     try {
@@ -7142,7 +7153,7 @@ function initInv588NightGlows() {
     } catch (e) {}
   }
 }
-function updateInvTorchLights(nightF) {
+;await __cfYieldIfDue();function updateInvTorchLights(nightF) {
   if (!INV_TORCH_SPOTS.length && !invasionActive) return;
   if (invTorchPoolMat) {
     // 【fix628】地面火把光斑 0.9→1.0，夜里每盏火把脚下的光池更明显
@@ -7217,7 +7228,7 @@ function updateInvTorchLights(nightF) {
 //      城市旗落地；PROGRESS.invLost=true 存盘，下次接任务变成「收复阵地」进攻战。
 // 旗面用 CanvasTexture 手绘（城市剪影 / 恶魔头），布面顶点做正弦飘动 —— 只有两面旗，
 // 每帧几十个顶点，成本可以忽略，但远看比一块纯色板子像旗子得多。
-var INV_FLAGS = {
+;await __cfYieldIfDue();var INV_FLAGS = {
   city: null, demon: null, carrier: null, guardGlow: null, cityLost: false,
   // 己方阵地：铁丝网中央缺口西侧 9.5m。不放在缺口正中间 —— 旗杆有碰撞，
   // 正中间会把"从机场直穿中门进战场"这条主路堵住（实测走过去会被挡在 z=-309.3）。
@@ -7225,7 +7236,7 @@ var INV_FLAGS = {
   demonHome: { x: -40, z: -442 }  // 敌方集结地（破损机库西侧）
 };
 // 旗面贴图：手绘到 256×160 的 canvas 上，再当纹理贴到布面
-function cfFlagTexture(kind) {
+;await __cfYieldIfDue();function cfFlagTexture(kind) {
   const W = 256, H = 160;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -7312,7 +7323,7 @@ function cfFlagTexture(kind) {
 // fix599 两面旗统一 4.0×2.4 / 杆 8.0~10.2，恶魔旗在 300m 开外还是一个小点。
 // 现在恶魔旗单独传 opts：杆 13.5m、旗面 5.6×3.2m、自发光再提一档，并挂一圈红色光环
 // + 一道半透明光柱（作为 g 的子节点，旗手扛着走时自动跟随，不会残留在原地）。
-function makeBattleFlag(kind, x, z, poleH, opts) {
+;await __cfYieldIfDue();function makeBattleFlag(kind, x, z, poleH, opts) {
   const g = new THREE.Group();
   const gy0 = terrainHeight(x, z);
   g.position.set(x, gy0, z);
@@ -7377,11 +7388,11 @@ function makeBattleFlag(kind, x, z, poleH, opts) {
   };
 }
 // 【fix599】旗面静止时的中心高度：随旗面尺寸自动算，避免放大后压到杆底。
-function flagClothRestY(f) {
+;await __cfYieldIfDue();function flagClothRestY(f) {
   return f ? f.poleH - (f.clothH || 2.4) / 2 - 0.15 : 0;
 }
 // 布面飘动：越靠自由端摆幅越大；raise=0 时整块收成一条（插旗动画用）
-function waveFlagCloth(f, dt) {
+;await __cfYieldIfDue();function waveFlagCloth(f, dt) {
   if (!f || !f.clothGeo) return;
   f.t += dt;
   const arr = f.clothGeo.attributes.position.array;
@@ -7402,7 +7413,7 @@ function waveFlagCloth(f, dt) {
 }
 // 【fix580】城市旗防守高亮：两圈地面光环 + 一道半透明光柱，只在防守战开战时亮。
 // 用 MeshBasicMaterial + AdditiveBlending，夜里也很显眼；只有 3 个动态网格，不会碰 fix569 的点光源坑。
-function makeInvFlagGuardGlow(x, z) {
+;await __cfYieldIfDue();function makeInvFlagGuardGlow(x, z) {
   const gy = terrainHeight(x, z);
   const g = new THREE.Group();
   g.position.set(x, gy, z);
@@ -7426,7 +7437,7 @@ function makeInvFlagGuardGlow(x, z) {
   return { group: g, ring1: ring1, ring2: ring2, ringMat: ringMat, ring2Mat: ring2.material, beamMat: beamMat, t: 0 };
 }
 // 建两面旗（脚本加载期执行一次）
-(function buildBattleFlags() {
+;await __cfYieldIfDue();(function buildBattleFlags() {
   try {
     // 【fix599】城市旗 5.6→8.0m，恶魔旗 7.4→10.2m；旗面同步放大到 4.0×2.4m。
     // 【fix611】恶魔旗再单独放大：杆 10.2→13.5m、旗面 4.0×2.4→5.6×3.2m。
@@ -7451,7 +7462,7 @@ function makeInvFlagGuardGlow(x, z) {
   } catch (e) { try { console.error('[battleFlags]', e); } catch (e2) {} }
 })();
 // 按 PROGRESS.invLost / 是否开战，把两面旗摆到该在的位置
-function applyInvFlagState() {
+;await __cfYieldIfDue();function applyInvFlagState() {
   const F = INV_FLAGS;
   if (!F || !F.city || !F.demon) return;
   F.cityLost = !!(typeof PROGRESS !== 'undefined' && PROGRESS.invLost);
@@ -7485,7 +7496,7 @@ function applyInvFlagState() {
 }
 // 【fix576b】进攻战的光柱位置：失守后从 (0,-316) 退到铁丝网南侧 (0,-308)，
 // 玩家在铁丝网后面接任务、点完部署再往北打，不会一接任务就站在守敌枪口下。
-function syncInvQuestMarker() {
+;await __cfYieldIfDue();function syncInvQuestMarker() {
   if (typeof QUESTS === 'undefined' || !QUESTS) return;
   const q = QUESTS.find(v => v && v.id === 'invasion');
   if (!q) return;
@@ -7503,7 +7514,7 @@ function syncInvQuestMarker() {
   try { q.marker = makeQuestMarker(q.x, q.z, terrainHeight(q.x, q.z)); } catch (e) {}
 }
 // 每帧：飘旗 + 举旗手跟随
-function updateBattleFlags(dt) {
+;await __cfYieldIfDue();function updateBattleFlags(dt) {
   const F = INV_FLAGS;
   if (!F || !F.city || !F.demon) return;
   if (F.city.group.visible) waveFlagCloth(F.city, dt);
@@ -7566,7 +7577,7 @@ function updateBattleFlags(dt) {
   }
 }
 // 挑"最前排"的外敌扛旗：离己方阵地最近的活人。扛旗者被打死就换下一个。
-function assignInvFlagCarrier() {
+;await __cfYieldIfDue();function assignInvFlagCarrier() {
   const F = INV_FLAGS;
   if (!F || F.cityLost) return;
   let best = null, bd = 1e9;
@@ -7579,7 +7590,7 @@ function assignInvFlagCarrier() {
 }
 
 // 公园（中心区域，绿地+池塘+亭子）
-(function addPark() {
+;await __cfYieldIfDue();(function addPark() {
   const zx = 0, zz = 0;
   const parkMat = new THREE.MeshLambertMaterial({ color: 0x3a7a3a });
   const park = new THREE.Mesh(new THREE.CircleGeometry(25, 20), parkMat);
@@ -7609,7 +7620,7 @@ function assignInvFlagCarrier() {
 })();
 
 // 码头区（东北方向，木质栈桥+货船）
-(function addDock() {
+;await __cfYieldIfDue();(function addDock() {
   const zx = 260, zz = -200;
   // 栈桥
   const dockMat = new THREE.MeshLambertMaterial({ color: 0x8B7355 });
@@ -7636,9 +7647,9 @@ function assignInvFlagCarrier() {
 // ========== 军事基地（西北偏北，直升机+坦克+机枪塔） ==========
 // 【fix523】基地高杆灯只new了自发光灯头，没进 STREET_LAMPS，所以夜里"灯头亮、地面全黑"。
 // 这里先收集坐标，等 batchStaticScene() 后再统一补地面光斑/灯晕并登记，和新城区 fix493 同一套路。
-var BASE_LAMPS = [];
+;await __cfYieldIfDue();var BASE_LAMPS = [];
 // ========== 【fix143】军事基地：围墙 + 岗楼 + 标识（原来只有两根门柱，完全不像基地） ==========
-(function militaryBaseBuild() {
+;await __cfYieldIfDue();(function militaryBaseBuild() {
   const bx = -280, bz = 120, gy = 2.5, baseW = 80, baseD = 70;
   const wallH = 3.2, wallT = 1.2;
   const x0 = bx - baseW / 2, x1 = bx + baseW / 2, z0 = bz - baseD / 2, z1 = bz + baseD / 2;
@@ -7825,8 +7836,8 @@ var BASE_LAMPS = [];
   sock.rotation.z = Math.PI / 2; sock.position.set(bx - 17, gy + 5, bz + 20); scene.add(sock);
   treeObstacles.push({ x: bx - 18, z: bz + 20, r: 0.8 });
 })();
-let gateCollision = [];   // 大门碰撞体引用（任务完成后可移除）
-(function addMilitaryBase() {
+;await __cfYieldIfDue();let gateCollision = [];   // 大门碰撞体引用（任务完成后可移除）
+;await __cfYieldIfDue();(function addMilitaryBase() {
   const bx = -280, bz = 120;
   const baseGy = 2.5;   // 与 terrainHeight 压平后一致
   // 军事基地：无围墙，只保留大门（实体）
@@ -8253,7 +8264,7 @@ let gateCollision = [];   // 大门碰撞体引用（任务完成后可移除）
 // 【fix470】用户："把这里的灰色立交桥去掉" —— 第三段 (x -150~150, z=150, 高 4 米) 正好横在
 // 出租车场正上方，把整个车场罩在灰色桥面下，接客时看不见天也看不见乘客。
 // 三段全部删除（纯装饰，没有任何碰撞/车流/任务依赖它）。要恢复就把下面的 segments 重新跑一遍。
-(function addOverpass() {
+;await __cfYieldIfDue();(function addOverpass() {
   return;   // 【fix470】已停用：整座灰色高架桥不再生成
   /* eslint-disable no-unreachable */
   const segments = [];
@@ -8282,7 +8293,7 @@ let gateCollision = [];   // 大门碰撞体引用（任务完成后可移除）
 // 围栏（体育场；机场围栏已由 addAirport 自己建 —— 它需要"南向留大门"的矩形围栏）
 // 【2026-10-22·fix41】原机场围栏条目已删除：新的 addAirport 内部自带矩形围栏（含门柱），
 // 再在这里按旧坐标 X∈[-308,-209]、Z∈[-61,88] 布一圈桩，只会在空地中间留下一圈孤立栅栏。
-(function addFences() {
+;await __cfYieldIfDue();(function addFences() {
   const fenceMat = new THREE.MeshLambertMaterial({ color: 0x888888 });
   const zones = [
     { cx: -280, cz: 200, r: 50 }                // 体育场（圆形）
@@ -8313,7 +8324,7 @@ let gateCollision = [];   // 大门碰撞体引用（任务完成后可移除）
 
 
 // ========== 四面环海半透明海面 ==========
-(function addOcean() {
+;await __cfYieldIfDue();(function addOcean() {
   const oceanMat = new THREE.MeshLambertMaterial({ color: 0x1f7fb8, transparent: true, opacity: 0.94 });   // 【fix235】原来 0.55 太透，水底草地的绿色透上来变成"绿油油的水"，改成几乎不透明
   const ocean = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2.5, HALF * 2.5), oceanMat);
   window.__oceanMat = oceanMat; window.__oceanMesh = ocean;   // 【fix208】暴露给后面的海面波纹贴图
@@ -8326,7 +8337,7 @@ let gateCollision = [];   // 大门碰撞体引用（任务完成后可移除）
 })();
 
 // ========== 跨海大桥（从城市南端到南方新岛）==========
-(function addBridge() {
+;await __cfYieldIfDue();(function addBridge() {
   const bridgeY = 5.1;   // 桥面略高于terrainHeight(5.0)，避免z-fighting闪烁
   const bridgeStartZ = BRIDGE_DECK_START_Z;    // 城市南端开始
   const bridgeEndZ = BRIDGE_END_Z;      // 到南方岛
@@ -8446,7 +8457,7 @@ for (const [cz2, dir] of [[BRIDGE_END_Z, 1], [BRIDGE_DECK_START_Z, -1]]) {
 
 // ========== 新增地图元素（仿汤米快跑风格）==========
 // 环岛交通（十字路口中心环岛）
-(function addRoundabout() {
+;await __cfYieldIfDue();(function addRoundabout() {
   const rx = 0, rz = -60;
   const ringMat = new THREE.MeshLambertMaterial({ color: 0x555560 });
   const ring = new THREE.Mesh(new THREE.RingGeometry(12, 16, 24), ringMat);
@@ -8463,7 +8474,7 @@ for (const [cz2, dir] of [[BRIDGE_END_Z, 1], [BRIDGE_DECK_START_Z, -1]]) {
 })();
 
 // 加油站（道路旁，有顶棚+加油机）
-(function addGasStation() {
+;await __cfYieldIfDue();(function addGasStation() {
   const gx = 120, gz = 160;
   // 顶棚
   const canopy = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 8), new THREE.MeshLambertMaterial({ color: 0xdddddd }));
@@ -8486,7 +8497,7 @@ for (const [cz2, dir] of [[BRIDGE_END_Z, 1], [BRIDGE_DECK_START_Z, -1]]) {
 })();
 
 // 停车场（有车位线+几辆静止车）
-(function addParkingLot() {
+;await __cfYieldIfDue();(function addParkingLot() {
   const px = -140, pz = -100;
   const lotMat = new THREE.MeshLambertMaterial({ color: 0x444450 });
   const lot = new THREE.Mesh(new THREE.BoxGeometry(30, 0.08, 20), lotMat);
@@ -8510,7 +8521,7 @@ for (const [cz2, dir] of [[BRIDGE_END_Z, 1], [BRIDGE_DECK_START_Z, -1]]) {
 })();
 
 // 摩天轮（游乐区，仿汤米快跑地标）
-(function addFerrisWheel() {
+;await __cfYieldIfDue();(function addFerrisWheel() {
   const fx = 230, fz = 100;
   const wheelMat = new THREE.MeshLambertMaterial({ color: 0xcc3333 });
   const wheel = new THREE.Group();
@@ -8534,7 +8545,7 @@ for (const [cz2, dir] of [[BRIDGE_END_Z, 1], [BRIDGE_DECK_START_Z, -1]]) {
 })();
 
 // 高尔夫球场（大片草坪+沙坑+旗杆）
-(function addGolfCourse() {
+;await __cfYieldIfDue();(function addGolfCourse() {
   const gx = -200, gz = -280;
   const fairwayMat = new THREE.MeshLambertMaterial({ color: 0x3a9a3a });
   const fairway = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), fairwayMat);
@@ -8553,7 +8564,7 @@ for (const [cz2, dir] of [[BRIDGE_END_Z, 1], [BRIDGE_DECK_START_Z, -1]]) {
 })();
 
 // 观景台（海边高处，有护栏+望远镜）
-(function addObservatory() {
+;await __cfYieldIfDue();(function addObservatory() {
   const ox = 320, oz = 350;
   const platform = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 0.4, 16), new THREE.MeshLambertMaterial({ color: 0x888888 }));
   platform.position.set(ox, 3, oz); scene.add(platform);
@@ -8574,7 +8585,7 @@ for (const [cz2, dir] of [[BRIDGE_END_Z, 1], [BRIDGE_DECK_START_Z, -1]]) {
 })();
 
 // ========== 南方新岛（跨海大桥对面的新世界）==========
-(function addSouthIsland() {
+;await __cfYieldIfDue();(function addSouthIsland() {
   const ix = ISLAND_X, iz = ISLAND_Z;
   const T = (x, z) => terrainHeight(x, z);
 
@@ -9127,10 +9138,10 @@ for (const [cz2, dir] of [[BRIDGE_END_Z, 1], [BRIDGE_DECK_START_Z, -1]]) {
 // 位置选在西北街区内部 —— 已避开环岛路(半径45)与 3 纵 3 横主路，地形也已压平到 PITCH.gy。
 // AI 思路：每队"离球最近的人追球，其余按角色站位"，拿球后朝对方球门射 / 传给前面队友。
 // 全部逻辑包在 try/catch 里，任何异常都不会影响主游戏。
-var SOC = null;
-var _soccerTmp = null;   // 复用的向量（滚动轴），避免每帧 new
-var socPitchLights = []; // 【2026-10-19·fix22】南岛球场四角泛光灯（夜里按 nightF 点亮），必须在 buildSoccerPitch 之前声明以避免 TDZ
-(function buildSoccerPitch() {
+;await __cfYieldIfDue();var SOC = null;
+;await __cfYieldIfDue();var _soccerTmp = null;   // 复用的向量（滚动轴），避免每帧 new
+;await __cfYieldIfDue();var socPitchLights = []; // 【2026-10-19·fix22】南岛球场四角泛光灯（夜里按 nightF 点亮），必须在 buildSoccerPitch 之前声明以避免 TDZ
+;await __cfYieldIfDue();(function buildSoccerPitch() {
   const P = PITCH, w = P.hw * 2, d = P.hd * 2;
   const MM = {
     g1: new THREE.MeshLambertMaterial({ color: 0x3f8f3a }),
@@ -9291,7 +9302,7 @@ var socPitchLights = []; // 【2026-10-19·fix22】南岛球场四角泛光灯�
   buildSoccerUi();
 })();
 
-function buildSoccerUi() {
+;await __cfYieldIfDue();function buildSoccerUi() {
   const mk = (tag, id, css) => { const e = document.createElement(tag); e.id = id; e.style.cssText = css; document.body.appendChild(e); return e; };
   const panel = mk('div', 'soccerPanel',
     'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;display:none;width:min(88vw,340px);' +
@@ -9380,8 +9391,8 @@ function buildSoccerUi() {
   }
 }
 
-function soccerMsg(t, dur) { if (SOC) { SOC.msg = t; SOC.msgT = dur || 2; } }
-function soccerShowPanel() {
+;await __cfYieldIfDue();function soccerMsg(t, dur) { if (SOC) { SOC.msg = t; SOC.msgT = dur || 2; } }
+;await __cfYieldIfDue();function soccerShowPanel() {
   if (!SOC || !SOC.panel) return;
   // 把当前金币显示出来：原来只写"入场费 100"，金币不够时点「开赛」只弹一行小提示，
   // 很容易被当成"按钮没反应 / 足球玩不了"。
@@ -9393,7 +9404,7 @@ function soccerShowPanel() {
 // 玩家点「取消」后 SOC.panelOn 仍然是 true —— 面板不会重弹（看似正常），但**再次走进球场也不弹**
 // （触发条件是 inT && !panelOn），于是"取消之后再也开不了球"。
 // 现在统一重置，并给 3 秒感应冷却，避免站在球场里被反复弹窗糊脸。
-function soccerHidePanel() {
+;await __cfYieldIfDue();function soccerHidePanel() {
   if (SOC) {
     if (SOC.panel) SOC.panel.style.display = 'none';
     SOC.panelOn = false;
@@ -9401,7 +9412,7 @@ function soccerHidePanel() {
   }
 }
 
-function soccerTryStart() {
+;await __cfYieldIfDue();function soccerTryStart() {
   try {
     if (!SOC || SOC.active) return;
     soccerHidePanel();
@@ -9425,7 +9436,7 @@ function soccerTryStart() {
 // 见 soccerNewPlayer / updateSoccer / soccerHud）。
 
 // 【2026-10-19·fix26】球衣号码贴图（只生成 canvas 纹理，供正/反面贴片复用）
-function makeSoccerNumberTexture(num, textColor) {
+;await __cfYieldIfDue();function makeSoccerNumberTexture(num, textColor) {
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
   const c = cv.getContext('2d');
   c.font = 'bold 46px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -9435,7 +9446,7 @@ function makeSoccerNumberTexture(num, textColor) {
 }
 // 【2026-10-19·fix26】把号码**直接印在球衣正/反面**：在人物 hip 组的球衣圆柱上贴两块号码片
 // （+z 是人物正面，眼睛朝 +z）。替代原来悬在头顶、永远朝向相机的 billboard 号码牌。
-function attachJerseyNumber(g, num, isGk) {
+;await __cfYieldIfDue();function attachJerseyNumber(g, num, isGk) {
   const u = g && g.userData; if (!u || !u.hip) return;
   if (u.__jerseyNum) { try { u.hip.remove(u.__jerseyNum); } catch (e) {} u.__jerseyNum = null; }
   const tex = makeSoccerNumberTexture(num, isGk ? '#1a1a1a' : '#ffffff');
@@ -9449,12 +9460,12 @@ function attachJerseyNumber(g, num, isGk) {
   u.hip.add(grp);
   u.__jerseyNum = grp;
 }
-function detachJerseyNumber(g) {
+;await __cfYieldIfDue();function detachJerseyNumber(g) {
   const u = g && g.userData; if (!u || !u.hip) return;
   if (u.__jerseyNum) { try { u.hip.remove(u.__jerseyNum); } catch (e) {} u.__jerseyNum = null; }
 }
 
-function soccerNewPlayer(team, x, z, isPlayer, role, num) {
+;await __cfYieldIfDue();function soccerNewPlayer(team, x, z, isPlayer, role, num) {
   const isGk = (role === 3);
   // 【2026-10-16】门将球衣换成**完全不同的颜色**，一眼和本队球员分开：
   //   蓝方门将 = 亮黄，红方门将 = 紫；球员仍是 蓝方蓝 / 红方红。
@@ -9486,7 +9497,7 @@ function soccerNewPlayer(team, x, z, isPlayer, role, num) {
 }
 
 // 疾跑脚下的发光环
-function makeSprintRing(color) {
+;await __cfYieldIfDue();function makeSprintRing(color) {
   const m = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.74, 22),
     new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.8,
                                   side: THREE.DoubleSide, depthWrite: false }));
@@ -9510,13 +9521,13 @@ function makeSprintRing(color) {
 //  · 护盾按 SOC.shieldTeam 显示/隐藏，破盾时该值被置 0 → 自动淡出，不需要在进球判定里加代码。
 //  · 所有 mesh 都是**运行时懒创建**（此时 batchStaticScene 早已跑完），并登记 dynamic 防再次合批；
 //    frustumCulled=false：动态改顶点后包围球是旧的，开着剔除会整条丝带凭空消失。
-var _socTrails = [];                 // 每条丝带一条记录
-var _socTrailLife = 0.85;           // 痕迹寿命（秒）：从亮到完全消失
-var _socTrailMax = 16;              // 每条丝带最多几个采样点
-var _socTrailStep = 0.25;           // 每移动 0.25m 落一个点（太密会糊成一片）
-var _socShield = null;              // 球门护盾（全局唯一，按 shieldTeam 挪到对应球门）
+;await __cfYieldIfDue();var _socTrails = [];                 // 每条丝带一条记录
+;await __cfYieldIfDue();var _socTrailLife = 0.85;           // 痕迹寿命（秒）：从亮到完全消失
+;await __cfYieldIfDue();var _socTrailMax = 16;              // 每条丝带最多几个采样点
+;await __cfYieldIfDue();var _socTrailStep = 0.25;           // 每移动 0.25m 落一个点（太密会糊成一片）
+;await __cfYieldIfDue();var _socShield = null;              // 球门护盾（全局唯一，按 shieldTeam 挪到对应球门）
 
-function _socTrailMaterial(color) {
+;await __cfYieldIfDue();function _socTrailMaterial(color) {
   return new THREE.ShaderMaterial({
     uniforms: { uColor: { value: new THREE.Color(color) } },
     vertexShader: 'attribute float aAlpha; varying float vAlpha; void main(){ vAlpha = aAlpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -9525,7 +9536,7 @@ function _socTrailMaterial(color) {
     blending: THREE.AdditiveBlending
   });
 }
-function _socTrailCreate(owner, color) {
+;await __cfYieldIfDue();function _socTrailCreate(owner, color) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(_socTrailMax * 2 * 3), 3));
   geo.setAttribute('aAlpha', new THREE.BufferAttribute(new Float32Array(_socTrailMax * 2), 1));
@@ -9547,7 +9558,7 @@ function _socTrailCreate(owner, color) {
   return tr;
 }
 // 每帧给某个球员采一次样。sprinting=false 时只更新"上一帧位置"，不落点（旧丝带仍会自己淡出）。
-function soccerTrailSample(owner, x, y, z, sprinting, color) {
+;await __cfYieldIfDue();function soccerTrailSample(owner, x, y, z, sprinting, color) {
   if (!owner) return;
   let tr = owner.__trail;
   if (!tr) { tr = _socTrailCreate(owner, color); tr.lastX = x; tr.lastZ = z; }
@@ -9566,7 +9577,7 @@ function soccerTrailSample(owner, x, y, z, sprinting, color) {
   if (tr.pts.length > _socTrailMax) tr.pts.shift();
 }
 // 每帧统一老化 + 重建顶点（放在 updateSoccer 最前面，倒计时/庆祝这些提前 return 的分支也能淡出）
-function updateSoccerTrails(dt) {
+;await __cfYieldIfDue();function updateSoccerTrails(dt) {
   if (!SOC) return;
   for (const tr of _socTrails) {
     const pts = tr.pts;
@@ -9594,7 +9605,7 @@ function updateSoccerTrails(dt) {
     tr.mesh.visible = true;
   }
 }
-function soccerClearTrails() {
+;await __cfYieldIfDue();function soccerClearTrails() {
   for (const tr of _socTrails) {
     tr.pts.length = 0; tr.mesh.visible = false;
     try { scene.remove(tr.mesh); } catch (e) {}
@@ -9608,7 +9619,7 @@ function soccerClearTrails() {
 // ---- 球门护盾：蓝色蜂窝能量罩 ----
 // 表面"许多浅蓝色六边形"用一张 CanvasTexture 画蜂窝（不是几十个 mesh，省 draw call），
 // 贴在一个刚好把门柱/横梁/球网整个包进去的盒形罩上；再加一圈亮蓝边线勾轮廓。
-function _socHexTexture() {
+;await __cfYieldIfDue();function _socHexTexture() {
   const cv = document.createElement('canvas'); cv.width = cv.height = 512;
   const c = cv.getContext('2d');
   c.clearRect(0, 0, 512, 512);
@@ -9630,7 +9641,7 @@ function _socHexTexture() {
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   return t;
 }
-function ensureSoccerGoalShield() {
+;await __cfYieldIfDue();function ensureSoccerGoalShield() {
   if (_socShield) return _socShield;
   const P = PITCH, BW = 3.6, BH = 3.7, BD = P.goalZ * 2 + 1.8;
   const box = new THREE.BoxGeometry(BW, BH, BD);
@@ -9651,7 +9662,7 @@ function ensureSoccerGoalShield() {
   _socShield = { g: g, fill: fill, hex: hex, edges: edges, h: BH, team: 0, fadeT: 0, t: 0 };
   return _socShield;
 }
-function updateSoccerGoalShield(dt) {
+;await __cfYieldIfDue();function updateSoccerGoalShield(dt) {
   if (!SOC) return;
   const team = SOC.active ? SOC.shieldTeam : 0;
   if (team === 0 && !_socShield) return;      // 从没捡到过护盾就别建对象，省一张 512² 贴图
@@ -9688,14 +9699,14 @@ function updateSoccerGoalShield(dt) {
   S.hex.material.opacity = 0.85 * op;
   S.edges.material.opacity = 0.90 * op;
 }
-function soccerHideShieldNow() {
+;await __cfYieldIfDue();function soccerHideShieldNow() {
   if (!_socShield) return;
   _socShield.team = 0; _socShield.fadeT = 0; _socShield.g.visible = false;
 }
 
 // 【2026-10-16】射门动作：右腿大力前摆（照搬 animateHuman 的 kick 姿态，但这里可以叠加在
 // 主游戏已经摆好的姿态之上，用于玩家自己 —— 玩家的 person 是主游戏在驱动，必须在之后覆盖）
-function applySoccerKickPose(g, t) {
+;await __cfYieldIfDue();function applySoccerKickPose(g, t) {
   const u = g.userData; if (!u || !u.legL) return;
   const k = Math.sin(t * Math.PI);
   u.legR.rotation.x = -1.7 * k; u.legR.rotation.z = 0.1;
@@ -9711,7 +9722,7 @@ function applySoccerKickPose(g, t) {
 }
 
 // 【2026-10-16】抢断动作：右腿侧前方铲出、身体前倾、双臂张开保持平衡
-function applySoccerTacklePose(g, t) {
+;await __cfYieldIfDue();function applySoccerTacklePose(g, t) {
   const u = g.userData; if (!u || !u.legL) return;
   const k = Math.sin(t * Math.PI);
   u.legR.rotation.x = -0.95 * k; u.legR.rotation.z = -0.6 * k;
@@ -9728,7 +9739,7 @@ function applySoccerTacklePose(g, t) {
 
 // 【2026-10-16】进球庆祝：进球方高举双臂原地蹦跳 + 转圈；失球方垂头丧气。
 // allowHop=false 用于玩家自己（person 的高度由主游戏的重力/落地逻辑管，硬加高度会打架）。
-function applySoccerCelebrate(g, t, winner, allowHop) {
+;await __cfYieldIfDue();function applySoccerCelebrate(g, t, winner, allowHop) {
   const u = g.userData; if (!u || !u.legL) return;
   if (winner) {
     const hop = Math.abs(Math.sin(t * 7.5));
@@ -9755,7 +9766,7 @@ function applySoccerCelebrate(g, t, winner, allowHop) {
   }
 }
 
-function soccerResetBall() {
+;await __cfYieldIfDue();function soccerResetBall() {
   const P = SOC.P, b = SOC.ball;
   b.x = P.x; b.z = P.z; b.y = P.gy + 0.34;
   b.vx = 0; b.vz = 0; b.vy = 0;
@@ -9767,7 +9778,7 @@ function soccerResetBall() {
 //   · sprint 疾跑鞋子：捡到立刻获得一次疾跑（5 秒加速）
 //   · tackle 抢断冷却包：抢断冷却变为原来的 10%（持续 8 秒）
 //   · shield 球门保护罩：给自己这一方的球门套盾，抵挡一次射门
-function soccerPuModel(type) {
+;await __cfYieldIfDue();function soccerPuModel(type) {
   const g = new THREE.Group();
   const col = type === 'sprint' ? 0x66e0ff : (type === 'tackle' ? 0xffd24d : 0x9b8cff);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.5, 24),
@@ -9801,7 +9812,7 @@ function soccerPuModel(type) {
   }
   return g;
 }
-function soccerSpawnPowerup() {
+;await __cfYieldIfDue();function soccerSpawnPowerup() {
   const P = SOC.P;
   const types = ['sprint', 'tackle', 'shield'];
   const type = types[(Math.random() * types.length) | 0];
@@ -9812,12 +9823,12 @@ function soccerSpawnPowerup() {
   scene.add(g);
   SOC.powerups.push({ type: type, mesh: g, x: x, z: z, seed: Math.random() * 6.28 });
 }
-function soccerClearPowerups() {
+;await __cfYieldIfDue();function soccerClearPowerups() {
   if (!SOC) return;
   for (const pu of SOC.powerups) { try { scene.remove(pu.mesh); } catch (e) {} }
   SOC.powerups = []; SOC.shieldTeam = 0;
 }
-function soccerApplyPowerup(pu, isPlayerPick, picker) {
+;await __cfYieldIfDue();function soccerApplyPowerup(pu, isPlayerPick, picker) {
   if (pu.type === 'sprint') {
     if (isPlayerPick) { SOC.spT = SOC.spMax; SOC.spCd = 0; } else { picker.spT = SOC.spMax; picker.spCd = 0; }
     floatText('疾跑鞋！', '#8ff0ff');
@@ -9832,7 +9843,7 @@ function soccerApplyPowerup(pu, isPlayerPick, picker) {
   }
   try { sfx('coin'); } catch (e) {}
 }
-function soccerUpdatePowerups(dt) {
+;await __cfYieldIfDue();function soccerUpdatePowerups(dt) {
   if (!SOC || !SOC.active) return;
   const P = SOC.P;
   SOC.puT -= dt;                                             // 6~11 秒刷新一个，场上最多 3 个
@@ -9861,14 +9872,14 @@ function soccerUpdatePowerups(dt) {
 }
 
 // 【2026-10-16】队名统一叫"蓝方 / 红方"（用户要求：不要再叫主队/客队）
-function teamName(t) { return t === 1 ? '蓝方' : '红方'; }
+;await __cfYieldIfDue();function teamName(t) { return t === 1 ? '蓝方' : '红方'; }
 // 某队进攻的球门 x：蓝方(1) 打 +x，红方(2) 打 -x
-function teamAttackGoalX(t) { const P = SOC.P; return t === 1 ? (P.x + P.hw) : (P.x - P.hw); }
+;await __cfYieldIfDue();function teamAttackGoalX(t) { const P = SOC.P; return t === 1 ? (P.x + P.hw) : (P.x - P.hw); }
 
 // 【2026-10-16】玩家这次分到哪一方，就把主角模型的蓝色外套换成那一方的颜色 ——
 // 否则"你是红方"但身上还是蓝夹克，看着很矛盾。
 // makePlayer() 只造了 person 这一个模型（材质是它独有的），所以直接改颜色不会影响别人。
-function setPlayerJersey(team) {
+;await __cfYieldIfDue();function setPlayerJersey(team) {
   // 【fix233】球衣换色重写：以「原始颜色的母本」为准，每次涂色都从母本重新算，
   // 不再依赖上一次涂色留下的备份（那套备份一旦顺序错一次，衣服就永远回不来了）。
   const target = (team === 1) ? new THREE.Color(0x2f6fe0) : new THREE.Color(0xe0433a);
@@ -9916,7 +9927,7 @@ function setPlayerJersey(team) {
     } catch (e) {}
   } catch (err) {}
 }
-function restoreSocKit() {
+;await __cfYieldIfDue();function restoreSocKit() {
   // 【fix233】还原：从母本写回，无论中间涂过几次蓝/红都能回到玩家自己买的衣服
   try {
     for (const o of (window.__socKitMeshes || [])) {
@@ -9945,12 +9956,12 @@ function restoreSocKit() {
   } catch (err) {}
 }
 // 【fix233】真正离场时兜底调用
-function socKitForceRestore() { try { restoreSocKit(); } catch (e) {} }
-window.socKitForceRestore = socKitForceRestore;
+;await __cfYieldIfDue();function socKitForceRestore() { try { restoreSocKit(); } catch (e) {} }
+;await __cfYieldIfDue();window.socKitForceRestore = socKitForceRestore;
 
 // 【2026-10-16】进攻方向箭头：一大块贴地的箭头，摆在玩家半场，指向玩家进攻的球门。
 // 每局开赛前的 3 秒准备时间里显示（用户要求"每次比赛之前说明自己的进攻方向"）。
-function makeDirArrow() {
+;await __cfYieldIfDue();function makeDirArrow() {
   const g = new THREE.Group();
   // 【2026-10-16·fix18】用户反馈"进攻方向箭头被草地遮住了"。查出两个问题：
   //  ① 原来只有**一层半透明黄**，压在草皮的明暗条纹上对比度太低，远看就是"被草盖住"。
@@ -9977,7 +9988,7 @@ function makeDirArrow() {
   return g;
 }
 
-function soccerBegin() {
+;await __cfYieldIfDue();function soccerBegin() {
   const P = SOC.P;
   // 【fix617】开赛瞬间若还挂着钩爪，先松开落地再开球，避免人还在半空/墙上被球赛逻辑接管。
   try { if (grapple) releaseGrapple(); } catch (e) {}
@@ -10029,7 +10040,7 @@ function soccerBegin() {
   setHint('足球：你是' + teamName(SOC.playerTeam) + '，朝箭头方向进攻 · 一球定一局 · 踢球=射门 · 传球=高球吊传 · 抢断=铲球 · 疾跑=5秒加速');
 }
 
-function soccerEnd(playerWon) {
+;await __cfYieldIfDue();function soccerEnd(playerWon) {
   try {
     for (const p of SOC.players) {
       try { scene.remove(p.mesh); } catch (e) {}
@@ -10077,7 +10088,7 @@ function soccerEnd(playerWon) {
 // 出脚（射门）：球贴地飞出，清掉持球者与传球目标
 // 【2026-10-16】多一个 kicker 参数：记录是谁踢的，出脚后 0.22 秒内**他自己不能捡回来**
 //（否则球还没离脚就被他重新"控住"，配合"碰到人就持球"的新规则会变成永远踢不出去）。
-function soccerKick(b, dx, dz, pw, kicker) {
+;await __cfYieldIfDue();function soccerKick(b, dx, dz, pw, kicker) {
   if (!SOC) return;
   // 【fix17】射门球速也乘足球场降速系数 —— 否则球员慢了、球还是原速，看上去像子弹射出去。
   b.vx = dx * pw * SOC.spdScale; b.vz = dz * pw * SOC.spdScale;
@@ -10088,7 +10099,7 @@ function soccerKick(b, dx, dz, pw, kicker) {
 // 【2026-10-16·传球改成"高球吊传"】按用户的描述：球要先飞到高空，再落到队友脚下。
 // 做法：按水平距离 L 反推飞行时间 T，再取 vy = ½·g·T —— 这样 T 秒后球正好落回地面高度，
 //       水平方向 vx = dx/T，落点就是队友脚下。飞行途中会做抛物线运动（见 updateSoccer 的球物理）。
-function soccerPass(b, target, kicker) {
+;await __cfYieldIfDue();function soccerPass(b, target, kicker) {
   if (!SOC || !target) return;
   const P = SOC.P;
   const dx = target.x - b.x, dz = target.z - b.z;
@@ -10102,7 +10113,7 @@ function soccerPass(b, target, kicker) {
   SOC.lastKicker = kicker || null; SOC.pickCd = 0.22;
 }
 // 开球：把球权交给指定一方（进球后给**失球方**），并把开球者挪到中线附近
-function soccerGiveKickoff() {
+;await __cfYieldIfDue();function soccerGiveKickoff() {
   if (!SOC) return;
   const t = SOC.kickoffTeam || 1;
   let best = null, bd = 1e9, bestAi = null, bdAi = 1e9;
@@ -10126,7 +10137,7 @@ function soccerGiveKickoff() {
 }
 // 【2026-10-16】每局开赛前 3 秒倒计时：定好开球方 → 摆好站位 → 亮大数字 3/2/1。
 // 倒计时期间 updateSoccer 会提前 return：所有人站定、球固定在开球者脚下、任何操作都不生效。
-function soccerStartCountdown() {
+;await __cfYieldIfDue();function soccerStartCountdown() {
   if (!SOC) return;
   soccerGiveKickoff();
   // 【2026-10-16·fix18】用户要求：每局开球前，玩家必须站在**自家大门那一侧的半场**，
@@ -10161,7 +10172,7 @@ function soccerStartCountdown() {
 
 // 【2026-10-16】一局结束（这一局谁进球谁赢）→ 结算局分；没到三胜就进下一局的 3 秒准备。
 // 由进球庆祝结束时调用（见 updateSoccer 的庆祝分支）。
-function soccerResolveRound() {
+;await __cfYieldIfDue();function soccerResolveRound() {
   if (!SOC) return;
   const t = SOC.goalTeam || 1;                  // 这一局的胜方（1 蓝方 / 2 红方）
   SOC.wins[t - 1]++;
@@ -10176,7 +10187,7 @@ function soccerResolveRound() {
   soccerMsg('第 ' + SOC.round + ' 局 · ' + teamName(SOC.kickoffTeam) + '开球', 3.2);
 }
 
-function updateSoccer(dt) {
+;await __cfYieldIfDue();function updateSoccer(dt) {
   if (!SOC) return;
   // 【fix497】视觉特效每帧都要跑：放在所有提前 return（未开赛 / 倒计时 / 庆祝）之前，
   // 这样暂停在这些阶段时旧丝带仍会正常淡出、护盾也不会卡在半透明状态。
@@ -10738,7 +10749,7 @@ function updateSoccer(dt) {
   } catch (e) { console.error('[soccer]', e); }
 }
 
-function soccerHud() {
+;await __cfYieldIfDue();function soccerHud() {
   if (!SOC || !SOC.hud) return;
   if (!SOC.active) { SOC.hud.style.display = 'none'; return; }
   SOC.hud.style.display = 'block';
@@ -10826,24 +10837,24 @@ function soccerHud() {
 
 // 灯柱（主干道两侧，仿汤米快跑城市街道）
 // ========== 夜晚路灯：地面光斑 + 附近真实点光源（灯下很亮、走远变暗）==========
-const STREET_LAMPS = [];      // 每根路灯的灯泡位置 {x,y,z}
-let lampGlowMat = null;       // 灯泡材质（夜里变亮）
-let lampHaloMat = null;       // 灯头光晕（远处一眼看见灯还亮着）
-let lampPoolMat = null;       // 地面光斑材质（夜里显现）
-let dayLightF = 1;            // 0=全黑 1=白天，由 updateDayNight 写入
-const streetLightPool = [];   // 复用的点光源（只给玩家附近最近几盏）
+;await __cfYieldIfDue();const STREET_LAMPS = [];      // 每根路灯的灯泡位置 {x,y,z}
+;await __cfYieldIfDue();let lampGlowMat = null;       // 灯泡材质（夜里变亮）
+;await __cfYieldIfDue();let lampHaloMat = null;       // 灯头光晕（远处一眼看见灯还亮着）
+;await __cfYieldIfDue();let lampPoolMat = null;       // 地面光斑材质（夜里显现）
+;await __cfYieldIfDue();let dayLightF = 1;            // 0=全黑 1=白天，由 updateDayNight 写入
+;await __cfYieldIfDue();const streetLightPool = [];   // 复用的点光源（只给玩家附近最近几盏）
 // 【fix574·2026-11-25·用户："怎么里边还有路灯"】
 // 主城路灯按道路交叉口生成，玩家家 (-104,-69) 和车库 (-90,-70) 那一片原本是空地，
 // fix566 把地皮扩到 17×12 之后， intersection 路灯正好落进主楼/车库/前庭里，
 // 从室内看就是一根黑灯杆戳在客厅中间。这里在生成阶段直接跳过整块地皮。
-function inPlayerHomeLot(x, z) {
+;await __cfYieldIfDue();function inPlayerHomeLot(x, z) {
   // 【fix629】各边再外扩 1.5m：原来灯杆只要落在边界外一点点，杆子就会贴着墙根/门口，
   // 夜里被灯池轮流照亮时明暗跳变，从室内看就是"房子里的杆一直在闪"。
   return (x > -117.5 && x < -92.5 && z > -77.5 && z < -60.5) ||   // 主楼
          (x > -97.5 && x < -82.5 && z > -76.5 && z < -63.5) ||     // 车库
          (x > -114.5 && x < -82.5 && z > -64.5 && z < -53.5);      // 前庭 + 车道
 }
-(function addStreetLights() {
+;await __cfYieldIfDue();(function addStreetLights() {
   // 【fix629·2026-12-04·用户："这个房子里的这个东西还在闪烁"】
   // 根因：灯杆是 Lambert 材质，只吃光照；updateStreetLights 的 4 盏点光源每 2 帧按
   // "最近几盏"重新分配，玩家一移动灯杆被照亮的强度就跳变，看上去一直在闪。
@@ -10922,7 +10933,7 @@ function inPlayerHomeLot(x, z) {
 // 做法：三套系统全部复用主城现成的 updater，不另起循环（撞人/抢车/爆炸/掉落全自动生效）。
 // ⚠️ 必须用 var 且放在**所有引用它的函数之前**：行 11797 生成居民时会立刻调用
 //    randomSidewalkSpot()，顶层 const/let 晚声明会踩 TDZ 导致整个脚本白屏。
-var NC = {
+;await __cfYieldIfDue();var NC = {
   minX: 965, maxX: 1518, minZ: -80, maxZ: 318,   // 与 buildSouthDistrict 的 DX0/DX1/DZ0/DZ1 一致
   avX: [1080, 1400], stZ: [30, 155, 280],         // AVX 两条南北主干道 / STZ 三条东西街道
   avW: 20, stW: 16,                               // AVW / STW 路宽
@@ -10932,16 +10943,16 @@ var NC = {
 };
 // 新城区路灯坐标收集点：两处建灯代码只 push 数字；等 batchStaticScene() 跑完后再统一建
 // 光斑/光晕并注册进 STREET_LAMPS —— 放后面才不会被静态合批吃掉逐帧的 visible 控制。
-var NEW_CITY_LAMPS = [];
+;await __cfYieldIfDue();var NEW_CITY_LAMPS = [];
 // 玩家是否在新城区：由 updateStreetLights() 每帧刷新（那里本来就算了 px/pz）。
 // randomSidewalkSpot() 只读这个布尔，初始化阶段 person/state 还没建好时也不会抛错。
-var _ncPlayerHere = false;
-function inNC(x, z) {
+;await __cfYieldIfDue();var _ncPlayerHere = false;
+;await __cfYieldIfDue();function inNC(x, z) {
   return x > 900 && x >= NC.minX - 90 && x <= NC.maxX + 90 && z >= NC.minZ - 90 && z <= NC.maxZ + 90;
 }
 // 新城区人行道采样点，返回格式与 randomSidewalkSpot 完全一致，
 // 额外带 nc/ncMin/ncMax：让 updateResident 用新城边界，而不是被 clampCity / CITY-8 夹回主城。
-function ncRandomSidewalkSpot() {
+;await __cfYieldIfDue();function ncRandomSidewalkSpot() {
   // 【关键】横向分流道必须和主城 updateResident 的 sidewalkLanePref() 用的是同一组常量。
   // 早先这里凭感觉写了 6.45 / 6.90，而主城实际是 SIDEWALK_LANE_IN=5.60 / OUT=6.45，
   // 并且 21405 每帧会把 |坐标-roadC| 平滑拉回 5.60 或 6.45 —— 新城行人一出生就被
@@ -10977,7 +10988,7 @@ function ncRandomSidewalkSpot() {
 // 保证同阵营的人从头到脚颜色完全一致，一眼能分出阵营。
 // 不传 uniformColor 时才退回"肤色随机 + 上衣阵营色"的老模式。
 
-function makeHuman(clothes, isCop, opts = {}) {
+;await __cfYieldIfDue();function makeHuman(clothes, isCop, opts = {}) {
   const g = new THREE.Group();
   // 全身统一阵营色（头也用它）。这是解决"只有一个黑头"的正解。
   const uni = opts.uniformColor !== undefined ? opts.uniformColor : null;
@@ -11215,7 +11226,7 @@ function makeHuman(clothes, isCop, opts = {}) {
 // 玩家专用模型（汤米快跑风格 + 蓝色围巾区分主角）
 // 玩家专用模型（汤米快跑主角风格：蓝色外套+围巾+更精细面部）
 // 玩家专用模型（汤米快跑风格 + 蓝色围巾区分主角）
-function makePlayer() {
+;await __cfYieldIfDue();function makePlayer() {
   const g = new THREE.Group();
   const black = new THREE.MeshLambertMaterial({ color: 0x1a1a1a });
   const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
@@ -11426,8 +11437,8 @@ function makePlayer() {
 }
 
 // 玩家
-const person = makePlayer();
-person.position.set(-104, 0, -64); scene.add(person);   // 出生在主角房子里（门口内侧，避开家具）
+;await __cfYieldIfDue();const person = makePlayer();
+;await __cfYieldIfDue();person.position.set(-104, 0, -64); ;await __cfYieldIfDue();scene.add(person);   // 出生在主角房子里（门口内侧，避开家具）
 
 // ========== 武器建模系统 ==========
 // 原来这里是把 BoxGeometry / CylinderGeometry 拼一拼：手枪=5个方块，步枪=4方块+3圆柱，
@@ -11456,13 +11467,13 @@ person.position.set(-104, 0, -64); scene.add(person);   // 出生在主角房子
 // 这种"看起来能调、实际调不动"的重复来源最容易误导后续维护者，故删除 var。
 // 注意：下面这个函数**必须保留为 function**（不能改成 const）：addWeaponMesh / polishWeaponModel
 // 在 1782 行就被调用，那时模块顶层的赋值还没执行；写成 var 会读到 undefined → 模型缩成 NaN 消失。
-function weaponWorldScale() { return 1.50; }   // 真实尺寸 → 人物比例的统一缩放
+;await __cfYieldIfDue();function weaponWorldScale() { return 1.50; }   // 真实尺寸 → 人物比例的统一缩放
 // 每把武器沿"长度轴(Z)"的二次校准系数：15 把枪建模时长短不一，
 // 步枪/霰弹枪/狙击枪为基准 1，其余按真实尺寸比例微调。
 // 只拉 Z 不动 XY —— 否则握把和枪身会一起变胖，握不住也会露出手掌。
 // 必须做成 function 而不是 var 表：polishWeaponModel() 在 1782 行就被调用过，
 // 那时模块顶层的 var 赋值还没执行，读到的是 undefined。
-function weaponLenFix(key) {
+;await __cfYieldIfDue();function weaponLenFix(key) {
   var T = {
     pistol: 0.65, smg: 0.72, rifle: 1.00, shotgun: 1.00, sniper: 1.00, rpg: 0.77, ak47: 0.90,
     rpg4: 0.95, minigun: 1.05, magic: 1.02,   // 【fix595】万花筒四管+水晶核心，长度接近加特林
@@ -11474,8 +11485,8 @@ function weaponLenFix(key) {
 // 武器 key → 构造函数表。必须是 var + function 声明：
 // makeWeaponByKey() 会在 1782 行（makeTrafficVehicle → addWeaponMesh）里被提前调用，
 // 早于模块级 const 的声明位置，用 const 会抛 TDZ 导致整页黑屏。
-var WEAPON_MAKERS = null;
-function getWeaponMakers() {
+;await __cfYieldIfDue();var WEAPON_MAKERS = null;
+;await __cfYieldIfDue();function getWeaponMakers() {
   if (!WEAPON_MAKERS) WEAPON_MAKERS = {
     pistol: makePistolModel, smg: makeSmgModel, rifle: makeRifleModel,
     shotgun: makeShotgunModel, sniper: makeSniperModel, rpg: makeRpgModel,
@@ -11491,10 +11502,10 @@ function getWeaponMakers() {
 // 而且这里绝不能直接写 `var _wpMat = null` —— 1782 行的 addWeaponMesh() 可能已经
 // 建好材质缓存了，再赋 null 会白建一份，让所有武器分裂成两套材质。
 // 写成"有值就原样保留"，既有 var 声明（避免严格模式下赋值报错），又不会清掉已有缓存。
-var _wpMat = (typeof _wpMat === 'undefined') ? null : _wpMat;
-function wpMatCache() { if (!_wpMat) _wpMat = new Map(); return _wpMat; }
+;await __cfYieldIfDue();var _wpMat = (typeof _wpMat === 'undefined') ? null : _wpMat;
+;await __cfYieldIfDue();function wpMatCache() { if (!_wpMat) _wpMat = new Map(); return _wpMat; }
 // 统一走缓存：同色同参数的材质全场景共用一份，clone() 出来的武器不会各自占一份
-function wm(color, opts) {
+;await __cfYieldIfDue();function wm(color, opts) {
   var key = color + '|' + JSON.stringify(opts || {});
   var cache = wpMatCache();
   var m = cache.get(key);
@@ -11502,21 +11513,21 @@ function wm(color, opts) {
   return m;
 }
 // 常用材质（惰性取值，避免模块级初始化顺序问题）
-function wSteel() { return wm(0x3c4046); }          // 枪铁灰：机匣、枪管
-function wSteelDark() { return wm(0x24272b); }      // 发蓝钢：枪管、扳机
-function wPoly() { return wm(0x1e2124); }           // 工程塑料：护木、握把
-function wGrip() { return wm(0x141618); }           // 橡胶握把
-function wBright() { return wm(0xd8dee6); }         // 抛光钢：刀刃、斧刃
-function wEdge() { return wm(0xf2f6fb); }           // 最亮：开刃高光
-function wWood() { return wm(0x7a5334); }           // 木纹：枪托、护木
-function wWoodDk() { return wm(0x59381f); }         // 深木
-function wBrass() { return wm(0xb08d3c); }          // 黄铜：瞄具、弹壳
-function wRed() { return wm(0x9e2418); }            // 红：电锯外壳、AK 木件染色
-function wTan() { return wm(0xa8916a); }            // 战术尼龙：枪带
+;await __cfYieldIfDue();function wSteel() { return wm(0x3c4046); }          // 枪铁灰：机匣、枪管
+;await __cfYieldIfDue();function wSteelDark() { return wm(0x24272b); }      // 发蓝钢：枪管、扳机
+;await __cfYieldIfDue();function wPoly() { return wm(0x1e2124); }           // 工程塑料：护木、握把
+;await __cfYieldIfDue();function wGrip() { return wm(0x141618); }           // 橡胶握把
+;await __cfYieldIfDue();function wBright() { return wm(0xd8dee6); }         // 抛光钢：刀刃、斧刃
+;await __cfYieldIfDue();function wEdge() { return wm(0xf2f6fb); }           // 最亮：开刃高光
+;await __cfYieldIfDue();function wWood() { return wm(0x7a5334); }           // 木纹：枪托、护木
+;await __cfYieldIfDue();function wWoodDk() { return wm(0x59381f); }         // 深木
+;await __cfYieldIfDue();function wBrass() { return wm(0xb08d3c); }          // 黄铜：瞄具、弹壳
+;await __cfYieldIfDue();function wRed() { return wm(0x9e2418); }            // 红：电锯外壳、AK 木件染色
+;await __cfYieldIfDue();function wTan() { return wm(0xa8916a); }            // 战术尼龙：枪带
 
 // ---- 零件工厂 ----
 // 侧视轮廓拉伸：pts 是 [沿枪管方向 z, 高度 y] 的点，width 为左右厚度，倒角自带高光
-function wpProfile(pts, width, mat, chamfer) {
+;await __cfYieldIfDue();function wpProfile(pts, width, mat, chamfer) {
   var s = new THREE.Shape();
   s.moveTo(pts[0][0], pts[0][1]);
   for (var i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
@@ -11534,38 +11545,38 @@ function wpProfile(pts, width, mat, chamfer) {
   return m;
 }
 // 沿 z 轴的圆管（枪管、握把、筒身）
-function wpTube(r1, r2, len, mat, seg) {
+;await __cfYieldIfDue();function wpTube(r1, r2, len, mat, seg) {
   var m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, seg || 12), mat);
   m.rotation.x = Math.PI / 2;
   m.castShadow = true;
   return m;
 }
 // 沿 z 轴的锥体（枪口、制退器、弹头）
-function wpCone(r1, r2, len, mat, seg) {
+;await __cfYieldIfDue();function wpCone(r1, r2, len, mat, seg) {
   var m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, seg || 12), mat);
   m.rotation.x = Math.PI / 2;
   m.castShadow = true;
   return m;
 }
-function wpBox(w, h, d, mat) {
+;await __cfYieldIfDue();function wpBox(w, h, d, mat) {
   var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.castShadow = true;
   return m;
 }
-function wpBall(r, mat, seg) {
+;await __cfYieldIfDue();function wpBall(r, mat, seg) {
   var m = new THREE.Mesh(new THREE.SphereGeometry(r, seg || 10, seg || 8), mat);
   m.castShadow = true;
   return m;
 }
 // 销钉 / 螺钉：侧面能看到的金属亮点，廉价但非常提细节
-function wpPin(r, len, mat, x, y, z) {
+;await __cfYieldIfDue();function wpPin(r, len, mat, x, y, z) {
   var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), mat || wSteel());
   m.rotation.z = Math.PI / 2;
   m.position.set(x || 0, y || 0, z || 0);
   return m;
 }
 // 扳机护圈 + 扳机（每把枪都有，缺了就"不像枪"）
-function wpTrigger(x, y, z, scale) {
+;await __cfYieldIfDue();function wpTrigger(x, y, z, scale) {
   var g = new THREE.Group();
   var s = scale || 1;
   var guard = wpProfile([[-0.026 * s, 0], [0.030 * s, 0], [0.030 * s, 0.010 * s], [0.006 * s, 0.010 * s], [0.006 * s, 0.030 * s], [-0.010 * s, 0.030 * s], [-0.010 * s, 0.008 * s], [-0.026 * s, 0.008 * s]], 0.016 * s, wSteelDark(), 0.003 * s);
@@ -11575,7 +11586,7 @@ function wpTrigger(x, y, z, scale) {
   return g;
 }
 // 橡胶握把：带防滑横纹，比光溜溜一个盒子强太多
-function wpGrip(x, y, z, h, tilt, mat) {
+;await __cfYieldIfDue();function wpGrip(x, y, z, h, tilt, mat) {
   var g = new THREE.Group();
   var w = 0.030, d = 0.042;
   var body = wpProfile([[-0.020, 0], [0.020, 0], [0.016, -h], [-0.016, -h]], d, mat || wGrip(), 0.006);
@@ -11596,7 +11607,7 @@ function wpGrip(x, y, z, h, tilt, mat) {
   return g;
 }
 // 弧形弹匣：用几段逐渐前倾的块拼出香蕉弯，比一个直盒子真实
-function wpMag(x, y, z, len, curve, w0, mat) {
+;await __cfYieldIfDue();function wpMag(x, y, z, len, curve, w0, mat) {
   var g = new THREE.Group();
   var seg = 4, hh = len / seg;
   var prevTilt = 0;
@@ -11622,7 +11633,7 @@ function wpMag(x, y, z, len, curve, w0, mat) {
   return g;
 }
 // 机械瞄具：准星柱 + 照门（带缺口）
-function wpIronSights(zF, zR, y, s) {
+;await __cfYieldIfDue();function wpIronSights(zF, zR, y, s) {
   var g = new THREE.Group();
   var base = wpBox(0.030 * s, 0.006 * s, 0.10 * s, wSteelDark());
   base.position.set(0, y, (zF + zR) / 2); g.add(base);
@@ -11641,13 +11652,13 @@ function wpIronSights(zF, zR, y, s) {
   return g;
 }
 // 抛壳口：机匣侧面一块暗色内凹，是"这把枪有结构"的关键暗示
-function wpEjectPort(x, y, z, w, h) {
+;await __cfYieldIfDue();function wpEjectPort(x, y, z, w, h) {
   var p = wpBox(w, h, 0.004, wm(0x0a0c0d));
   p.position.set(x, y, z);
   return p;
 }
 // 皮卡汀尼导轨：一排重复齿，剪影上立刻变复杂
-function wpRail(z0, z1, y, w, n) {
+;await __cfYieldIfDue();function wpRail(z0, z1, y, w, n) {
   var g = new THREE.Group();
   var base = wpBox(w, 0.005, Math.abs(z1 - z0), wSteelDark());
   base.position.set(0, y, (z0 + z1) / 2); g.add(base);
@@ -11659,7 +11670,7 @@ function wpRail(z0, z1, y, w, n) {
   return g;
 }
 // 木质护木开槽：横向浅色条，读起来像"木头被手磨过"
-function wpWoodRibs(z0, z1, y, w, h, n) {
+;await __cfYieldIfDue();function wpWoodRibs(z0, z1, y, w, h, n) {
   var g = new THREE.Group();
   for (var i = 0; i < n; i++) {
     var t = (i + 0.5) / n;
@@ -11672,7 +11683,7 @@ function wpWoodRibs(z0, z1, y, w, h, n) {
 
 // ================= 远程武器 =================
 // 坐标约定：握把在原点，枪口朝 +Z，整把枪在 y=0 附近
-function makePistolModel() {
+;await __cfYieldIfDue();function makePistolModel() {
   var g = new THREE.Group();
   var slide = wpProfile([[-0.005, 0.010], [0.105, 0.010], [0.122, 0.000], [0.122, 0.030], [-0.005, 0.030]], 0.026, wSteel(), 0.005);
   slide.position.set(0, 0.026, 0); g.add(slide);
@@ -11709,7 +11720,7 @@ function makePistolModel() {
   g.add(wpPin(0.0022, 0.030, wSteel(), 0, -0.040, -0.020));
   return g;
 }
-function makeSmgModel() {
+;await __cfYieldIfDue();function makeSmgModel() {
   var g = new THREE.Group();
   var recv = wpProfile([[-0.060, 0.014], [0.150, 0.014], [0.150, 0.052], [-0.060, 0.052]], 0.034, wSteel(), 0.006);
   recv.position.set(0, 0.030, 0); g.add(recv);
@@ -11745,7 +11756,7 @@ function makeSmgModel() {
   g.add(wpPin(0.0028, 0.036, wSteel(), 0, 0.026, -0.030));
   return g;
 }
-function makeRifleModel() {
+;await __cfYieldIfDue();function makeRifleModel() {
   var g = new THREE.Group();
   // 上机匣
   var upper = wpProfile([[-0.055, 0.040], [0.235, 0.040], [0.235, 0.070], [-0.055, 0.070]], 0.032, wSteel(), 0.005);
@@ -11799,7 +11810,7 @@ function makeRifleModel() {
   g.add(wpPin(0.0032, 0.036, wSteel(), 0, 0.026, -0.030));
   return g;
 }
-function makeShotgunModel() {
+;await __cfYieldIfDue();function makeShotgunModel() {
   var g = new THREE.Group();
   // 枪管 + 下方弹仓管
   var barrel = wpTube(0.0135, 0.0135, 0.520, wSteelDark(), 14);
@@ -11839,7 +11850,7 @@ function makeShotgunModel() {
   g.add(wpPin(0.003, 0.040, wSteel(), 0, 0.030, -0.040));
   return g;
 }
-function makeSniperModel() {
+;await __cfYieldIfDue();function makeSniperModel() {
   var g = new THREE.Group();
   var barrel = wpTube(0.0115, 0.0115, 0.520, wSteelDark(), 14);
   barrel.position.set(0, 0.052, 0.240); g.add(barrel);
@@ -11902,7 +11913,7 @@ function makeSniperModel() {
   g.add(wpPin(0.003, 0.036, wSteel(), 0, 0.044, 0.070));
   return g;
 }
-function makeRpgModel() {
+;await __cfYieldIfDue();function makeRpgModel() {
   var g = new THREE.Group();
   // 发射筒 + 后部喇叭口（真实的 RPG 尾部是扩张的）
   var tube = wpTube(0.032, 0.032, 0.560, wm(0x3f4348), 18);
@@ -11956,7 +11967,7 @@ function makeRpgModel() {
 }
 // 【2026-10-13】四联火箭筒模型：2×2 四根发射管 + 框架 + 中心准星 + 握把，沿用单筒的造型语言。
 // 复用 makeRpgModel 的零件函数（wpTube/wpCone/wpProfile/wpGrip/wpTrigger），保证风格统一。
-function makeRpg4Model() {
+;await __cfYieldIfDue();function makeRpg4Model() {
   var g = new THREE.Group();
   // 框架底座（双握把之间的主体块）
   var frame = wpBox(0.092, 0.072, 0.220, wPoly());
@@ -11987,7 +11998,7 @@ function makeRpg4Model() {
 }
 // 【2026-10-13】加特林模型：粗壮机匣 + 六根并行枪管（旋转炮组）+ 供弹箱 + 顶部提把 + 握把。
 // 体积感明显比普通步枪大，握把下方挂醒目的红色弹链箱（100 发 7.62mm）。
-function makeMinigunModel() {
+;await __cfYieldIfDue();function makeMinigunModel() {
   var g = new THREE.Group();
   // 机匣主体（厚实的方盒子）
   var body = wpBox(0.076, 0.076, 0.300, wSteel());
@@ -12031,7 +12042,7 @@ function makeMinigunModel() {
 // 原来 WEAPONS.magic 只有 model:'rifle' 这个字符串，但 WEAPON_MAKERS 里没有 magic，
 // makeWeaponByKey() 直接返回 null → 第一/第三人称手里都是空的。
 // 这里做一把真正的"四管棱镜枪"：紫色机匣 + 中央发光水晶 + 四根不同口径枪管 + 握把。
-function makeMagicModel() {
+;await __cfYieldIfDue();function makeMagicModel() {
   var g = new THREE.Group();
   var purple = wm(0x6a3f9e), violet = wm(0x9d7bff), dark = wm(0x241b33);
   // 机匣：多边切面的棱镜块，比普通步枪更"魔法"
@@ -12071,7 +12082,7 @@ function makeMagicModel() {
   g.add(wpPin(0.003, 0.070, wSteel(), 0, 0.040, 0.060));
   return g;
 }
-function makeAk47Model() {
+;await __cfYieldIfDue();function makeAk47Model() {
   var g = new THREE.Group();
   // 冲压机匣（微弯）
   var recv = wpProfile([[-0.060, 0.030], [0.190, 0.030], [0.190, 0.068], [-0.060, 0.068]], 0.032, wSteel(), 0.006);
@@ -12126,7 +12137,7 @@ function makeAk47Model() {
 }
 
 // ================= 近战武器 =================
-function makeKnifeModel() {
+;await __cfYieldIfDue();function makeKnifeModel() {
   var g = new THREE.Group();
   // 刀身：侧视轮廓做水滴尖，带血槽
   var blade = wpProfile([[0.000, 0.006], [0.100, 0.010], [0.155, 0.002], [0.176, -0.004], [0.130, -0.012], [0.040, -0.014]], 0.0055, wBright(), 0.0012);
@@ -12154,7 +12165,7 @@ function makeKnifeModel() {
   lanyard.position.set(0, -0.108, 0); g.add(lanyard);
   return g;
 }
-function makeBatModel() {
+;await __cfYieldIfDue();function makeBatModel() {
   var g = new THREE.Group();
   var handle = wpCone(0.0155, 0.0175, 0.230, wWood(), 14);
   handle.position.set(0, 0, -0.090); g.add(handle);
@@ -12185,7 +12196,7 @@ function makeBatModel() {
   logo.position.set(0, 0.028, 0.186); logo.rotation.x = -Math.PI / 2; logo.rotation.z = 0; g.add(logo);
   return g;
 }
-function makeAxeModel() {
+;await __cfYieldIfDue();function makeAxeModel() {
   // 【fix256】原来的斧头是用一堆薄片 profile 拼的，在商店旋转预览里看着像"两根竖棍加一块楔子"。
   // 现在改成方块化的实体造型（和玩家本身的美术风格一致），从任何角度看都是斧头。
   var g = new THREE.Group();
@@ -12231,7 +12242,7 @@ function makeAxeModel() {
   }
   return g;
 }
-function makeSwordModel() {
+;await __cfYieldIfDue();function makeSwordModel() {
   var g = new THREE.Group();
   // 剑身：中脊隆起 + 双面开刃
   var blade = wpProfile([[0.000, 0.011], [0.560, 0.013], [0.680, 0.010], [0.700, 0.000], [0.680, -0.010], [0.560, -0.013], [0.000, -0.011]], 0.0090, wBright(), 0.0025);
@@ -12264,7 +12275,7 @@ function makeSwordModel() {
   pommelBall.position.set(0, 0.006, -0.224); g.add(pommelBall);
   return g;
 }
-function makeHammerModel() {
+;await __cfYieldIfDue();function makeHammerModel() {
   var g = new THREE.Group();
   // 柄：上粗下细的沙漏形，两段拼
   var h1 = wpCone(0.0155, 0.0140, 0.240, wWood(), 12);
@@ -12298,7 +12309,7 @@ function makeHammerModel() {
   g.add(wpPin(0.0035, 0.066, wSteel(), 0, 0, 0.320));
   return g;
 }
-function makeChainsawModel() {
+;await __cfYieldIfDue();function makeChainsawModel() {
   var g = new THREE.Group();
   // 发动机外壳
   var housing = wpProfile([[-0.070, -0.040], [0.090, -0.044], [0.104, 0.000], [0.090, 0.046], [-0.070, 0.042]], 0.086, wRed(), 0.010);
@@ -12353,7 +12364,7 @@ function makeChainsawModel() {
   var railB = wpBox(0.014, 0.006, barLen, wm(0x555b61)); railB.position.set(0, 0.030 - barH - 0.004, 0.030 + barLen * 0.42); g.add(railB);
   return g;
 }
-function makeKatanaModel() {
+;await __cfYieldIfDue();function makeKatanaModel() {
   var g = new THREE.Group();
   // 刀身：三段拼出真实的反り（弧度）
   var s1 = wpProfile([[0.000, 0.010], [0.300, 0.016], [0.300, 0.002], [0.000, -0.002]], 0.0072, wBright(), 0.0018);
@@ -12413,7 +12424,7 @@ function makeKatanaModel() {
   }
   return g;
 }
-function makeNunchakuModel() {
+;await __cfYieldIfDue();function makeNunchakuModel() {
   var g = new THREE.Group();
   function stick(flip) {
     var s = new THREE.Group();
@@ -12458,9 +12469,9 @@ function makeNunchakuModel() {
 // （交通车辆创建时）就已经调用过 makeWeaponByKey()，把缓存建好了。
 // 这里再赋一次 null，等于把缓存清空重建 → 同一把枪出现两套 geometry、两套材质，
 // 显存和 draw call 全部翻倍。所以：有值就原样保留。
-var _wpCache = (typeof _wpCache === 'undefined') ? null : _wpCache;
-function wpCache() { if (!_wpCache) _wpCache = new Map(); return _wpCache; }
-function makeWeaponByKey(key) {
+;await __cfYieldIfDue();var _wpCache = (typeof _wpCache === 'undefined') ? null : _wpCache;
+;await __cfYieldIfDue();function wpCache() { if (!_wpCache) _wpCache = new Map(); return _wpCache; }
+;await __cfYieldIfDue();function makeWeaponByKey(key) {
   var mk = getWeaponMakers()[key];
   if (!mk) return null;
   var cache = wpCache();
@@ -12475,8 +12486,8 @@ function makeWeaponByKey(key) {
 // 而场景里会同时存在 100 多把（64 个人 + 每辆交通车都挂枪）—— 直接画就是 5000+ draw call，
 // 软件渲染下页面要跑 5 分钟才起来。合并成单 mesh 后整个场景只剩 ~100 个 draw call。
 // 颜色写进顶点色，于是所有武器共用同一个材质，不用再按颜色拆多个 draw call。
-var _weaponMat = null;
-function weaponMat() {
+;await __cfYieldIfDue();var _weaponMat = null;
+;await __cfYieldIfDue();function weaponMat() {
   // 【2026-10-13 用户报"手里的枪有时候还是有半透明的感觉，让它一直展示实体"】
   // 根因：几十个零件会被合并成一整块几何体、统一用这个材质渲染，而它原本没设 side
   // （默认只画正面）—— 枪身上那些**薄片零件**（瞄准镜片、护木贴片、弹匣侧面、
@@ -12494,7 +12505,7 @@ function weaponMat() {
   }
   return _weaponMat;
 }
-function mergeToVertexColors(root) {
+;await __cfYieldIfDue();function mergeToVertexColors(root) {
   root.updateMatrixWorld(true);
   var inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   var P = [], N = [], C = [];
@@ -12536,7 +12547,7 @@ function mergeToVertexColors(root) {
   return geo;
 }
 // 返回单个 Mesh（不是 Group）：缩放烘进顶点，克隆时连 scale 都不用带
-function polishWeaponModel(g, key) {
+;await __cfYieldIfDue();function polishWeaponModel(g, key) {
   var geo = mergeToVertexColors(g);
   var fix = weaponLenFix(key);
   if (fix && Math.abs(fix - 1) > 0.001) geo.scale(1, 1, fix);   // 只校准长度，厚度不动
@@ -12555,7 +12566,7 @@ function polishWeaponModel(g, key) {
   return mesh;
 }
 // 初始化玩家持枪挂点（当前武器由 updateWeaponModel() 同步）
-attachHeldWeapon(person, null);
+;await __cfYieldIfDue();attachHeldWeapon(person, null);
 
 // ========== 任意人物（玩家/NPC/警察）持枪：把武器挂进右手拳头里 ==========
 // 原实现只有玩家有武器模型，NPC 明明 armed:true 却两手空空 —— 这是"拿枪和没拿一样"的根因。
@@ -12574,8 +12585,8 @@ attachHeldWeapon(person, null);
 // 必须写成 function 而不是 var 常量：attachHeldWeapon(person, null) 是模块级语句，
 // 比本文件后面任何 var 赋值都先执行，用 var 会读到 undefined，
 // setScalar(undefined) 直接把缩放变成 NaN → 武器整个消失（本项目踩过多次的坑）。
-function heldWeaponScale() { return 1.45; }
-function mountWeaponRig(hand, u, opts) {
+;await __cfYieldIfDue();function heldWeaponScale() { return 1.45; }
+;await __cfYieldIfDue();function mountWeaponRig(hand, u, opts) {
   const rig = new THREE.Group();
   const palm = u && u.handR;
   const py = palm ? palm.position.y : -0.29;
@@ -12605,8 +12616,8 @@ function mountWeaponRig(hand, u, opts) {
 // 每帧把玩家手里的武器"端平"：枪管始终指向人物正前方、略微上扬。
 // 原来武器只是被动挂在右小臂上跟着摆 —— 垂手时枪口朝下，从背后看就是一根竖着的细线，
 // 而且大部分枪身埋在手臂/躯干后面。端平之后整把枪横在身侧，轮廓完整、一眼能认出是什么枪。
-var _hwpE = null, _hwpQ = null, _hwpQ2 = null;
-function syncHeldWeaponPose() {
+;await __cfYieldIfDue();var _hwpE = null, _hwpQ = null, _hwpQ2 = null;
+;await __cfYieldIfDue();function syncHeldWeaponPose() {
   const u = person.userData;
   if (!u || !u.weaponRig || !u.weaponModel) return;
   const rig = u.weaponRig, par = rig.parent;
@@ -12622,7 +12633,7 @@ function syncHeldWeaponPose() {
   par.getWorldQuaternion(_hwpQ2).invert();         // 抵消手臂当前的旋转
   rig.quaternion.copy(_hwpQ2).multiply(_hwpQ);
 }
-function attachHeldWeapon(humanGroup, key) {
+;await __cfYieldIfDue();function attachHeldWeapon(humanGroup, key) {
   const u = humanGroup.userData;
   if (!u) return null;
   const hand = u.elbowR || u.armR;     // 优先挂到小臂（拳头位置），没有则退回肩膀
@@ -12633,7 +12644,7 @@ function attachHeldWeapon(humanGroup, key) {
   setHeldWeapon(humanGroup, key);
   return u.weaponRig;
 }
-function setHeldWeapon(humanGroup, key) {
+;await __cfYieldIfDue();function setHeldWeapon(humanGroup, key) {
   const u = humanGroup.userData;
   if (!u || !u.weaponRig) return;
   if (u.weaponKey === key) return;
@@ -12648,15 +12659,15 @@ function setHeldWeapon(humanGroup, key) {
     u.weaponRig.add(m);
   }
 }
-const personAngle = { v: 0 };
+;await __cfYieldIfDue();const personAngle = { v: 0 };
 // 【2026-10-21·fix36】"开火时平滑转向准星"用的两个量：
 //   _faceAimAng = 要转向的角度（准星水平方向），_faceAimT = 还剩多少秒继续转。
 // 用 var + 初值，避免被更早执行的函数引用时踩 TDZ（项目约定）。
-var _faceAimAng = 0, _faceAimT = 0;
+;await __cfYieldIfDue();var _faceAimAng = 0, _faceAimT = 0;
 // 人物基础属性（v3 平衡：削弱前期、增强后期）
 // 说明：基础值刻意压低，靠技能点把属性堆起来；技能曲线为「越点越贵」，
 //      第 n 点的收益随 n 递增，所以前期弱、后期强。
-const BASE_STATS = {
+;await __cfYieldIfDue();const BASE_STATS = {
   hp: 65,            // 基础生命（v2 100 → v3 70 → 55 → 现在 65，前期必须靠技能点堆）
   stamina: 85,       // 基础耐力（v2 160 → v3 110 → 现在 85）
   hpRegen: 0.9,      // 基础回血/秒（v2 6 → v3 1.6 → 现在 0.9，受伤后基本靠不回血）
@@ -12665,7 +12676,7 @@ const BASE_STATS = {
   driveSpeed: 0.9,   // 基础行驶速度倍率（v2 为 1.0，小幅下调）
   accel: 0.9         // 基础加速度倍率（新增，同样小幅下调）
 };
-const player = {
+;await __cfYieldIfDue();const player = {
   hp: BASE_STATS.hp, maxHp: BASE_STATS.hp,
   stamina: BASE_STATS.stamina, maxStamina: BASE_STATS.stamina,
   def: 0, atk: BASE_STATS.atk, meleeAtk: BASE_STATS.atk, rangedAtk: BASE_STATS.atk,   // 防御减伤(%)、近战倍率、远程倍率
@@ -12676,33 +12687,33 @@ const player = {
   level: 1, xp: 0, xpNeed: 18, skillPoints: 0,
   sHp: 0, sStam: 0, sMelee: 0, sRanged: 0, sHpRegen: 0, sStamRegen: 0, sDrive: 0, sAccel: 0
 };
-let walkPhase = 0, punchAnim = 0, punchHand = 0, kickAnim = 0;   // punchHand: 0右拳 1左拳（拳击交替），kickAnim: 踢飞用腿
-let vy = 0, onGround = true;   // 跳跃竖直速度、是否落地
-let falling = false;          // 是否处于"从高处走下来"的自由落体（区别于跳跃）
-let camShake = 0;             // 落地/撞击的镜头抖动强度（每帧指数衰减）
-let fallWind = 0;             // 风声节流计时
+;await __cfYieldIfDue();let walkPhase = 0, punchAnim = 0, punchHand = 0, kickAnim = 0;   // punchHand: 0右拳 1左拳（拳击交替），kickAnim: 踢飞用腿
+;await __cfYieldIfDue();let vy = 0, onGround = true;   // 跳跃竖直速度、是否落地
+;await __cfYieldIfDue();let falling = false;          // 是否处于"从高处走下来"的自由落体（区别于跳跃）
+;await __cfYieldIfDue();let camShake = 0;             // 落地/撞击的镜头抖动强度（每帧指数衰减）
+;await __cfYieldIfDue();let fallWind = 0;             // 风声节流计时
 // ---- 下坠手感参数 ----
 // FALL_STEP_MAX：落差小于这个值（米）直接跟着地形走下去；
 // 超过它才进入自由落体。太小的值会让每级台阶/缓坡都弹一下，太大则走路下坡完全没有下坠感。
-const FALL_STEP_MAX = 0.7;
-const FALL_GRAVITY = 34;      // 走落下来时的重力（跳跃仍是 22，保持原来的跳跃手感）
-const FALL_TERMINAL = -52;    // 终端速度：再高也不会无限加速，保留滞空与可控感
-let inWater = false;   // 【fix109】恒为 false：用户要求『从现在开始不要判定海洋了、也不会再触发游泳』。
+;await __cfYieldIfDue();const FALL_STEP_MAX = 0.7;
+;await __cfYieldIfDue();const FALL_GRAVITY = 34;      // 走落下来时的重力（跳跃仍是 22，保持原来的跳跃手感）
+;await __cfYieldIfDue();const FALL_TERMINAL = -52;    // 终端速度：再高也不会无限加速，保留滞空与可控感
+;await __cfYieldIfDue();let inWater = false;   // 【fix109】恒为 false：用户要求『从现在开始不要判定海洋了、也不会再触发游泳』。
                        // 下方 if (inWater) 那整段（水中速度减半 + 游泳前倾姿势）从此永不执行。
                        // 与之配套的还有：personGroundY 不再返回海洋高度（fix98）、
                        // terrainHeight 的四面环海压平已整段删除（fix109）。
-let regenCd = 0;   // 受伤后延迟自动回血的计时
-let flip = 0, flipping = false;   // 跳跃后空翻
-let grapple = null, gvx = 0, gvy = 0, gvz = 0;   // 钩爪摆荡状态
-let climbPhase = 0;   // 墙面攀爬动画相位
-const ropeGeom = new THREE.BufferGeometry();
-ropeGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
-const ropeLine = new THREE.Line(ropeGeom, new THREE.LineBasicMaterial({ color: 0x000000 }));
-ropeLine.visible = false; scene.add(ropeLine);
+;await __cfYieldIfDue();let regenCd = 0;   // 受伤后延迟自动回血的计时
+;await __cfYieldIfDue();let flip = 0, flipping = false;   // 跳跃后空翻
+;await __cfYieldIfDue();let grapple = null, gvx = 0, gvy = 0, gvz = 0;   // 钩爪摆荡状态
+;await __cfYieldIfDue();let climbPhase = 0;   // 墙面攀爬动画相位
+;await __cfYieldIfDue();const ropeGeom = new THREE.BufferGeometry();
+;await __cfYieldIfDue();ropeGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+;await __cfYieldIfDue();const ropeLine = new THREE.Line(ropeGeom, new THREE.LineBasicMaterial({ color: 0x000000 }));
+;await __cfYieldIfDue();ropeLine.visible = false; ;await __cfYieldIfDue();scene.add(ropeLine);
 // 黑色绳子的实体圆柱（更粗更明显，钩车/人/建筑时都显示）
-const ropeCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1, 6), new THREE.MeshBasicMaterial({ color: 0x0a0a0a }));
-ropeCyl.visible = false; scene.add(ropeCyl);
-const _ropeFrom = new THREE.Vector3(0, 1, 0), _ropeTo = new THREE.Vector3();
+;await __cfYieldIfDue();const ropeCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1, 6), new THREE.MeshBasicMaterial({ color: 0x0a0a0a }));
+;await __cfYieldIfDue();ropeCyl.visible = false; ;await __cfYieldIfDue();scene.add(ropeCyl);
+;await __cfYieldIfDue();const _ropeFrom = new THREE.Vector3(0, 1, 0), _ropeTo = new THREE.Vector3();
 
 // ===== 全局进度 / 解锁开关（会随存档一起保存）=====
 // tankUnlocked 之前根本没有这回事：坦克从一开始就能直接开走，
@@ -12710,21 +12721,21 @@ const _ropeFrom = new THREE.Vector3(0, 1, 0), _ropeTo = new THREE.Vector3();
 // 【fix567·2026-11-24·用户："手机上画质比较低，枪战的时候会很卡，有时候直接崩溃自动退出"】
 // gfx：画质档位。'auto' = 跟随自动降质（旧行为）；'low'/'mid'/'high' = 玩家手动锁定。
 // 手动锁定后 updateAutoQuality() 不再插手 —— 用户明确选了档位，就不该被系统偷偷改回去。
-const PROGRESS = { tankUnlocked: false, flightPass: false, devMode: false, signTheme: 0, firstPerson: false, vehicleFreeLook: false, motoJump: false, gfx: 'auto', invLost: false, showPerf: false, lookSens: 1, devGold: null };   // 【fix633】devGold=进入开发者模式前的金币（随存档持久化，退出/刷新都能还原）   // 【fix63】开发者模式要能跨重启记住   // flightPass=永久往返机票（fix47）   // 【fix516】firstPerson=第一人称视角开关   // 【fix538】vehicleFreeLook=开车时能否自由拖动视角（默认关）   // 【fix539】motoJump=摩托车能否按空格跳跃（默认关）   // 【fix567】gfx=画质档位（auto/low/mid/high）   // 【fix576b】invLost=外族入侵时阵地失守（城市旗被恶魔旗换掉，下次打进攻战）   // 【fix622】showPerf=设置里的性能数据浮层开关（默认关）   // 【fix623】lookSens=视角/准星拖动灵敏度倍率（0.4~2，默认 1）
+;await __cfYieldIfDue();const PROGRESS = { tankUnlocked: false, flightPass: false, devMode: false, signTheme: 0, firstPerson: false, vehicleFreeLook: false, motoJump: false, gfx: 'auto', invLost: false, showPerf: false, lookSens: 1, devGold: null };   // 【fix633】devGold=进入开发者模式前的金币（随存档持久化，退出/刷新都能还原）   // 【fix63】开发者模式要能跨重启记住   // flightPass=永久往返机票（fix47）   // 【fix516】firstPerson=第一人称视角开关   // 【fix538】vehicleFreeLook=开车时能否自由拖动视角（默认关）   // 【fix539】motoJump=摩托车能否按空格跳跃（默认关）   // 【fix567】gfx=画质档位（auto/low/mid/high）   // 【fix576b】invLost=外族入侵时阵地失守（城市旗被恶魔旗换掉，下次打进攻战）   // 【fix622】showPerf=设置里的性能数据浮层开关（默认关）   // 【fix623】lookSens=视角/准星拖动灵敏度倍率（0.4~2，默认 1）
 // 【fix623】视角/准星灵敏度的统一倍率。存档被手改坏时兜底回 1.0，避免拖动直接飞出去。
-function lookSensMul() {
+;await __cfYieldIfDue();function lookSensMul() {
   const v = Number(PROGRESS.lookSens);
   if (!isFinite(v) || v <= 0) return 1;
   return Math.max(0.4, Math.min(2, v));
 }
 // 黑帮大本营固定站岗成员（addBlackHQ 填充；任务二统计剩余人数用）
-const GANG_HQ_GUARDS = [];
+;await __cfYieldIfDue();const GANG_HQ_GUARDS = [];
 // 黑帮站岗成员的统一制服色（比纯黑亮，保证在深色豪宅/石板上能看清轮廓）
 // 必须定义在 FACTIONS 之前：FACTIONS 里黑帮的 color 直接引用它。
-const GANG_HQ_UNIFORM_HEX = 0x2e2e38;
+;await __cfYieldIfDue();const GANG_HQ_UNIFORM_HEX = 0x2e2e38;
 
 // 居民（来来往往的行人；部分带近战武器）
-const FACTIONS = [
+;await __cfYieldIfDue();const FACTIONS = [
   { name: '黄帮', color: 0xf1c40f, ranged: 'smg',     melee: 'bat',    ammo: 30, pool: ['smg', 'smg', 'ak47', 'pistol'] },
   { name: '绿帮', color: 0x27ae60, ranged: 'rifle',   melee: 'knife',  ammo: 30, pool: ['rifle'] },
   { name: '紫帮', color: 0x9b59b6, ranged: 'rifle',   melee: 'axe',    ammo: 30, pool: ['rifle', 'ak47', 'sniper'] },
@@ -12736,16 +12747,16 @@ const FACTIONS = [
 ];
 
 // 不同枪种的 NPC 备弹量：霰弹枪少、步枪冲锋枪多，和玩家武器逻辑一致
-const NPC_RANGED_AMMO = { pistol: 12, revolver: 12, shotgun: 8, smg: 30, rifle: 30, ak47: 30, sniper: 12, rpg: 4 };
+;await __cfYieldIfDue();const NPC_RANGED_AMMO = { pistol: 12, revolver: 12, shotgun: 8, smg: 30, rifle: 30, ak47: 30, sniper: 12, rpg: 4 };
 
 // NPC 自动装填。
 // 原来弹药打光时 updateResident 会执行 r.armed = false 且再也不会恢复（警察备弹只有 6 发，
 // 尤其明显），枪就从手上永久消失 —— 这正是"NPC 的枪怎么还是看不见"的真正原因，
 // 不是模型或材质问题。这里改成：停火一会儿后自动补弹，补满后重新举枪。
 // 装填只影响备弹，不改任何交战判定，因此近战/逃跑等原有分支行为完全不变。
-const NPC_RELOAD_DELAY = 1.0;    // 停火多久后开始装填（秒）
-const NPC_RELOAD_STEP = 0.45;    // 每 STEP 秒补一发
-function npcReload(r, dt, firing) {
+;await __cfYieldIfDue();const NPC_RELOAD_DELAY = 1.0;    // 停火多久后开始装填（秒）
+;await __cfYieldIfDue();const NPC_RELOAD_STEP = 0.45;    // 每 STEP 秒补一发
+;await __cfYieldIfDue();function npcReload(r, dt, firing) {
   const maxAmmo = r.maxAmmo || 0;
   if (!r.ranged || r.ranged === 'fist' || maxAmmo <= 0) return;
   // 【fix523】警报中的基地守卫要能持续连发：普通 NPC 1 发/0.45s、停火 1s 才装填，
@@ -12766,7 +12777,7 @@ function npcReload(r, dt, firing) {
 }
 
 // 帮派敌对关系：互相仇视的帮派（index对应FACTIONS）
-const FACTION_ENEMIES = [
+;await __cfYieldIfDue();const FACTION_ENEMIES = [
   [4],        // 黄帮 vs 红帮
   [2, 5],     // 绿帮 vs 紫帮、橙帮
   [1, 5],     // 紫帮 vs 绿帮、橙帮
@@ -12777,16 +12788,16 @@ const FACTION_ENEMIES = [
 // ===== 帮派火拼手感（反馈：仇恨范围太小、必须团结）=====
 // 用自保留 var：这三个值被 updateResident() 读，而那个函数所在的作用域链上
 // 已经有更早执行的 addWeaponMesh() 调用，这里跟它保持同一种安全写法。
-var FACTION_HATE_RANGE   = (typeof FACTION_HATE_RANGE   === 'undefined') ? 60 : FACTION_HATE_RANGE;   // 发现敌对帮派的距离：原来 20m，改完后两个帮派隔 50m 也会开打
-var FACTION_ALERT_RADIUS = (typeof FACTION_ALERT_RADIUS === 'undefined') ? 45 : FACTION_ALERT_RADIUS; // "团结"半径：把发现者周围这一圈同伙一起拉进战斗
-var FACTION_HATE_GIVEUP  = (typeof FACTION_HATE_GIVEUP  === 'undefined') ? 85 : FACTION_HATE_GIVEUP;  // 脱离追击距离：原来 30m，追两步就散伙
-const CIVILIAN_COLOR = 0xf5f5f5;
+;await __cfYieldIfDue();var FACTION_HATE_RANGE   = (typeof FACTION_HATE_RANGE   === 'undefined') ? 60 : FACTION_HATE_RANGE;   // 发现敌对帮派的距离：原来 20m，改完后两个帮派隔 50m 也会开打
+;await __cfYieldIfDue();var FACTION_ALERT_RADIUS = (typeof FACTION_ALERT_RADIUS === 'undefined') ? 45 : FACTION_ALERT_RADIUS; // "团结"半径：把发现者周围这一圈同伙一起拉进战斗
+;await __cfYieldIfDue();var FACTION_HATE_GIVEUP  = (typeof FACTION_HATE_GIVEUP  === 'undefined') ? 85 : FACTION_HATE_GIVEUP;  // 脱离追击距离：原来 30m，追两步就散伙
+;await __cfYieldIfDue();const CIVILIAN_COLOR = 0xf5f5f5;
 
 // NPC 手里那把"简化方块枪"→ 换成和玩家同款的精细枪械模型。
 // 原实现每个枪种都是一个纯色 Box（手枪/冲锋枪/步枪/霰弹枪几乎同形），
 // 所以"什么枪必须有什么外观"根本不成立，而且 0x1a1a1a 近纯黑在实际视距下看不见。
 // 警用手枪/警棍映射到已有的手枪/棒球棒模型（同样不能用 const：本函数在 1782 行就会被调用）。
-function npcWeaponModelKey(type) {
+;await __cfYieldIfDue();function npcWeaponModelKey(type) {
   if (type === 'revolver') return 'pistol';
   if (type === 'baton') return 'bat';
   return type;
@@ -12799,9 +12810,9 @@ function npcWeaponModelKey(type) {
 // 既把所有枪型拉进"看得见"的区间，又保留长短枪的体型差异。
 // 注意：必须用 var 自保留写法，不能用 const —— addWeaponMesh 在 1782 行就会被调用，
 // 那时这个位置还没执行到，const 会处于 TDZ 抛 ReferenceError，整个游戏脚本直接中断。
-var NPC_GUN_TARGET_LEN = (typeof NPC_GUN_TARGET_LEN === 'undefined') ? 1.25 : NPC_GUN_TARGET_LEN;
-var NPC_GUN_SIZE_EXP = (typeof NPC_GUN_SIZE_EXP === 'undefined') ? 0.50 : NPC_GUN_SIZE_EXP;
-function weaponLocalLongest(mesh) {
+;await __cfYieldIfDue();var NPC_GUN_TARGET_LEN = (typeof NPC_GUN_TARGET_LEN === 'undefined') ? 1.25 : NPC_GUN_TARGET_LEN;
+;await __cfYieldIfDue();var NPC_GUN_SIZE_EXP = (typeof NPC_GUN_SIZE_EXP === 'undefined') ? 0.50 : NPC_GUN_SIZE_EXP;
+;await __cfYieldIfDue();function weaponLocalLongest(mesh) {
   let maxLen = 0;
   mesh.traverse(o => {
     const g = o.geometry;
@@ -12819,8 +12830,8 @@ function weaponLocalLongest(mesh) {
 // 染上帮派主色的自发光后，暗处能看清枪的轮廓，
 // 也顺带让"什么颜色的 NPC 拿什么枪"一眼就能分辨。
 // 必须用 var 自保留写法：addWeaponMesh 在 1782 行就被调用，此处 const 会 TDZ 报错。
-var _npcWeaponMats = (typeof _npcWeaponMats === 'undefined') ? {} : _npcWeaponMats;
-function npcWeaponMaterial(tint) {
+;await __cfYieldIfDue();var _npcWeaponMats = (typeof _npcWeaponMats === 'undefined') ? {} : _npcWeaponMats;
+;await __cfYieldIfDue();function npcWeaponMaterial(tint) {
   if (tint === undefined || tint === null) return null;
   if (!_npcWeaponMats[tint]) {
     const m = weaponMat().clone();
@@ -12832,7 +12843,7 @@ function npcWeaponMaterial(tint) {
   }
   return _npcWeaponMats[tint];
 }
-function addWeaponMesh(g, type, tint) {
+;await __cfYieldIfDue();function addWeaponMesh(g, type, tint) {
   const u = g.userData; if (!u) return null;
   const model = makeWeaponByKey(npcWeaponModelKey(type));
   if (!model) return null;
@@ -12856,8 +12867,8 @@ function addWeaponMesh(g, type, tint) {
   return model;
 }
 
-const residents = [];
-FACTIONS.forEach((faction, ci) => {
+;await __cfYieldIfDue();const residents = [];
+;await __cfYieldIfDue();FACTIONS.forEach((faction, ci) => {
   const hx = (Math.random() * 2 - 1) * (HALF - 40), hz = (Math.random() * 2 - 1) * (HALF - 40);
   for (let k = 0; k < 8; k++) {
     // 全身纯阵营色（含头部）：黄帮=纯黄、黑帮=纯黑、绿帮=纯绿、紫帮=纯紫、红帮=纯红、橙帮=纯橙。
@@ -12908,19 +12919,19 @@ FACTIONS.forEach((faction, ci) => {
 //     （见 updateResident 里的 r.sidewalk 分支），被撞飞了下一帧也会自己走回路边；
 //   · 远处回收：走出 PED_RECYCLE_DIST 的人会被搬到玩家附近的人行道上（recyclePedestrians），
 //     密度永远堆在玩家周围，全城总数恒定 —— 既有"满街是人"的观感，又不会拖垮手机。
-const CIVILIAN_N = isMobile ? 46 : 60;
+;await __cfYieldIfDue();const CIVILIAN_N = isMobile ? 46 : 60;
 // 肤色表：与 makeHuman 内部同一套，白皙 / 小麦 / 深浅棕 / 深褐都有
-const CIVILIAN_SKINS = [0xf2c9a0, 0xe8b48c, 0xd9a06b, 0xc68642, 0x8d5524, 0x6d4c41, 0x5d4037];
+;await __cfYieldIfDue();const CIVILIAN_SKINS = [0xf2c9a0, 0xe8b48c, 0xd9a06b, 0xc68642, 0x8d5524, 0x6d4c41, 0x5d4037];
 // 便服色板：随便挑两件都不会撞成"制服"（刻意避开帮派主色和警服深蓝）
-const CIVILIAN_TOPS = [0x2980b9, 0xc0392b, 0x27ae60, 0xf39c12, 0x8e44ad, 0x16a085, 0xd35400,
+;await __cfYieldIfDue();const CIVILIAN_TOPS = [0x2980b9, 0xc0392b, 0x27ae60, 0xf39c12, 0x8e44ad, 0x16a085, 0xd35400,
                        0xe74c3c, 0x3498db, 0x9b59b6, 0x1abc9c, 0xe67e22, 0x607d8b, 0x795548,
                        0xffc107, 0x4caf50, 0x03a9f4, 0xf06292, 0x00bcd4, 0xa1887f];
-const CIVILIAN_PANTS = [0x2c3e50, 0x34495e, 0x5f6b75, 0x424242, 0x6d4c41, 0x263238, 0x7f8c8d, 0x4e342e];
-const CIVILIAN_SHOES = [0x1a1a1a, 0x2b2b2b, 0x4a3728, 0x5d4037, 0x3e2723, 0xeceff1];
+;await __cfYieldIfDue();const CIVILIAN_PANTS = [0x2c3e50, 0x34495e, 0x5f6b75, 0x424242, 0x6d4c41, 0x263238, 0x7f8c8d, 0x4e342e];
+;await __cfYieldIfDue();const CIVILIAN_SHOES = [0x1a1a1a, 0x2b2b2b, 0x4a3728, 0x5d4037, 0x3e2723, 0xeceff1];
 // 便服路人的 7 种"纯色"（用户要求：全身一个颜色，不要"衣服+肉色头/胳膊/腿"那种拼色）。
 // 刻意避开帮派主色和警服深蓝，免得跟黄帮/黑帮/警察看混：
 //   帮派色：黄 f1c40f / 绿 27ae60 / 紫 9b59b6 / 黑 2e2e38 / 红 e74c3c / 橙 e67e22
-const CIVILIAN_CLAN_COLORS = [
+;await __cfYieldIfDue();const CIVILIAN_CLAN_COLORS = [
   0x3498db,   // 天蓝
   0xc0392b,   // 深红
   0x16a085,   // 青绿
@@ -12932,27 +12943,27 @@ const CIVILIAN_CLAN_COLORS = [
 // 人行道几何：马路宽 ROAD=9（半宽 4.5），人行道贴在 ±(ROAD/2+1.5)=±6.0、宽 3 的浅灰带上
 //（见上面 layStrip 铺人行道那一段）。路人横向偏移夹在 5.4~6.6：既压不到 4.5 以内的车道，
 //  也不会撞到 ±7.0 上的路灯杆（撞了在 collideNpc 里会被推开，看起来就是"绕杆走"）。
-const SIDEWALK_MID = ROAD / 2 + 1.5;     // 6.0 —— 人行道中心线偏移
-const SIDEWALK_HALF = 0.6;               // 允许 5.4 ~ 6.6
+;await __cfYieldIfDue();const SIDEWALK_MID = ROAD / 2 + 1.5;     // 6.0 —— 人行道中心线偏移
+;await __cfYieldIfDue();const SIDEWALK_HALF = 0.6;               // 允许 5.4 ~ 6.6
 // 人行道"靠右行走"的两条分流道：同侧同向的人占一条，迎面的人占另一条 → 永不正面相撞。
 // 放在这里（而不是避让逻辑那一段）是因为 randomSidewalkSpot() 在初始化时就要用它，
 // 写在后面的 var 还没执行到，会算出 undefined → 路人坐标变 NaN。
-var SIDEWALK_LANE_IN  = 5.60;            // 内侧道（靠马路那半边，4.5 是车道边界）
-var SIDEWALK_LANE_OUT = 6.45;            // 外侧道（靠路灯那半边，7.0 是路灯杆）
+;await __cfYieldIfDue();var SIDEWALK_LANE_IN  = 5.60;            // 内侧道（靠马路那半边，4.5 是车道边界）
+;await __cfYieldIfDue();var SIDEWALK_LANE_OUT = 6.45;            // 外侧道（靠路灯那半边，7.0 是路灯杆）
 // ---- 便服路人的「族群」：同颜色 = 同伙 ----
 // 决定两件事：
 //   1) 共享仇恨（sameClan）：打了其中一个，只有同色的人会一起上，别的颜色各走各的。
 //   2) 出没区域：每个族群有自己的"活动中心"（一条马路的一段），
 //      同族的人聚在同一片人行道上 —— 不然同伙散在全城，共享仇恨根本看不出来。
-const CIVILIAN_CLAN_N = CIVILIAN_CLAN_COLORS.length;   // 族群数 = 纯色数量
-const CIVILIAN_CLAN_SPREAD = 55;                 // 同族成员散布在中心 ±55m 的人行道上
+;await __cfYieldIfDue();const CIVILIAN_CLAN_N = CIVILIAN_CLAN_COLORS.length;   // 族群数 = 纯色数量
+;await __cfYieldIfDue();const CIVILIAN_CLAN_SPREAD = 55;                 // 同族成员散布在中心 ±55m 的人行道上
 // 【2026-10-21·fix34 用户反馈】"居民老是一群一窝出现，老是 6~7 个人在一块生成，然后就堵在那儿"。
 // 根因：46 人按 7 个帮派分组，同族的人全挤在**同一条街 ±55m** 里 → 正好 6~7 人一堆、还互相挡路。
 // 现在**颜色/帮派归属完全不变**（同色仍是同伙，`sameClan` 判定照旧），
 // 只是把"出生点"从 7 组拆成 **14 组**（每组 3~4 人），组内再强制 16m 最小间距 →
 // 街上看到的就是"零零散散几个在走"，而不是一窝人。
-const CIVILIAN_SPAWN_GROUPS = 14;
-const CIVILIAN_SPAWN_CENTERS = (() => {
+;await __cfYieldIfDue();const CIVILIAN_SPAWN_GROUPS = 14;
+;await __cfYieldIfDue();const CIVILIAN_SPAWN_CENTERS = (() => {
   const out = [];
   for (let i = 0; i < CIVILIAN_SPAWN_GROUPS; i++) {
     const c = roads[(Math.random() * roads.length) | 0];
@@ -12969,23 +12980,23 @@ const CIVILIAN_SPAWN_CENTERS = (() => {
 //   · 便服路人（faction < 0）：按肤色族 clan 分组
 // 以前便服路人的 faction 全是 -1，于是"打一个 = 全城便服路人一起上"，
 // 跟"同一肤色的人才共享仇恨"的设计不符。
-function sameClan(a, b) {
+;await __cfYieldIfDue();function sameClan(a, b) {
   if (a.faction >= 0 || b.faction >= 0) return a.faction === b.faction;
   return a.clan != null && a.clan === b.clan;
 }
 // 取一个"人行道上的点"：随机一条马路（横/竖）× 随机一侧 × 沿路随机位置
 // 传了 clanCenter 就取该族群活动中心附近（同肤色的人聚在一片）
 // 【2026-10-19·fix26】球场区域判定（含边距）：行人不能在球场里游荡（用户要求）。
-function inPitchArea(x, z, m) { const P = PITCH; m = (m == null ? 5 : m); return Math.abs(x - P.x) < P.hw + m && Math.abs(z - P.z) < P.hd + m; }
+;await __cfYieldIfDue();function inPitchArea(x, z, m) { const P = PITCH; m = (m == null ? 5 : m); return Math.abs(x - P.x) < P.hw + m && Math.abs(z - P.z) < P.hd + m; }
 // 人行道落点若落在球场（含边距）内，沿"各自马路方向"把它推到球场外——保持 roadC/axis/side 不变，仍是合法人行道点。
-function avoidPitch(spot) {
+;await __cfYieldIfDue();function avoidPitch(spot) {
   const P = PITCH, m = 5;
   if (Math.abs(spot.x - P.x) >= P.hw + m || Math.abs(spot.z - P.z) >= P.hd + m) return spot;
   if (spot.axis === 'h') { spot.x = (spot.x >= P.x) ? (P.x + P.hw + m + 1) : (P.x - P.hw - m - 1); }
   else { spot.z = (spot.z >= P.z) ? (P.z + P.hd + m + 1) : (P.z - P.hd - m - 1); }
   return spot;
 }
-function randomSidewalkSpot(clanCenter) {
+;await __cfYieldIfDue();function randomSidewalkSpot(clanCenter) {
   if (clanCenter) {
     const side = Math.random() < 0.5 ? 1 : -1;
     const sign = Math.random() < 0.5 ? 1 : -1;
@@ -13011,11 +13022,11 @@ function randomSidewalkSpot(clanCenter) {
     : { x: along, z: c + lat, axis: 'h', roadC: c, side: side, sign: sign });
 }
 // 沿马路方向的朝向角：v 轴 = ±z，h 轴 = ±x（fx=sin(a), fz=cos(a)）
-function sidewalkAngle(axis, sign) {
+;await __cfYieldIfDue();function sidewalkAngle(axis, sign) {
   if (axis === 'v') return sign > 0 ? 0 : Math.PI;
   return sign > 0 ? Math.PI / 2 : -Math.PI / 2;
 }
-for (let k = 0; k < CIVILIAN_N; k++) {
+;await __cfYieldIfDue();for (let k = 0; k < CIVILIAN_N; k++) {
   // 族群轮转分配：46 人 ÷ 7 族 → 每族 6~7 人，人数均匀，
   // 【2026-10-21·fix34】同族的人**不再**挤在同一条街的一段上了（用户反馈"一窝人、还堵住"）：
   // 颜色/帮派仍然按 7 族轮转（同色=同伙），但出生位置改成 14 组轮转 + 16m 最小间距，见下面取点逻辑。
@@ -13078,11 +13089,11 @@ for (let k = 0; k < CIVILIAN_N; k++) {
 // 任务点造型：底粗顶细的圆柱，颜色从下到上逐渐变淡（底 0x1b8f4a → 顶 0x8fffc0），
 //            半透明 + 上下轻微脉动，远看就是一柱绿色的光。
 
-const QUEST_CYL_R_BOTTOM = 2.2, QUEST_CYL_R_TOP = 1.3, QUEST_CYL_H = 7;
-const QUEST_TRIGGER_R = 3.2;          // 走进这个半径就触发
-const QUESTS = [];
+;await __cfYieldIfDue();const QUEST_CYL_R_BOTTOM = 2.2, QUEST_CYL_R_TOP = 1.3, QUEST_CYL_H = 7;
+;await __cfYieldIfDue();const QUEST_TRIGGER_R = 3.2;          // 走进这个半径就触发
+;await __cfYieldIfDue();const QUESTS = [];
 
-function makeQuestMarker(x, z, groundY) {
+;await __cfYieldIfDue();function makeQuestMarker(x, z, groundY) {
   const g = new THREE.Group();
   // 半透明光柱：底粗顶细，颜色自下而上由深绿渐变到亮绿
   const geo = new THREE.CylinderGeometry(QUEST_CYL_R_TOP, QUEST_CYL_R_BOTTOM, QUEST_CYL_H, 20, 1, true);
@@ -13131,42 +13142,42 @@ function makeQuestMarker(x, z, groundY) {
 }
 
 // ---- 任务点 UI ----
-let questOfferOpen = false, questOfferId = null;
-let questResultOpen = false;
+;await __cfYieldIfDue();let questOfferOpen = false, questOfferId = null;
+;await __cfYieldIfDue();let questResultOpen = false;
 // ==================== 【fix573·2026-11-24】外族入侵 ====================
 // 用户："再加一个玩法：有外族入侵，然后要联合市民警察还有军方一起击败外敌。"
 // 设计：外敌是独立阵营 faction=200，从城市四角向中心推进；任务期间玩家与城内原住民临时停战，
 // 市民/军方支援用现有的 hate='faction' + hateTarget 机制打外敌，警察由本文件单独驱动，
 // 全部外敌被击退即完成任务。外敌不进 respawn，任务结束/放弃时统一清理。
-var invasionActive = false, invasionTick = 0, invasionTotal = 0;
-var invCarrierTick = 0;   // 【fix576b】举旗手重挑计时
-var invasionKilled = 0, invasionSpawned = 0, invasionSpawnTick = 0;   // 【fix576d】击杀配额/增援
+;await __cfYieldIfDue();var invasionActive = false, invasionTick = 0, invasionTotal = 0;
+;await __cfYieldIfDue();var invCarrierTick = 0;   // 【fix576b】举旗手重挑计时
+;await __cfYieldIfDue();var invasionKilled = 0, invasionSpawned = 0, invasionSpawnTick = 0;   // 【fix576d】击杀配额/增援
 // 【fix611·2026-12-02·用户："开战之后弄一个战损比，就是异族士兵击杀的人数和守护城市的人击杀异族士兵的人数"】
 // foe = 外敌打死的守方人数（玩家/市民/城管/军方支援）；def = 守方打死的外敌人数。
 // 每场 spawnInvasionForce 开战时清零；HUD 只在 invasionActive 期间显示。
-var INV_WAR_SCORE = { foe: 0, def: 0 };
-function invWarReset() { INV_WAR_SCORE.foe = 0; INV_WAR_SCORE.def = 0; }
+;await __cfYieldIfDue();var INV_WAR_SCORE = { foe: 0, def: 0 };
+;await __cfYieldIfDue();function invWarReset() { INV_WAR_SCORE.foe = 0; INV_WAR_SCORE.def = 0; }
 // 外敌开火时把射手记在目标身上：击杀结算（killResident/killCop/hurtPlayer）时才知道是谁打的。
 // 4 秒时间窗避免"很久以前挨过外敌一枪，后来被别的东西打死"也算到外敌头上。
-function invWarMarkKiller(tgt, attacker) {
+;await __cfYieldIfDue();function invWarMarkKiller(tgt, attacker) {
   if (!invasionActive || !tgt) return;
   if (!invHostileShooter(attacker)) return;
   tgt._invKiller = attacker; tgt._invKillerT = performance.now();
 }
-function invWarKilledByFoe(tgt) {
+;await __cfYieldIfDue();function invWarKilledByFoe(tgt) {
   return !!(invasionActive && tgt && tgt._invKiller && invHostileShooter(tgt._invKiller) &&
             performance.now() - (tgt._invKillerT || 0) < 4000);
 }
-var invWinCutscene = null;   // 【fix576d】胜利后城市旗飘扬定格
+;await __cfYieldIfDue();var invWinCutscene = null;   // 【fix576d】胜利后城市旗飘扬定格
 // 【fix580】入侵期间玩家阵亡不从医院/警局复活，而是从城市旗阵地重新投入战斗。
 // 只在 deathCam 结束进 arrest() 时消费一次；普通死亡流程完全不受影响。
-var invRespawnAtFlag = false;
+;await __cfYieldIfDue();var invRespawnAtFlag = false;
 // 【fix586】阵地复活债务加时间锁：一次阵亡可能在死亡镜头/换旗过场结束后被二次 arrest()，
 // 第一次 arrest 消费掉 invRespawnAtFlag 后，第二次就会掉回医院。这里用 18 秒时间窗兜底，
 // 任务清理/失守时统一清零，避免误伤普通死亡。
-var invRespawnGuardUntil = 0;
-var INVADERS = [], INV_SUPPORT = [], INV_COPS = [];
-var INV_VEHICLES = [];   // 【fix575】外敌装甲火力点（战场上的敌方军车）
+;await __cfYieldIfDue();var invRespawnGuardUntil = 0;
+;await __cfYieldIfDue();var INVADERS = [], INV_SUPPORT = [], INV_COPS = [];
+;await __cfYieldIfDue();var INV_VEHICLES = [];   // 【fix575】外敌装甲火力点（战场上的敌方军车）
 // 【fix575·2026-11-25·用户："外族入侵期间玩家对 NPC/警察/城管/守卫都是没有伤害的，
 // 而且这时候杀外族的人也不会升星"】
 // 入侵是"全城一致对外"的剧情任务：玩家和城内所有友军临时停战，只有外敌可打。
@@ -13174,7 +13185,7 @@ var INV_VEHICLES = [];   // 【fix575】外敌装甲火力点（战场上的敌�
 //   · 目标是外敌 → 照常受伤、照常能打死（否则任务没法完成）
 //   · 目标是友军（路人/帮派/警察/城管/基地守卫）→ 玩家来源的攻击完全无效
 //   · NPC 之间互殴不受影响（by='npc'/'cop' 等来源不算玩家攻击）
-function invPlayerImmune(target, by, fromNpc) {
+;await __cfYieldIfDue();function invPlayerImmune(target, by, fromNpc) {
   if (!invasionActive) return false;
   if (target && target.isInvader) return false;          // 外敌照打
   if (fromNpc && typeof fromNpc === 'object') return false;  // NPC 互殴不拦
@@ -13185,35 +13196,35 @@ function invPlayerImmune(target, by, fromNpc) {
 // 上面那个函数管的是「玩家 → 友军」；这里管反方向「友军 → 玩家」。
 // 入侵期间城管、基地守卫、军方支援、市民义勇都临时停战，任何来源的伤害都不许落到玩家身上。
 // 外敌（isInvader / isAlienSoldier）不受保护，照常能打死玩家。
-function invAllyAttacker(u) {
+;await __cfYieldIfDue();function invAllyAttacker(u) {
   if (!invasionActive || !u || u.isInvader || u.isAlienSoldier) return false;
   if (u.isBaseGuard || u.isInvSupport || u.isInvPolice || u.isCivilVolunteer) return true;
   if (typeof cops !== 'undefined' && cops.indexOf(u) >= 0) return true;
   return false;
 }
 // 入侵期间击杀/开枪/撞人一律不升星（无论打的是外敌还是友军）。
-function invNoWanted() { return invasionActive; }
-var INV_UNIFORM = 0x8e3b2e;      // 外族暗红褐制服
-var MIL_UNIFORM_INV = 0x4a5a3a;  // 军方支援的军绿色（和基地守卫一致）
+;await __cfYieldIfDue();function invNoWanted() { return invasionActive; }
+;await __cfYieldIfDue();var INV_UNIFORM = 0x8e3b2e;      // 外族暗红褐制服
+;await __cfYieldIfDue();var MIL_UNIFORM_INV = 0x4a5a3a;  // 军方支援的军绿色（和基地守卫一致）
 // 【fix574b】战前部署：玩家给三支友军分配的任务（guard=守城 / rush=机场正面 / flank=侧翼），
 // 决定他们开战时的出生位置与作战半径；面板打开时游戏暂停，点「开始阻击」才真正放外敌进城。
-var invDeployOpen = false;
-var INV_ORDERS = { police: 'guard', military: 'rush', civil: 'guard' };
+;await __cfYieldIfDue();var invDeployOpen = false;
+;await __cfYieldIfDue();var INV_ORDERS = { police: 'guard', military: 'rush', civil: 'guard' };
 // 【fix594】部署完成后给玩家的文字反馈：明确告诉玩家三支部队会按什么方式作战。
-function invOrderEffect(o) {
+;await __cfYieldIfDue();function invOrderEffect(o) {
   if (o === 'rush') return '正面前压 300m';
   if (o === 'flank') return '侧翼绕后夹击';
   return '守城 70m';
 }
-function invDeploySummary() {
+;await __cfYieldIfDue();function invDeploySummary() {
   const _o = INV_ORDERS;
   return '警察' + invOrderEffect(_o.police) + ' / 军方' + invOrderEffect(_o.military)
        + ' / 市民' + invOrderEffect(_o.civil);
 }
-var AIRPORT_INV = { x: 0, z: -257 };   // 城北机场中心（与 addAirport 的 CX/CZ 一致）
+;await __cfYieldIfDue();var AIRPORT_INV = { x: 0, z: -257 };   // 城北机场中心（与 addAirport 的 CX/CZ 一致）
 // 【fix575】外敌集结地移到机场**最北边界外的战场**：从 z≈-400 一路往南推进，
 // 穿过机场跑道、停机坪，再进市区 —— 玩家能远远看到一长队人从地平线压过来。
-var INV_SPAWN_Z = -492;   // 【fix576d】-520 正好落在破损机库(z -524~-508)里，出生即被碰撞体推出，人会往北弹
+;await __cfYieldIfDue();var INV_SPAWN_Z = -492;   // 【fix576d】-520 正好落在破损机库(z -524~-508)里，出生即被碰撞体推出，人会往北弹
 // 外敌武器池：火箭筒 / 手枪 / 斧头 / 电锯 / AK47 / 加特林 / 步枪 / 霰弹枪
 // 近战武器（斧头/电锯）也进池：他们冲到面前会抡起来，观感更像"各式各样的外敌"。
 // 【fix575】扩充到 14 种：原 8 种 + 狙击枪/冲锋枪/四联火箭筒/武士刀/双截棍/锤子，
@@ -13224,17 +13235,17 @@ var INV_SPAWN_Z = -492;   // 【fix576d】-520 正好落在破损机库(z -524~-
 // 现在以远程枪为主：ak47/minigun/rifle/smg 反复出现，狙击/霰弹各一，只留 1 个 rpg、1 个近战。
 // 近身拔斧由 spawnInvaderAt 给所有远程敌人挂斧头 + updateInvasion 的 _closeFight 统一处理，
 // 不需要把 axe/chainsaw 塞进主武器池也能做到"近距离拿出斧子"。
-var INV_WEAPONS = ['ak47', 'minigun', 'rifle', 'smg', 'ak47', 'minigun', 'rifle', 'smg',
+;await __cfYieldIfDue();var INV_WEAPONS = ['ak47', 'minigun', 'rifle', 'smg', 'ak47', 'minigun', 'rifle', 'smg',
                    'ak47', 'minigun', 'rifle', 'sniper', 'shotgun', 'rpg'];
 // 近战武器：这些外敌不端枪，冲到跟前挥砍；其余都是远程，端枪推进
-var INV_MELEE = ['axe', 'chainsaw', 'katana', 'nunchaku', 'hammer'];
+;await __cfYieldIfDue();var INV_MELEE = ['axe', 'chainsaw', 'katana', 'nunchaku', 'hammer'];
 // 部署阵位：guard=真进己方战壕 / rush=机场正面迎击 / flank=侧翼包抄
 // 【fix577·2026-11-26·用户："完成部署就要让这些居民实打实的放在己方战壕或者阵地里，侧翼包抄也要做好"】
 // 原来 guard 用 fallback 以玩家为圆心生成，玩家站在光柱/机场边上时友军就散在广场上，
 // 根本不在战壕里；flank 也只是一个固定点 (118,-306)，没有"绕到侧面再打"的过程。
 // 现在三个阵位都落在战场坐标系里：守军进最南一道战壕 z=-345 的沟底（用 invTrenchZ 取蛇形中心线），
 // 正面组在机场前沿，侧翼组从战场东西两侧沿边推进到敌后，再转入正常交战。
-function invDeploySpot(order, px, pz, fallback, force) {
+;await __cfYieldIfDue();function invDeploySpot(order, px, pz, fallback, force) {
   const _attack = !!(typeof PROGRESS !== 'undefined' && PROGRESS && PROGRESS.invLost);
   // 守军/正面/侧翼的 x 基准按兵种错开，三支部队同时选同一指令也不会叠在一起
   const _baseX = force === 'military' ? -36 : force === 'police' ? 0 : 34;
@@ -13273,7 +13284,7 @@ function invDeploySpot(order, px, pz, fallback, force) {
 // 侧翼阶段的目标点：沿战场东西边缘往北插到敌后，再放开交给正常 faction AI。
 // 用 alive:true 且**没有 hp** 的哨兵对象，updateResident 会一路 npcAdvance 走过去，
 // 到点后不会把它"打死"，由 updateInvasion 检测到距离后切换回真实外敌目标。
-function invFlankLane(force) {
+;await __cfYieldIfDue();function invFlankLane(force) {
   // 【fix628·2026-12-04·用户："侧后包抄还是没有看到他们人啊，只要让他们从侧面出来就行"】
   // 根因：原通道 -160/170/140 位于战场东西最边缘，玩家在旗区(x≈0,z≈-311)时友军在 150m 开外，
   // 夜里又黑，等于"包抄了但人根本看不见"。
@@ -13282,13 +13293,13 @@ function invFlankLane(force) {
   // 绕后夹击的战术效果不变。
   return force === 'military' ? -70 : force === 'police' ? 80 : 50;
 }
-function invFlankWaypoint(force, attack) {
+;await __cfYieldIfDue();function invFlankWaypoint(force, attack) {
   // 【fix594】"没有真正的侧翼包抄"根因：原 waypoint z=-455 还在外敌出生点(z=-492)前方，
   // 侧翼部队只是走到战场中段就地开打，并没有绕到敌人背后。现在推到 z=-505（比出生点更北），
   // 沿两翼通行口一路插到敌营后方，再从背后压上来 —— 玩家能看到部队从两侧消失在敌后。
   return { alive: true, x: invFlankLane(force), z: attack ? -500 : -505, isInvWaypoint: true };
 }
-function invMarkFlank(unit, spot, force, attack) {
+;await __cfYieldIfDue();function invMarkFlank(unit, spot, force, attack) {
   if (!spot) return;
   // 【fix594】所有部署单位都记住自己的角色与作战半径（guard 70m / rush 300m / flank 300m），
   // 这样三种指令才不只是出生点不同，而是真的按不同半径作战。
@@ -13311,7 +13322,7 @@ function invMarkFlank(unit, spot, force, attack) {
 // 每帧维持侧翼哨兵目标；到位/超时后放开给正常 faction AI。
 // 必须每帧重新钉一次，否则 2 秒一次的目标重分配会把哨兵覆盖成"正面最近外敌"，
 // 友军又会直着冲进沙袋墙，侧翼包抄就名存实亡。
-function invAdvanceFlanker(u, dt) {
+;await __cfYieldIfDue();function invAdvanceFlanker(u, dt) {
   if (!u || u._invFlankPhase !== 0 || !u.alive || u.down) return;
   const wp = u._invFlankWP;
   if (!wp) { u._invFlankPhase = 1; return; }
@@ -13334,10 +13345,10 @@ function invAdvanceFlanker(u, dt) {
     if (u._invTarget && u._invTarget.isInvWaypoint) u._invTarget = null;
   }
 }
-var _invFlankAnnounced = false;   // 【fix594】侧翼到位提示每次任务只弹一次
+;await __cfYieldIfDue();var _invFlankAnnounced = false;   // 【fix594】侧翼到位提示每次任务只弹一次
 // 【fix581】侧翼单位死了不能就这么消失：每 3 秒检查一次，6 秒内从原侧翼落点重新投入。
 // 这样"从战场两侧包抄"始终有人在跑，而不是开局两分钟就只剩正面。
-function invReinforceFlanks() {
+;await __cfYieldIfDue();function invReinforceFlanks() {
   const attack = !!(typeof PROGRESS !== 'undefined' && PROGRESS && PROGRESS.invLost);
   const all = INV_SUPPORT.concat(INV_COPS);
   for (const u of all) {
@@ -13381,7 +13392,7 @@ function invReinforceFlanks() {
     }
   }
 }
-function nearestInvader(x, z, maxD) {
+;await __cfYieldIfDue();function nearestInvader(x, z, maxD) {
   let best = null, bd = maxD * maxD;
   for (const v of INVADERS) {
     if (!v.alive || v.down) continue;
@@ -13407,7 +13418,7 @@ function nearestInvader(x, z, maxD) {
 //   rush （机场正面）：300m 全场迎击，主动扑向最前排的外敌。
 //   flank（侧翼包抄）：到位后优先打敌营后方(z<-455)的外敌，与正面形成前后夹击。
 // 统一复用 nearestInvader 的载具包装逻辑。
-function invPickDeployTarget(u) {
+;await __cfYieldIfDue();function invPickDeployTarget(u) {
   if (!u) return null;
   const lane = u._invLane || 'guard';
   const reach = u._invReach || 70;
@@ -13436,7 +13447,7 @@ function invPickDeployTarget(u) {
 // 【fix576d】异族的可选目标：市民/帮派/军方支援 + 警察。
 // 原来只扫 residents（nearestNonInvader），所以外敌从来不对警察开火 —— 用户看到
 // "异族也是可以打警察，还有市民"。警察用包装对象返回，避免往 cop 身上写临时字段。
-function nearestInvFoe(x, z, maxD) {
+;await __cfYieldIfDue();function nearestInvFoe(x, z, maxD) {
   let best = null, bd = maxD * maxD;
   for (const r of residents) {
     if (r.isInvader || !r.alive || r.down) continue;
@@ -13465,7 +13476,7 @@ function nearestInvFoe(x, z, maxD) {
   } catch (e) {}
   return best;
 }
-function nearestNonInvader(x, z, maxD) {
+;await __cfYieldIfDue();function nearestNonInvader(x, z, maxD) {
   let best = null, bd = maxD * maxD;
   for (const r of residents) {
     if (r.isInvader || !r.alive || r.down) continue;
@@ -13475,7 +13486,7 @@ function nearestNonInvader(x, z, maxD) {
   return best;
 }
 // keepView=true：开战前清理上一场残留时不要切视角（紧接着 spawnInvasionForce 会强制第一人称）。
-function cleanupInvasion(keepView) {
+;await __cfYieldIfDue();function cleanupInvasion(keepView) {
   invasionActive = false;
   // 【fix594】每次任务重新允许"侧翼包抄成功"提示，避免上一场弹过后下一场再也看不到。
   _invFlankAnnounced = false;
@@ -13562,8 +13573,8 @@ function cleanupInvasion(keepView) {
 //   · 玩家按 E 能开走（坦克走 isTank 那条路，飞行器走 isHelicopter）；
 //   · 任务结束随 cleanupInvasion 一起清掉（玩家正开着的那辆除外）。
 // 造型走"异族"路线：黑曜石外壳 + 血红发光缝 + 骨白尖刺，和城里的民用车完全不同。
-var ALIEN_VEHICLES = [];
-function buildAlienTankModel() {
+;await __cfYieldIfDue();var ALIEN_VEHICLES = [];
+;await __cfYieldIfDue();function buildAlienTankModel() {
   const g = new THREE.Group();
   const shell  = new THREE.MeshLambertMaterial({ color: 0x2a1e2a });
   const shellD = new THREE.MeshLambertMaterial({ color: 0x150e15 });
@@ -13602,7 +13613,7 @@ function buildAlienTankModel() {
   }
   return g;
 }
-function buildAlienFlyerModel() {
+;await __cfYieldIfDue();function buildAlienFlyerModel() {
   const g = new THREE.Group();
   const shell  = new THREE.MeshLambertMaterial({ color: 0x241826 });
   const bone   = new THREE.MeshLambertMaterial({ color: 0xd9cdb6 });
@@ -13642,7 +13653,7 @@ function buildAlienFlyerModel() {
   g.userData.hoverGlow = hoverGlow;
   return g;
 }
-function spawnAlienVehicles() {
+;await __cfYieldIfDue();function spawnAlienVehicles() {
   const spots = [[-64, -430, 0.4], [86, -456, -0.5]];
   for (const [ax, az, ar] of spots) {
     let g = null;
@@ -13694,7 +13705,7 @@ function spawnAlienVehicles() {
 }
 
 // 【fix576d】生成单个外敌。抽出来是为了增援能复用同一套建模/属性，避免两处走样。
-function spawnInvaderAt(x, z, wp) {
+;await __cfYieldIfDue();function spawnInvaderAt(x, z, wp) {
   // 出生点先解一次碰撞：万一落进机库/碉堡/沙袋墙里，collideBuildingsFast 会把人推到最近的空位，
   // 否则他会卡在盒子里、每帧被推向随机方向（实测整队人被推着往北跑）。
   try { const p0 = { x: x, z: z }; collideBuildingsFast(p0, 0.6, terrainHeight(x, z)); x = p0.x; z = p0.z; } catch (e) {}
@@ -13740,24 +13751,24 @@ function spawnInvaderAt(x, z, wp) {
 // ========== 【fix588】战场限时补给：血包 / 体力包 / 神奇武器 / 攻防强化 ==========
 // 用户："战场上可以增加一些元素，比如血包或者体力包，或者强力武器什么的……时间过了他们就要消失。"
 // 这里用独立的轻量小模型 + 走近自动拾取，不进商店/背包，也不写存档；任务结束统一清掉。
-var INV588_PICKUP_SPOTS = [
+;await __cfYieldIfDue();var INV588_PICKUP_SPOTS = [
   { k: 'medkit',  x: -62,  z: -328 }, { k: 'stamkit', x: 58,   z: -334 },
   { k: 'magic',   x: 0,    z: -372 }, { k: 'atk',     x: -118, z: -414 },
   { k: 'def',     x: 118,  z: -416 }, { k: 'medkit',  x: -18,  z: -462 },
   { k: 'stamkit', x: 96,   z: -496 }
 ];
-var INV588_PICKUP_COLOR = { medkit: 0x4dff7a, stamkit: 0x5cc8ff, magic: 0xff57ff, atk: 0xff5a3c, def: 0xffd54a,
+;await __cfYieldIfDue();var INV588_PICKUP_COLOR = { medkit: 0x4dff7a, stamkit: 0x5cc8ff, magic: 0xff57ff, atk: 0xff5a3c, def: 0xffd54a,
                             magicshard: 0xff57ff, magicammo: 0x9d7bff };
-var INV588_PICKUP_NAME = { medkit: '血包', stamkit: '体力包', magic: '奇袭万花筒', atk: '攻击强化', def: '防御强化',
+;await __cfYieldIfDue();var INV588_PICKUP_NAME = { medkit: '血包', stamkit: '体力包', magic: '奇袭万花筒', atk: '攻击强化', def: '防御强化',
                            magicshard: '万花筒碎片', magicammo: '万花筒子弹' };
-function inv588RemovePickups() {
+;await __cfYieldIfDue();function inv588RemovePickups() {
   for (const p of INV588_PICKUPS) {
     try { scene.remove(p.group); } catch (e) {}
   }
   INV588_PICKUPS.length = 0;
   INV588_PICKUP_T = 0;
 }
-function inv588MakePickup(kind, x, z, amount) {
+;await __cfYieldIfDue();function inv588MakePickup(kind, x, z, amount) {
   const gy = terrainHeight(x, z);
   const g = new THREE.Group(); g.position.set(x, gy + 0.9, z);
   const col = INV588_PICKUP_COLOR[kind] || 0xffffff;
@@ -13792,12 +13803,12 @@ function inv588MakePickup(kind, x, z, amount) {
   INV588_PICKUPS.push(p);
   return p;
 }
-function inv588SpawnPickups() {
+;await __cfYieldIfDue();function inv588SpawnPickups() {
   inv588RemovePickups();
   for (const s of INV588_PICKUP_SPOTS) inv588MakePickup(s.k, s.x, s.z);
 }
 // 【fix595】万花筒碎片/子弹：拾取进背包，925 碎片自动合成永久武器，之后只掉子弹。
-function cf595TryAssemble() {
+;await __cfYieldIfDue();function cf595TryAssemble() {
   if (CF595_MAGIC.owned || invCount('magicshard') < 925) return false;
   invAdd('magicshard', -925);
   CF595_MAGIC.owned = true;
@@ -13810,7 +13821,7 @@ function cf595TryAssemble() {
   try { saveGame(); renderShop(); } catch (e) {}
   return true;
 }
-function cf595DropInvaderLoot(x, z) {
+;await __cfYieldIfDue();function cf595DropInvaderLoot(x, z) {
   if (!invasionActive) return;
   let kind, amount = 1;
   if (!CF595_MAGIC.owned && Math.random() < 0.55) {
@@ -13829,7 +13840,7 @@ function cf595DropInvaderLoot(x, z) {
     dropMedkit(x + (Math.random() - 0.5) * 2.2, z + (Math.random() - 0.5) * 2.2);
   }
 }
-function inv588ApplyPickup(kind, amount) {
+;await __cfYieldIfDue();function inv588ApplyPickup(kind, amount) {
   const nm = INV588_PICKUP_NAME[kind] || '补给';
   const n = (typeof amount === 'number' && amount > 0) ? amount : 1;
   if (kind === 'medkit') { player.hp = player.maxHp; try { floatText('生命已回满', '#7dff9b'); } catch (e) {} }
@@ -13862,7 +13873,7 @@ function inv588ApplyPickup(kind, amount) {
   try { sfx('coin'); } catch (e) {}
   try { setHint('拾取 ' + nm + (kind === 'magic' || kind === 'atk' || kind === 'def' ? '，限时生效，到期自动消失' : '')); } catch (e) {}
 }
-function inv588TickPickups(dt) {
+;await __cfYieldIfDue();function inv588TickPickups(dt) {
   if (!invasionActive) return;
   for (let i = INV588_PICKUPS.length - 1; i >= 0; i--) {
     const p = INV588_PICKUPS[i];
@@ -13891,7 +13902,7 @@ function inv588TickPickups(dt) {
     if (INV588_PICKUPS.length < 10) inv588MakePickup(s.k, s.x + (Math.random() - 0.5) * 12, s.z + (Math.random() - 0.5) * 12);
   }
 }
-function inv588TickBuffs(dt) {
+;await __cfYieldIfDue();function inv588TickBuffs(dt) {
   if (INV588_BUFF.atkT > 0) {
     INV588_BUFF.atkT = Math.max(0, INV588_BUFF.atkT - dt);
     if (INV588_BUFF.atkT === 0) { try { floatText('攻击强化结束', '#bbbbbb'); } catch (e) {} }
@@ -13916,22 +13927,22 @@ function inv588TickBuffs(dt) {
     }
   }
 }
-function inv588AtkMul() { return (INV588_BUFF.atkT > 0 || CF589_BUFF.atkT > 0) ? 1.5 : 1; }
-function inv588DefBonus() { return (INV588_BUFF.defT > 0 || CF589_BUFF.defT > 0) ? 35 : 0; }
+;await __cfYieldIfDue();function inv588AtkMul() { return (INV588_BUFF.atkT > 0 || CF589_BUFF.atkT > 0) ? 1.5 : 1; }
+;await __cfYieldIfDue();function inv588DefBonus() { return (INV588_BUFF.defT > 0 || CF589_BUFF.defT > 0) ? 35 : 0; }
 
 // ===== 【fix589】商店攻击强化包 / 防御强化包 =====
 // 用户："商场上架防御强化包和攻击强化包……相应的奖励成就奖励里边要加上……
 //        也是一天只能购一次。" 这两包是全局 buff，不像 fix588 战场补给只在任务帧计时，
 // 所以单独用一套 CF589_BUFF，在 update() 主循环里全局倒计时。
 // 两种来源（战场拾取 / 商店购买或成就使用）任一生效就吃到加成，不叠加，避免过强。
-var CF589_BUFF = { atkT: 0, defT: 0 };
-var CF589_BUFF_DUR = 60;   // 商店/成就强化包持续 60 秒（战场拾取的是 30 秒）
-function cf589ApplyBuff(k) {
+;await __cfYieldIfDue();var CF589_BUFF = { atkT: 0, defT: 0 };
+;await __cfYieldIfDue();var CF589_BUFF_DUR = 60;   // 商店/成就强化包持续 60 秒（战场拾取的是 30 秒）
+;await __cfYieldIfDue();function cf589ApplyBuff(k) {
   if (k === 'atkpack') { CF589_BUFF.atkT = CF589_BUFF_DUR; return true; }
   if (k === 'defpack') { CF589_BUFF.defT = CF589_BUFF_DUR; return true; }
   return false;
 }
-function cf589TickBuffs(dt) {
+;await __cfYieldIfDue();function cf589TickBuffs(dt) {
   if (CF589_BUFF.atkT > 0) {
     CF589_BUFF.atkT = Math.max(0, CF589_BUFF.atkT - dt);
     if (CF589_BUFF.atkT === 0) { try { floatText('攻击强化结束', '#bbbbbb'); } catch (e) {} }
@@ -13942,7 +13953,7 @@ function cf589TickBuffs(dt) {
   }
 }
 
-function spawnInvasionForce(q) {
+;await __cfYieldIfDue();function spawnInvasionForce(q) {
   cleanupInvasion(true);   // 【fix598】只清残留，不切第三人称（紧接着开战要强制第一人称）
   // 【2026-11-30·fix598·用户："开战时还是没有提醒 已进入第一人称"】
   // 根因：fix591 的提示只在"接受任务那一刻"且原本不是第一人称时弹一次；玩家本来就在
@@ -14190,7 +14201,7 @@ function spawnInvasionForce(q) {
 // 【fix580】外敌摸到城市旗 = 防守失败。注意不能等玩家死：用户明确要求
 // "一旦有外族士兵走到旗子那里的话就算失败，然后播放那个动画"。
 // 这里先锁存 invLost 并撤兵，再让换旗过场接管镜头；玩家本人不罚款、不送医院。
-function failInvByFlagCapture(q) {
+;await __cfYieldIfDue();function failInvByFlagCapture(q) {
   if (!q || q.state !== 'active' || q.invMode === 'attack' || !invasionActive) return false;
   if (invFlagCutscene || invWinCutscene || (typeof PROGRESS !== 'undefined' && PROGRESS && PROGRESS.invLost)) return false;
   try { PROGRESS.invLost = true; saveGame(); } catch (e) {}
@@ -14207,7 +14218,7 @@ function failInvByFlagCapture(q) {
   try { startInvFlagCutscene(true); } catch (e) { return false; }
   return true;
 }
-function updateInvasion(dt, q) {
+;await __cfYieldIfDue();function updateInvasion(dt, q) {
   // 【fix574b】部署面板还开着时不刷兵（玩家还没点"开始阻击"）
   if (invDeployOpen) return;
   if (!invasionActive) { spawnInvasionForce(q); return; }
@@ -14555,14 +14566,14 @@ function updateInvasion(dt, q) {
     try { startInvWinCutscene(wasAttack); } catch (e) {}
   }
 }
-let questBusyHintT = 0;          // 互斥提示的节流计时
+;await __cfYieldIfDue();let questBusyHintT = 0;          // 互斥提示的节流计时
 // 任务点感应冷却：拒绝接取后必须等一会儿，并且要走出光柱再回来才重新感应，
 // 否则玩家一直站在光柱里会被弹窗反复糊脸（"开车过去一直卡在那里"）。
-const QUEST_SENSE_CD = 3;
-let questSenseCd = 0;            // 剩余冷却秒数
-const questArmed = new Map();    // 每个任务：是否已离开过光柱（true=可以重新感应）
+;await __cfYieldIfDue();const QUEST_SENSE_CD = 3;
+;await __cfYieldIfDue();let questSenseCd = 0;            // 剩余冷却秒数
+;await __cfYieldIfDue();const questArmed = new Map();    // 每个任务：是否已离开过光柱（true=可以重新感应）
 // 【fix576b】外族入侵的任务说明按阵地状态切换：守 / 反攻
-function invQuestDesc() {
+;await __cfYieldIfDue();function invQuestDesc() {
   if (typeof PROGRESS !== 'undefined' && PROGRESS.invLost) {
     return '阵地失守：我方前沿已经被外族占住，城市旗被换成了恶魔旗，他们正躲在我们的战壕和碉堡里。\n\n' +
            '接取后先调配反攻部队，点「部署完成 · 开始反攻」，从铁丝网的三处缺口往北打。\n' +
@@ -14576,7 +14587,7 @@ function invQuestDesc() {
          '点「分配完成 · 开始阻击」后，外敌会从机场北战场一窝蜂扑向市区。' +
          '入侵期间警察与军方自动停战，所有人一致对外。';
 }
-function openQuestOffer(id) {
+;await __cfYieldIfDue();function openQuestOffer(id) {
   const q = QUESTS.find(v => v.id === id);
   if (!q || q.state !== 'available' || questOfferOpen) return;
   // 任务互斥：同时只能进行一个任务。
@@ -14598,7 +14609,7 @@ function openQuestOffer(id) {
   const offer = document.getElementById('questOffer');
   offer.style.display = 'flex';
 }
-function closeQuestOffer(accept) {
+;await __cfYieldIfDue();function closeQuestOffer(accept) {
   const id = questOfferId;
   questOfferOpen = false; questOfferId = null;
   document.getElementById('questOffer').style.display = 'none';
@@ -14607,7 +14618,7 @@ function closeQuestOffer(accept) {
   if (accept && id !== null) acceptQuest(id);
 }
 // ========== 【fix574b】外族入侵：战前部署面板 ==========
-function openInvDeploy() {
+;await __cfYieldIfDue();function openInvDeploy() {
   invDeployOpen = true;
   const el = document.getElementById('invDeploy');
   // 【fix576b】进攻战：面板文案换成"收复阵地"，按钮换成"开始进攻"
@@ -14635,12 +14646,12 @@ function openInvDeploy() {
   });
   el.style.display = 'flex';
 }
-function closeInvDeploy() {
+;await __cfYieldIfDue();function closeInvDeploy() {
   invDeployOpen = false;
   document.getElementById('invDeploy').style.display = 'none';
 }
 // 点击阵位选项（事件委托）
-document.getElementById('invDeploy').addEventListener('click', e => {
+;await __cfYieldIfDue();document.getElementById('invDeploy').addEventListener('click', e => {
   const opt = e.target && e.target.closest ? e.target.closest('.dep-opt') : null;
   if (opt) {
     const row = opt.closest('.dep-row');
@@ -14661,7 +14672,7 @@ document.getElementById('invDeploy').addEventListener('click', e => {
   }
 });
 
-function showQuestResult(ok, title, body) {
+;await __cfYieldIfDue();function showQuestResult(ok, title, body) {
   questResultOpen = true;
   const el = document.getElementById('questResult');
   const card = el.querySelector('.qr-card');
@@ -14670,15 +14681,15 @@ function showQuestResult(ok, title, body) {
   document.getElementById('qrBody').textContent = body;
   el.style.display = 'flex';
 }
-function closeQuestResult() {
+;await __cfYieldIfDue();function closeQuestResult() {
   questResultOpen = false;
   document.getElementById('questResult').style.display = 'none';
 }
-document.getElementById('qoYes').addEventListener('click', () => closeQuestOffer(true));
-document.getElementById('qoNo').addEventListener('click', () => closeQuestOffer(false));
-document.getElementById('qrOk').addEventListener('click', closeQuestResult);
+;await __cfYieldIfDue();document.getElementById('qoYes').addEventListener('click', () => closeQuestOffer(true));
+;await __cfYieldIfDue();document.getElementById('qoNo').addEventListener('click', () => closeQuestOffer(false));
+;await __cfYieldIfDue();document.getElementById('qrOk').addEventListener('click', closeQuestResult);
 
-function acceptQuest(id) {
+;await __cfYieldIfDue();function acceptQuest(id) {
   const q = QUESTS.find(v => v.id === id);
   if (!q || q.state !== 'available') return;
   // 任务互斥：赛车和大本营是两个独立任务，但只能同时接一个。
@@ -14720,7 +14731,7 @@ function acceptQuest(id) {
     try { openInvDeploy(); } catch (e) { console.error('[invDeploy]', e); }
   }
 }
-function completeQuest(id) {
+;await __cfYieldIfDue();function completeQuest(id) {
   const q = QUESTS.find(v => v.id === id);
   if (!q || q.state !== 'active') return;
   q.state = 'ready';            // 条件达成，回任务点领奖
@@ -14729,7 +14740,7 @@ function completeQuest(id) {
   setHint('任务目标已完成！回到绿色任务点领取奖励。');
   floatText('可返回领奖', '#7dffa8');
 }
-function claimQuest(id) {
+;await __cfYieldIfDue();function claimQuest(id) {
   const q = QUESTS.find(v => v.id === id);
   if (!q || q.state !== 'ready') return;
   q.state = 'completed';
@@ -14789,7 +14800,7 @@ function claimQuest(id) {
   renderQuestTracker();
   syncForces();
 }
-function abortQuest(id) {
+;await __cfYieldIfDue();function abortQuest(id) {
   const q = QUESTS.find(v => v.id === id);
   if (!q || q.state !== 'active') return;
   q.state = 'available';
@@ -14813,7 +14824,7 @@ function abortQuest(id) {
   setHint('已放弃任务：' + q.name);
   if (q.id === 'race') questBridge.despawnRaceCar(q);
 }
-function failQuest(q, reason) {
+;await __cfYieldIfDue();function failQuest(q, reason) {
   if (q.id === 'race') questBridge.despawnRaceCar(q);
   if (q.id === 'invasion') cleanupInvasion();   // 【fix573】失败同样要撤兵，否则外敌永久留在城里
   q.state = 'available';
@@ -14828,7 +14839,7 @@ function failQuest(q, reason) {
 }
 
 // ---- 顶部进度条 ----
-function renderQuestTracker() {
+;await __cfYieldIfDue();function renderQuestTracker() {
   const wrap = document.getElementById('questTracker');
   // 赛车任务不常驻左上角，只在完成瞬间提示（q.id === 'race' 单独过滤掉）
   // 【fix574b】外族入侵做完领奖后也不再常驻：用户截图里"今天已经做过了，明天再来"一直挂在左上角，
@@ -14880,8 +14891,8 @@ function renderQuestTracker() {
 }
 // 任务条的 innerHTML 只在内容变化时重建，
 // 所以按钮上不能挂 addEventListener（下一帧就被冲掉了），必须在容器上做事件委托。
-const _questTrackerEl = document.getElementById('questTracker');
-function _questAbortFromEvent(e) {
+;await __cfYieldIfDue();const _questTrackerEl = document.getElementById('questTracker');
+;await __cfYieldIfDue();function _questAbortFromEvent(e) {
   const b = e.target && e.target.closest ? e.target.closest('[data-abort]') : null;
   if (!b) return;
   e.preventDefault();
@@ -14893,11 +14904,11 @@ function _questAbortFromEvent(e) {
   // 手机上很容易以为没生效（按钮在任务条右端、文字变化也不明显）。改成一次点击直接放弃。
   if (q) abortQuest(id);
 }
-_questTrackerEl.addEventListener('click', _questAbortFromEvent);
+;await __cfYieldIfDue();_questTrackerEl.addEventListener('click', _questAbortFromEvent);
 // 【2026-11-30·fix603·用户："这个放弃还是点不了"】
 // 手机浏览器偶尔不合成 click（尤其按钮 DOM 刚更新/触摸被全局监听干扰时）。
 // pointerdown 在手指按下瞬间就触发，直接走同一个放弃逻辑；click 保留给键盘/鼠标兜底。
-_questTrackerEl.addEventListener('pointerdown', e => {
+;await __cfYieldIfDue();_questTrackerEl.addEventListener('pointerdown', e => {
   if (e.isPrimary === false) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   _questAbortFromEvent(e);
@@ -14912,9 +14923,9 @@ _questTrackerEl.addEventListener('pointerdown', e => {
 // 原先完全没有归位逻辑 —— updateIdleHelicopters 只把飞行高度降下来，不动 x/z，
 // padX/padZ 也只是 IIFE 里的局部 const，update() 根本读不到。
 // 现在：不在归位点、而且当前没被玩家驾驶时，计时超过阈值就自动送回原位。
-const FIXED_RECALL_DELAY = 180;   // 【fix149】用户要求归位时间 ×3（原 60）
-const HELI_RECALL_DELAY = 75;   // 【fix149】用户要求归位时间 ×3（原 25）
-function updateFixedVehicleRecall(dt) {
+;await __cfYieldIfDue();const FIXED_RECALL_DELAY = 180;   // 【fix149】用户要求归位时间 ×3（原 60）
+;await __cfYieldIfDue();const HELI_RECALL_DELAY = 75;   // 【fix149】用户要求归位时间 ×3（原 25）
+;await __cfYieldIfDue();function updateFixedVehicleRecall(dt) {
   const pad = window.MIL_HELIPAD, heli = window.militaryHelicopter;
   // 【fix493】自愈：早先 fix490 会把玩家开过的 fixed 载具连 mesh 一起删掉，
   // 但 window.militaryHelicopter 引用仍在 —— 归位逻辑照跑、玩家却再也看不见飞机。
@@ -14995,9 +15006,9 @@ heli.offHomeT = (heli.offHomeT || 0) + dt;
 // 地图上标了黄点还不够：玩家在开车时眼睛看的是车前方，不是地图。
 // 这里把下一个检查点投影到屏幕坐标，在它上面画箭头 + 实时距离（米）；
 // 点跑到屏幕外时把箭头贴到屏幕边缘，指示该往哪边开。
-const raceGuideEl = document.getElementById('raceGuide');
-const _rgV = new THREE.Vector3();
-function getObjectiveTarget() {
+;await __cfYieldIfDue();const raceGuideEl = document.getElementById('raceGuide');
+;await __cfYieldIfDue();const _rgV = new THREE.Vector3();
+;await __cfYieldIfDue();function getObjectiveTarget() {
   if (state === 'drive' && currentCar) {
     const jt = (typeof jobGuideTarget === 'function') ? jobGuideTarget(currentCar) : null;
     if (jt) return jt;
@@ -15012,13 +15023,13 @@ function getObjectiveTarget() {
   }
   return null;
 }
-function bearing8(dx, dz) {
+;await __cfYieldIfDue();function bearing8(dx, dz) {
   const dirs = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
   let a = Math.atan2(dx, -dz) * 180 / Math.PI;
   a = ((a % 360) + 360) % 360;
   return dirs[Math.round(a / 45) % 8];
 }
-function updateRaceGuidance() {
+;await __cfYieldIfDue();function updateRaceGuidance() {
   if (!raceGuideEl) return;
   const t = getObjectiveTarget();
   if (!t) { raceGuideEl.style.display = 'none'; return; }
@@ -15041,7 +15052,7 @@ function updateRaceGuidance() {
   raceGuideEl.style.top = (cy - 36) + 'px';
   raceGuideEl.style.display = 'block';
 }
-function updateQuests(dt) {
+;await __cfYieldIfDue();function updateQuests(dt) {
   if (questBusyHintT > 0) questBusyHintT -= dt;
   if (questSenseCd > 0) questSenseCd -= dt;
   const px = state === 'drive' && currentCar ? currentCar.x : person.position.x;
@@ -15100,7 +15111,7 @@ function updateQuests(dt) {
 }
 
 // ---------- 赛车任务的检查点 ----------
-function spawnQuestCheckpoint(x, z, index, total) {
+;await __cfYieldIfDue();function spawnQuestCheckpoint(x, z, index, total) {
   const g = new THREE.Group();
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(10.5, 0.7, 8, 32),
@@ -15135,7 +15146,7 @@ function spawnQuestCheckpoint(x, z, index, total) {
   return { group: g, x, z, y: gy, ring, beam, index, total, phase: Math.random() * 6.28, hit: false };
 }
 
-function clearQuestCheckpoints(q) {
+;await __cfYieldIfDue();function clearQuestCheckpoints(q) {
   if (q.checkpoints) {
     for (const c of q.checkpoints) {
       scene.remove(c.group);
@@ -15157,8 +15168,8 @@ function clearQuestCheckpoints(q) {
 //  - 夜里 + 玩家靠近（<200m）→ 按 nightF 淡入
 // 用 var + function 声明：addBlackHQ 是 IIFE，脚本执行到这里就立即跑，
 // const 会踩 TDZ 直接 ReferenceError 白屏（本项目硬性约定）。
-var hqNightLights = [];
-function updateHqLights() {
+;await __cfYieldIfDue();var hqNightLights = [];
+;await __cfYieldIfDue();function updateHqLights() {
   if (!hqNightLights.length) return;
   const nightF = Math.max(0, Math.min(1, 1 - dayLightF * 1.7));
   // 夜里**整夜常亮**，不再按玩家距离剔除。
@@ -15175,7 +15186,7 @@ function updateHqLights() {
   }
 }
 
-(function addBlackHQ() {
+;await __cfYieldIfDue();(function addBlackHQ() {
   const hx = GANG_HQ_X, hz = GANG_HQ_Z;
   const hillTop = 10;   // 山顶高度（与 terrainHeight 同步）
   const roadMat = new THREE.MeshLambertMaterial({ color: 0x555558 });
@@ -15552,11 +15563,11 @@ spawnFixedLimo(1);
 // ---------- 固定加长林肯 ×2（左黑 / 右白）：炸毁后 90 秒重生（全局作用域） ----------
 // 必须留在全局：explodeCar() 和 update() 都在 addBlackHQ 这个 IIFE 之外，
 // 在 IIFE 里声明会让它们抛 ReferenceError。停放点由上面的 IIFE 写进 window.FIXED_LIMO_POS / POS2。
-const FIXED_LIMO_RESPAWN_SEC = 90;
-let fixedLimoRespawnIn = 0;          // 左侧黑色：>0 表示正在倒计时
-let fixedLimoRespawnIn2 = 0;         // 右侧白色：同上
-function fixedLimoDef(which) { return (which === 1) ? window.FIXED_LIMO_POS2 : window.FIXED_LIMO_POS; }
-function spawnFixedLimo(which) {
+;await __cfYieldIfDue();const FIXED_LIMO_RESPAWN_SEC = 90;
+;await __cfYieldIfDue();let fixedLimoRespawnIn = 0;          // 左侧黑色：>0 表示正在倒计时
+;await __cfYieldIfDue();let fixedLimoRespawnIn2 = 0;         // 右侧白色：同上
+;await __cfYieldIfDue();function fixedLimoDef(which) { return (which === 1) ? window.FIXED_LIMO_POS2 : window.FIXED_LIMO_POS; }
+;await __cfYieldIfDue();function spawnFixedLimo(which) {
   const w = (which === 1) ? 1 : 0;
   const def = fixedLimoDef(w);
   if (!def) return null;
@@ -15577,7 +15588,7 @@ function spawnFixedLimo(which) {
 // 车没死就放回原位，车没了（炸了/被清）就地重建。
 // ⚠️ 这是用户报的"有时候上面加载不出黑色加长林肯"的根治点之一：
 //    存档会记车辆坐标 —— 玩家把黑色林肯开到城里再存档，读档后庭院里就是空的。
-function ensureFixedLimoAtHome(which) {
+;await __cfYieldIfDue();function ensureFixedLimoAtHome(which) {
   const w = (which === 1) ? 1 : 0;
   const def = fixedLimoDef(w);
   if (!def) return null;
@@ -15589,7 +15600,7 @@ function ensureFixedLimoAtHome(which) {
   v.group.rotation.set(0, 0, 0);
   return v;
 }
-function updateFixedLimoRespawn(dt) {
+;await __cfYieldIfDue();function updateFixedLimoRespawn(dt) {
   if (fixedLimoRespawnIn > 0) {
     fixedLimoRespawnIn -= dt;
     if (fixedLimoRespawnIn <= 0) {
@@ -15612,9 +15623,9 @@ function updateFixedLimoRespawn(dt) {
 // ---- 军用载具（直升机/坦克）炸毁后重生 ----
 // 和固定林肯同理：explodeCar() 会把它们从 cars 里 splice 掉，若不给重生逻辑，
 // 军事基地的直升机/坦克被打爆后就永久消失。这里记一个倒计时，到点重新生成归位。
-const MILITARY_RESPAWN_SEC = 60;
-let militaryRespawnIn = 0;
-function updateMilitaryRespawn(dt) {
+;await __cfYieldIfDue();const MILITARY_RESPAWN_SEC = 60;
+;await __cfYieldIfDue();let militaryRespawnIn = 0;
+;await __cfYieldIfDue();function updateMilitaryRespawn(dt) {
   if (militaryRespawnIn <= 0) return;
   militaryRespawnIn -= dt;
   if (militaryRespawnIn > 0) return;
@@ -15628,9 +15639,9 @@ function updateMilitaryRespawn(dt) {
 // ============================================================
 // setupQuests() IIFE 与顶层之间的桥：赛车相关实现都在 IIFE 里，
 // 但顶层的接取/放弃/失败流程都要用，这里由 IIFE 内部回填。
-var questBridge = { despawnRaceCar: null, RACE_CHECKS: 6 };
+;await __cfYieldIfDue();var questBridge = { despawnRaceCar: null, RACE_CHECKS: 6 };
 
-(function setupQuests() {
+;await __cfYieldIfDue();(function setupQuests() {
   // ---------- 任务一：城市中心限时赛车 ----------
   // 检查点放在真实城市道路上。roads 从 -CITY..CITY 每 40 一条，
   // 所以合法坐标是 40 的倍数；且必须在 |x|,|z| <= CITY 内。
@@ -15866,7 +15877,7 @@ var questBridge = { despawnRaceCar: null, RACE_CHECKS: 6 };
 })();
 
 // 【fix573】任务三：外族入侵（市民 / 警察 / 军方与玩家并肩作战）
-(function addInvasionQuest() {
+;await __cfYieldIfDue();(function addInvasionQuest() {
   const invQuest = {
     id: 'invasion', name: '外族入侵', state: 'available', completed: false,
     phase: 'idle', initialPhase: 'idle', elapsed: 0,
@@ -15907,7 +15918,7 @@ var questBridge = { despawnRaceCar: null, RACE_CHECKS: 6 };
 })();
 
 // ---- 存档：任务状态 ----
-function serializeQuestState() {
+;await __cfYieldIfDue();function serializeQuestState() {
   const out = {};
   for (const q of QUESTS) {
     out[q.id] = {
@@ -15923,7 +15934,7 @@ function serializeQuestState() {
   }
   return out;
 }
-function deserializeQuestState(saved) {
+;await __cfYieldIfDue();function deserializeQuestState(saved) {
   if (!saved) return;
   for (const q of QUESTS) {
     const s = saved[q.id];
@@ -15993,7 +16004,7 @@ function deserializeQuestState(saved) {
   }
 }
 
-function makeCopFigure() {
+;await __cfYieldIfDue();function makeCopFigure() {
   // 统一警服配色（同阵营同色）：上衣/裤子/警靴都用 COP_COLORS
   const g = makeHuman(COP_COLORS.cloth, true, {
     uniformColor: COP_COLORS.cloth,   // 全身（含头部）统一警服深蓝，不再是黑头
@@ -16020,8 +16031,8 @@ function makeCopFigure() {
   if (baton) baton.visible = false;
   return g;
 }
-const cops = [];
-for (let i = 0; i < 4; i++) {
+;await __cfYieldIfDue();const cops = [];
+;await __cfYieldIfDue();for (let i = 0; i < 4; i++) {
   const g = makeCopFigure();
   const x = (i === 0 ? -40 : i === 1 ? 40 : i === 2 ? -80 : 80), z = (i === 0 ? 80 : i === 1 ? -80 : i === 2 ? -20 : 20);
   g.position.set(x, terrainHeight(x, z), z); scene.add(g);
@@ -16035,7 +16046,7 @@ for (let i = 0; i < 4; i++) {
 // 读档末尾会清掉"fixed 但不在存档里"的车（见 restoreSaveGame），而停放警车正是 fixed ——
 // 老存档里没记录它们，一读档就被删光，于是"警察局前的警车看不到了"。
 // 抽成函数：缺几辆补几辆（按总数判断，绝不重复生成）。IIFE 建一次，读档后再兜底一次。
-function ensureParkedCops() {
+;await __cfYieldIfDue();function ensureParkedCops() {
   const spots = window.POLICE_LOT_SPOTS || [];
   if (!spots.length) return;
   const want = Math.min(spots.length, 4);   // 【fix192】警局门口最多 4 辆，不再凭空停一长排
@@ -16067,7 +16078,7 @@ function ensureParkedCops() {
     });
   }
 }
-(function addPoliceStationCrew() {
+;await __cfYieldIfDue();(function addPoliceStationCrew() {
   const cx = POLICE_STATION.x, cz = POLICE_STATION.z;
   // ---- 驻点警察（4 名：南门左右各一、门廊正前方站岗、东侧一名）----
   // 东侧那个是给"从东边进城的玩家"看的 —— 只守南门的话，从背面过来的玩家会觉得警局是空的。
@@ -16094,7 +16105,7 @@ function ensureParkedCops() {
 // 警车（policeCars 已在文件上方 traffic 声明处提前定义）
 // 外围弯道吸附：找离 (x,z) 最近的路段并投影到中心线（外围城市网格之外刷车时用）。
 // 用线段投影而不是"最近采样点"，这样刷出来的车一定正好压在路中间而不是路肩。
-function snapToOuterLane(x, z) {
+;await __cfYieldIfDue();function snapToOuterLane(x, z) {
   if (typeof OUTER_ROAD_PATHS === 'undefined' || !OUTER_ROAD_PATHS.length) return [x, z];
   let bx = x, bz = z, bd = Infinity;
   for (const pts of OUTER_ROAD_PATHS) {
@@ -16111,7 +16122,7 @@ function snapToOuterLane(x, z) {
   }
   return [bx, bz];
 }
-function snapToRoadLane(x, z) {
+;await __cfYieldIfDue();function snapToRoadLane(x, z) {
   let bx = x, bz = z, bd = 1e9;
   for (const r of roads) {
     for (const o of [TRAFFIC_LANE, -TRAFFIC_LANE]) {
@@ -16127,7 +16138,7 @@ function snapToRoadLane(x, z) {
 // 根因①：spawnPoliceCar / syncForces / relocateFar* 原来都把候选点按 HALF-6 夹回主城，
 // 玩家在荷芷市(x>900)时，城管和警车都刷不到身边，只有早先跟过来的车还在画面里。
 // 这里统一取刷新/调度点：新城不套主城车道网格，也不套主城 ±500 边界；主城逻辑完全不变。
-function copSpawnSpot(x, z, px, pz) {
+;await __cfYieldIfDue();function copSpawnSpot(x, z, px, pz) {
   if (px > 900) {
     const p = { x: x, z: z };
     clampCity(p);
@@ -16144,7 +16155,7 @@ function copSpawnSpot(x, z, px, pz) {
 // `if (cops.length < 20)` 一票否决——玩家只看到车停下、灯还闪，却一个城管都不出来。
 // 优先把离玩家/警车很远、没有交战的普通城管回收掉腾位置；实在腾不出也允许临时 24 人，
 // 至少保证"警车停下 → 城管下车"这件事在新城一定能看见。
-function makeCopRoomForCar(pc, need) {
+;await __cfYieldIfDue();function makeCopRoomForCar(pc, need) {
   if (cops.length + need <= 20) return true;
   const px = playerWorldX(), pz = playerWorldZ();
   const far = [];
@@ -16168,7 +16179,7 @@ function makeCopRoomForCar(pc, need) {
   const cap = (inMilitaryBase(pc.x, pc.z) || inMilitaryBase(playerWorldX(), playerWorldZ())) ? 36 : 24;
   return cops.length + need <= cap;
 }
-function nearestRoadLine(v) {
+;await __cfYieldIfDue();function nearestRoadLine(v) {
   let r = roads[0];
   for (const q of roads) if (Math.abs(q - v) < Math.abs(r - v)) r = q;
   return r;
@@ -16176,8 +16187,8 @@ function nearestRoadLine(v) {
 // ---- 警车乘员标记：车身贴星星，1 人车 1 颗、2 人车 2 颗（用户要求一眼能分出来）----
 // 贴 4 个面：车顶 / 车尾 / 左右两侧 —— 不管你从哪个方向看都能看到。
 // 贴图按"1 颗 / 2 颗"缓存成 2 份材质，所有车共用，不增加材质数量。
-const _copStarMatCache = {};
-function copStarMaterial(n) {
+;await __cfYieldIfDue();const _copStarMatCache = {};
+;await __cfYieldIfDue();function copStarMaterial(n) {
   const key = n >= 2 ? 2 : 1;
   if (_copStarMatCache[key]) return _copStarMatCache[key];
   const cv = document.createElement('canvas');
@@ -16201,14 +16212,14 @@ function copStarMaterial(n) {
   _copStarMatCache[key] = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   return _copStarMatCache[key];
 }
-const _copStarGeo = new THREE.PlaneGeometry(1.5, 0.75);
+;await __cfYieldIfDue();const _copStarGeo = new THREE.PlaneGeometry(1.5, 0.75);
 // 【perf17】这几个坐标原来写死成 x=±0.93 / z=-2.32 / y=1.50，那是**老车模型**的尺寸。
 // 后来车模型重做过一轮，警车实测车壳是 X ±1.09 / Y 0.28~2.13 / Z -2.30~2.43 ——
 // 星星整体陷在车身里面（左右被包住 0.16、车顶比车顶低了 0.63），玩家从任何角度都看不见，
 // 于是报"星星标识没有了"。现在改成**先量出真实车壳，再贴到它的表面外侧**。
 // 只统计 makeCar 融出来的 'merged' 网格 —— 警灯/司机/轮子是 keep 的独立部件，
 // 拿它们算会把车顶抬到警灯高度，星星就飘到车顶上方去了。
-function copStarHullBox(g) {
+;await __cfYieldIfDue();function copStarHullBox(g) {
   g.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
   const bb = new THREE.Box3(), tmp = new THREE.Box3();
@@ -16226,7 +16237,7 @@ function copStarHullBox(g) {
   if (bb.isEmpty()) bb.set(new THREE.Vector3(-1.09, 0.28, -2.3), new THREE.Vector3(1.09, 2.13, 2.43));
   return bb;
 }
-function attachCopCrewStars(v) {
+;await __cfYieldIfDue();function attachCopCrewStars(v) {
   const g = v && v.group;
   if (!g || g.userData._crewStars) return;
   g.userData._crewStars = true;
@@ -16250,7 +16261,7 @@ function attachCopCrewStars(v) {
   put(-hw, sideY, 0.2, 0, -Math.PI / 2); // 左侧车门（面朝左）
   put(hw, sideY, 0.2, 0, Math.PI / 2);   // 右侧车门（面朝右）
 }
-function spawnPoliceCar(crew) {
+;await __cfYieldIfDue();function spawnPoliceCar(crew) {
   // 【fix156】警车总数封顶：用户反馈"没有警察局前为什么会刷出这么多的车"。
   // 4~5 星一次补足 6~8 辆，全刷在你附近的同一条车道上，排成一队长龙（还被前车堵住不动）。
   // 封到 4 辆，既够追捕，也不会再排长队。
@@ -16294,20 +16305,20 @@ function spawnPoliceCar(crew) {
 }
 
 // ========== 游戏状态 ==========
-let state = 'walk';
-let currentCar = null;
-let gold = 0, heat = 0, wanted = 0, wantedDecay = 0;
+;await __cfYieldIfDue();let state = 'walk';
+;await __cfYieldIfDue();let currentCar = null;
+;await __cfYieldIfDue();let gold = 0, heat = 0, wanted = 0, wantedDecay = 0;
 // 【重做】降星倒计时：五星→四星只要 10 秒，其余每颗星 15 秒（用户要求）。
 // 而且**犯事就重新计时**：addWanted / lightCrimeWanted 里都会把 wantedDecay 清零，
 // 所以只要还在闹事，星级就一直挂着不往下掉。
-const WANTED_COOL_SEC = 15;   // 非五星档位的掉星秒数（五星档为 10，见 update 里的 coolStep）
-function wantedCoolStep() { return WANTED_COOL_SEC; }
+;await __cfYieldIfDue();const WANTED_COOL_SEC = 15;   // 非五星档位的掉星秒数（五星档为 10，见 update 里的 coolStep）
+;await __cfYieldIfDue();function wantedCoolStep() { return WANTED_COOL_SEC; }
 // 【perf16】「轻罪」加星总闸。
 // 撞人、随意开枪、打城管这些**不致死**的行为属于轻罪，最多能把星级顶到 2 星；
 // 两星以上就进入"重罪"阶段 —— 只有**打死人**才继续涨星
 // （用户："两星以上过程中，只要不打死人，就不会再加星了"）。
-const LIGHT_CRIME_CAP = 2;
-function lightCrimeLocked() { return wanted >= LIGHT_CRIME_CAP - 1e-6; }
+;await __cfYieldIfDue();const LIGHT_CRIME_CAP = 2;
+;await __cfYieldIfDue();function lightCrimeLocked() { return wanted >= LIGHT_CRIME_CAP - 1e-6; }
 // 轻罪加星的唯一入口：
 //   step = 本次加多少星（撞人和开枪都是 +0.5）
 //   cap  = 这一类行为自己能把星级顶到的上限（开枪 1 星、撞人 2 星）
@@ -16317,15 +16328,15 @@ function lightCrimeLocked() { return wanted >= LIGHT_CRIME_CAP - 1e-6; }
 // 【2026-12-02·fix609·用户："六星之后干坏事，倒计时重置的提示词太频繁，5 秒才能触发一次"】
 // 六星期间撞人/杀人会把 180 秒平息倒计时清零，这个机制保留；
 // 但提示（顶部 hint + 飘字）改成 5 秒最多弹一次，避免连续撞人时刷屏。
-var _rageResetHintT = 0;
-function rageResetHint(byCar) {
+;await __cfYieldIfDue();var _rageResetHintT = 0;
+;await __cfYieldIfDue();function rageResetHint(byCar) {
   const now = performance.now();
   if (now - _rageResetHintT < 5000) return;
   _rageResetHintT = now;
   try { setHint(byCar ? '六星通缉：你撞了人，180 秒平息倒计时重新开始！' : '六星通缉：你又犯事了，180 秒平息倒计时重新开始！'); } catch (e) {}
   try { floatText('六星 · 倒计时重置', '#ff3355'); } catch (e) {}
 }
-function lightCrimeWanted(step, cap, color, byCar) {
+;await __cfYieldIfDue();function lightCrimeWanted(step, cap, color, byCar) {
   // 【fix575】入侵期间玩家一切行为都不升星（开枪/撞人/击杀外敌/误伤都不算）
   if (invNoWanted()) return false;
   // 【fix589】六星期间"犯错"：轻罪不加星，但要把 180 秒平息倒计时清零重来。
@@ -16347,15 +16358,15 @@ function lightCrimeWanted(step, cap, color, byCar) {
   return true;
 }
 // 开车撞人：每次压到路人 +0.5 星，最多把星级顶到 2 星
-const RUNOVER_STAR_STEP = 0.5, RUNOVER_STAR_CAP = 2;
-function addRunOverWanted() {
+;await __cfYieldIfDue();const RUNOVER_STAR_STEP = 0.5, RUNOVER_STAR_CAP = 2;
+;await __cfYieldIfDue();function addRunOverWanted() {
   lightCrimeWanted(RUNOVER_STAR_STEP, RUNOVER_STAR_CAP, '#ff9d5c', true);   // 【fix618】撞人才报"你撞了人"
 }
 // 在城市里随意开枪：+0.5 星，但**开枪最多把星级顶到 1 星**（用户要求）。
 // 加 1.2 秒冷却，否则一梭子子弹下来瞬间就顶满了。
-const SHOOT_STAR_STEP = 0.5, SHOOT_STAR_CAP = 1;
-let _shootStarT = -1e9;
-function addShootWanted() {
+;await __cfYieldIfDue();const SHOOT_STAR_STEP = 0.5, SHOOT_STAR_CAP = 1;
+;await __cfYieldIfDue();let _shootStarT = -1e9;
+;await __cfYieldIfDue();function addShootWanted() {
   // 【2026-10-13 用户要求】"用狙击枪在零星的时候开枪也不会加星" ——
   // 狙击枪是暗杀武器（配合"瞄准击杀不升星不引仇恨"），开枪本身就不该留痕迹。
   if (currentWeapon === 'sniper') return;
@@ -16376,14 +16387,14 @@ function addShootWanted() {
 //   'npc'                    非玩家造成（警察车/社会车撞死路人、帮派火拼打死城管）（【不计入】，
 //                            这是修复"站着不动自动升星"的根因：之前这些非玩家击杀也会给玩家加星）
 //   所有加星入口都显式传 by，杜绝非玩家行为给玩家加星。
-let killBountyCount = 0;
+;await __cfYieldIfDue();let killBountyCount = 0;
 // 【2026-10-13 用户要求】"对每一个阶段升星都加难度" —— 每一级需要的击杀数逐级递增，
 // 而且**取消了"低星杀 1 个就升星"的捷径**（0→1 星也要打满 2 个）。
 //   0→1 星 2 人 / 1→2 星 3 人 / 2→3 星 5 人 / 3→4 星 10 人 / 4→5 星 20 人
 // 再叠加 addWanted 的"4 星以上每次最多半颗"（见 addWanted），4→5 星实际要打满两次阶梯，
 // 也就是从 0 一路打到 5 星要 2+3+5+10+20×2 = 60 条人命（改动前只要 21 条）。
-const KILL_NEED_BY_TIER = { 0: 2, 1: 3, 2: 5, 3: 10, 4: 20 };
-function addKillBounty(by) {
+;await __cfYieldIfDue();const KILL_NEED_BY_TIER = { 0: 2, 1: 3, 2: 5, 3: 10, 4: 20 };
+;await __cfYieldIfDue();function addKillBounty(by) {
   // 【fix575】入侵期间杀外敌/任何人都不升星
   if (invNoWanted()) return;
   // 开车碾死 / 非玩家击杀 / 瞄准镜暗杀 / **警察执法击毙**：都不计入通缉阶梯
@@ -16396,14 +16407,14 @@ function addKillBounty(by) {
   killBountyCount++;
   if (killBountyCount >= (KILL_NEED_BY_TIER[tier] || 3)) { killBountyCount = 0; addWanted(1); }
 }
-let _frameCnt = 0;   // 帧计数器：降低空间网格重建频率以优化性能
-let policeTimer = 0;   // 通缉时增援警车/警察的计时
+;await __cfYieldIfDue();let _frameCnt = 0;   // 帧计数器：降低空间网格重建频率以优化性能
+;await __cfYieldIfDue();let policeTimer = 0;   // 通缉时增援警车/警察的计时
 // 【fix547】基地警卫全员警戒的自动续期计时（见 update() 里的 _baseGuardTick）
-var _baseGuardTick = 0;
+;await __cfYieldIfDue();var _baseGuardTick = 0;
 // 任务系统
-const missions = { baseIntro: false, tankGate: false };
+;await __cfYieldIfDue();const missions = { baseIntro: false, tankGate: false };
 // 武器视觉配置：每种武器的详细模型参数（用于商店展示和手持模型）
-const WEAPON_VISUALS = {
+;await __cfYieldIfDue();const WEAPON_VISUALS = {
   fist:    { model: 'fist',      color: 0xcccccc },
   knife:   { model: 'knife',    color: 0xcccccc, blade: 0.3, width: 0.03 },
   bat:     { model: 'bat',      color: 0x8a6d3b, length: 0.5, thick: 0.06 },
@@ -16423,7 +16434,7 @@ const WEAPON_VISUALS = {
 };
 
 // 武器（近战 + 远程，参考火柴人绳索英雄二扩充；已削弱基础伤害，靠属性升级提升）
-const WEAPONS = {
+;await __cfYieldIfDue();const WEAPONS = {
   fist:   { name: '拳头',   type: 'melee', dmg: 8,  range: 2.2, price: 0,     auto: false, swing: 0.45, icon: '✊',   pose: 'fist' },
   knife:  { name: '小刀',   type: 'melee', dmg: 20, range: 2.6, price: 400,   auto: false, swing: 0.4,  icon: '🔪',  pose: 'knife' },
   bat:    { name: '棒球棍', type: 'melee', dmg: 32, range: 3.0, price: 1000,  auto: false, swing: 0.55, icon: '🏏',  pose: 'bat' },
@@ -16462,29 +16473,29 @@ const WEAPONS = {
             desc: '一次射出步枪、霰弹、加特林与火箭弹的混合火力。战场拾到的是 25 秒限时版；杀死入侵者收集 925 个碎片可合成永久版，之后只有万花筒子弹能补充，每次开火消耗 1 发。' }
 };
 // 命中部位倍率：头 2.5 / 身 1.0 / 腿 0.6（狙击枪 oneShot 时忽略倍率，见 shoot()）
-const ZONE_MULT = { head: 2.5, body: 1.0, leg: 0.6 };
+;await __cfYieldIfDue();const ZONE_MULT = { head: 2.5, body: 1.0, leg: 0.6 };
 // 弹药（不同枪对应不同口径子弹）
 // 【2026-10-13 用户要求】"每一份多卖点，每一份卖 100 发，所需金额更多一点，比原来多的还要多，
 // 因为现在我感觉几个子弹太便宜了"，随后追加"再多一点，发单价变成原来的五倍"。
 // → 每份 10 发 → 100 发；单发价格 = 原来的 5 倍（100 发/份的总价即单发原价 × 500）。
-const AMMO_BOX_SIZE = 100;         // 每份弹药的统一数量（发）—— 商店所有口径都是 100 发一份
-const AMMO = {
+;await __cfYieldIfDue();const AMMO_BOX_SIZE = 100;         // 每份弹药的统一数量（发）—— 商店所有口径都是 100 发一份
+;await __cfYieldIfDue();const AMMO = {
   '9mm':   { name: '9mm 子弹',   price: 100,  icon: '🔸', box: 0x9a6b1f },   // 原 2 金币/10 发 = 0.2/发 → 1/发 ×100
   'shell': { name: '12号霰弹',   price: 250,  icon: '🔴', box: 0xd43a3a },   // 原 5/10 = 0.5/发 → 2.5/发 ×100
   '556':   { name: '5.56mm 子弹', price: 200,  icon: '🟢', box: 0x4c7d3a },   // 原 4/10 = 0.4/发 → 2/发 ×100
   '762':   { name: '7.62mm 子弹', price: 350,  icon: '🟣', box: 0x7d3a9a },   // 原 7/10 = 0.7/发 → 3.5/发 ×100
   'rocket':{ name: '火箭弹',     price: 1750, icon: '🚀', box: 0x3a6a7d }    // 原 35/10 = 3.5/发 → 17.5/发 ×100
 };
-const ammoCount = { '9mm': 0, 'shell': 0, '556': 0, '762': 0, 'rocket': 0 };
-const AMMO_ORDER = ['9mm', 'shell', '556', '762', 'rocket'];
-function addAmmo(type, n) { if (ammoCount[type] !== undefined) ammoCount[type] += n; }
-function randomAmmoType() { return AMMO_ORDER[Math.floor(Math.random() * (AMMO_ORDER.length - 1))]; }   // 随机（除火箭弹外）
-let currentWeapon = 'fist';
-const ownedWeapons = ['fist'];
-const speed = { v: 0 };
+;await __cfYieldIfDue();const ammoCount = { '9mm': 0, 'shell': 0, '556': 0, '762': 0, 'rocket': 0 };
+;await __cfYieldIfDue();const AMMO_ORDER = ['9mm', 'shell', '556', '762', 'rocket'];
+;await __cfYieldIfDue();function addAmmo(type, n) { if (ammoCount[type] !== undefined) ammoCount[type] += n; }
+;await __cfYieldIfDue();function randomAmmoType() { return AMMO_ORDER[Math.floor(Math.random() * (AMMO_ORDER.length - 1))]; }   // 随机（除火箭弹外）
+;await __cfYieldIfDue();let currentWeapon = 'fist';
+;await __cfYieldIfDue();const ownedWeapons = ['fist'];
+;await __cfYieldIfDue();const speed = { v: 0 };
 
 // 服饰 / 防具（购买即永久提升属性；部分带独立外观模型/图案，不只换色）
-const CLOTHES = {
+;await __cfYieldIfDue();const CLOTHES = {
   jacket:  { name: '皮夹克',    def: 11, runSpeed: 0,    maxHp: 0,  driveSpeed: 0,  atk: 0,    price: 1800,   icon: '🧥', visual: 'jacket' },
   hoodie:  { name: '防刺卫衣',  def: 0,  runSpeed: 0,    maxHp: 28, driveSpeed: 0,  atk: 0,    price: 3150,   icon: '👕', visual: 'hoodie' },
   shoes:   { name: '疾风跑鞋',  def: 0,  runSpeed: 0.5,  maxHp: 0,  driveSpeed: 0,  atk: 0,    price: 3600,   icon: '👟', visual: 'shoes' },
@@ -16511,9 +16522,9 @@ const CLOTHES = {
 //   equippedClothes = 正穿在身上的（**属性和外观只看这个**）
 // 用户可以买下同部位的多件（"就算穿着其他的衣服也可以买，只是不能同时穿"），
 // 也可以随时在商店里"卸下 / 装备"。互斥只发生在**穿戴**层：同一组最多穿一件。
-const ownedClothes = [];
-const equippedClothes = [];
-function isEquipped(key) { return equippedClothes.indexOf(key) >= 0; }
+;await __cfYieldIfDue();const ownedClothes = [];
+;await __cfYieldIfDue();const equippedClothes = [];
+;await __cfYieldIfDue();function isEquipped(key) { return equippedClothes.indexOf(key) >= 0; }
 
 // ============================================================
 // 服饰互斥分组（2026-10-12 用户要求）
@@ -16524,19 +16535,19 @@ function isEquipped(key) { return equippedClothes.indexOf(key) >= 0; }
 // 买了同组里任一件，其余几件在商店里会显示"互斥"且买不了；自己则显示"已装备"。
 // 全部用 var + function（本项目硬性约定：顶层 const 被运行时才调用的函数引用会踩 TDZ 白屏）
 // ============================================================
-var CLOTHES_EXCLUSIVE = [
+;await __cfYieldIfDue();var CLOTHES_EXCLUSIVE = [
   // 【2026-10-13 用户要求】皮夹克也归到上身护甲组：和防刺卫衣只能穿一件
   { name: '上身护甲', keys: ['jacket', 'hoodie', 'vest', 'armor'] },
   { name: '鞋靴',     keys: ['boots', 'shoes'] },
   { name: '眼部装备', keys: ['glasses', 'glasses2'] }
 ];
-var RETIRED_CLOTHES = { cape: 3000 };      // 已下架服饰的回收价：暗影披风
-function clothesGroupOf(key) {
+;await __cfYieldIfDue();var RETIRED_CLOTHES = { cape: 3000 };      // 已下架服饰的回收价：暗影披风
+;await __cfYieldIfDue();function clothesGroupOf(key) {
   for (const g of CLOTHES_EXCLUSIVE) if (g.keys.indexOf(key) >= 0) return g;
   return null;
 }
 // 传入 key 是否已与"已拥有的某件"冲突；返回冲突的那件 key（没有返回 null）
-function clothesConflict(key, list) {
+;await __cfYieldIfDue();function clothesConflict(key, list) {
   const g = clothesGroupOf(key);
   if (!g) return null;
   const arr = list || ownedClothes;
@@ -16545,7 +16556,7 @@ function clothesConflict(key, list) {
 }
 // 读档清理：同组里有多件时保留最贵的一件，其余按原价退金币；
 // 已下架的服饰（暗影披风）同样按原价回收，避免玩家"钱花了东西却没了"。
-function normalizeOwnedClothes(list) {
+;await __cfYieldIfDue();function normalizeOwnedClothes(list) {
   const out = [];
   let refund = 0;
   for (const k of list) {
@@ -16559,7 +16570,7 @@ function normalizeOwnedClothes(list) {
 }
 // 穿戴层互斥：同一组最多穿一件；万一多穿了（老存档/改规则），保留最贵的那件，
 // 其余自动脱下 —— **不退款**，东西还在背包里，随时能再穿上。
-function normalizeEquipped(equipped, owned) {
+;await __cfYieldIfDue();function normalizeEquipped(equipped, owned) {
   const out = [];
   for (const k of equipped) {
     if (!CLOTHES[k] || owned.indexOf(k) < 0) continue;      // 没拥有的穿不上
@@ -16587,7 +16598,7 @@ function normalizeEquipped(equipped, owned) {
 //   ① 技能加成改为**只放大基础值**，防具的 flat 加成在之后**相加**（加法叠加，不再互相乘）；
 //   ② grow 调小，让点满 10 点的总加成落在 ~+130% 而不是 +266%。
 // 改后满级满防具：65 × 2.3 + 160 ≈ 309（+375%），而不是 824（+1167%）。
-function skillGain(sk, n) {
+;await __cfYieldIfDue();function skillGain(sk, n) {
   if (n <= 0) return 0;
   const cap = sk.max || 10;
   // 【2026-10-13】开发者模式下技能上限放宽到 99 点。原来二次曲线在 99 点能算出 +14969%
@@ -16597,11 +16608,11 @@ function skillGain(sk, n) {
   return sk.first * (n + sk.grow * n * (n - 1) / 2);
 }
 // 【fix15】取"某个技能当前等级带来的加成比例"，供 recomputeStats 和属性面板共用
-function skillGainOf(key) {
+;await __cfYieldIfDue();function skillGainOf(key) {
   const sk = SKILLS.find(s => s.key === key);
   return sk ? skillGain(sk, player[key] || 0) : 0;
 }
-const SKILLS = [
+;await __cfYieldIfDue();const SKILLS = [
   // 【2026-10-12 用户反馈】生存类加成"稍微小了点"，每一点的收益整体上调。
   // 【2026-10-13】把 grow 收掉一大截（0.20→0.06 等），解决和防具 flat 加成相乘后血量飙到 800+ 的问题。
   // 【fix15 用户要求】把 4 项改成"满级给固定总加成"（grow=0：收益线性，每点相等，满级数值看得见）：
@@ -16627,12 +16638,12 @@ const SKILLS = [
 //   1) 每行标题后面直接标出作用对象（"生命上限　0/10　→ 作用于：生命"）；
 //   2) 每行实时显示"加点后会变成多少"（"生命 65 → 69"）；
 //   3) 点完用 setHint 播报"耐力上限 2→3　耐力 106 → 111"。
-var SK_OF_LABEL = {
+;await __cfYieldIfDue();var SK_OF_LABEL = {
   hp: '生命', stamina: '耐力', hpRegen: '生命恢复', stamRegen: '耐力恢复',
   melee: '近战伤害', ranged: '远程伤害', driveSpeed: '行驶速度', driveAccel: '起步加速'
 };
 // 取某个作用对象当前的实际数值（直接读 player 上算好的最终值，含防具加成）
-function statValueOf(of) {
+;await __cfYieldIfDue();function statValueOf(of) {
   switch (of) {
     case 'hp': return Math.round(player.maxHp);
     case 'stamina': return Math.round(player.maxStamina);
@@ -16648,7 +16659,7 @@ function statValueOf(of) {
 // 【fix15】作用对象 → 对应的"基础值"（近战/远程共用 atk，起步加速用 accel）。
 // 原来这里直接写 BASE_STATS[of]，但 BASE_STATS 里根本没有 melee / ranged / driveAccel 三个键，
 // 于是这三行的"下一级预览"永远等于当前值（看着像"加了点没反应"）。补一张映射表。
-var BASE_OF = {
+;await __cfYieldIfDue();var BASE_OF = {
   hp: BASE_STATS.hp, stamina: BASE_STATS.stamina,
   hpRegen: BASE_STATS.hpRegen, stamRegen: BASE_STATS.stamRegen,
   melee: BASE_STATS.atk, ranged: BASE_STATS.atk,
@@ -16656,7 +16667,7 @@ var BASE_OF = {
 };
 // 【fix15】装备（穿在身上的）提供的固定加成，抽成函数让 recomputeStats 和面板预览共用。
 // 之前 "预览" 不算装备、"真实值" 算装备，导致面板显示"生命 215 → 72"（加点后反而变小）。
-function gearFlats() {
+;await __cfYieldIfDue();function gearFlats() {
   let def = 0, runSpeed = 0, maxHpFlat = 0, driveSpeed = 0, atkFlat = 0;
   for (const key of equippedClothes) {   // 只有穿在身上的才给属性（2026-10-13：拥有 != 穿戴）
     const c = CLOTHES[key]; if (!c) continue;
@@ -16665,7 +16676,7 @@ function gearFlats() {
   return { def, runSpeed, maxHpFlat, driveSpeed, atkFlat };
 }
 // 假想"再多加 1 点"之后，这个作用对象会变成多少 —— 只用于面板预告，不改真实状态
-function statValueIfGain(of, extraLv) {
+;await __cfYieldIfDue();function statValueIfGain(of, extraLv) {
   const sk = SKILLS.find(s => s.of === of);
   const base = BASE_OF[of];
   if (!sk || typeof base !== 'number') return statValueOf(of);
@@ -16683,7 +16694,7 @@ function statValueIfGain(of, extraLv) {
   }
   return v;
 }
-function recomputeStats() {
+;await __cfYieldIfDue();function recomputeStats() {
   const g = gearFlats();
   player.def = g.def;
   player.runSpeed = 1 + g.runSpeed;
@@ -16699,7 +16710,7 @@ function recomputeStats() {
   player.hp = Math.min(player.maxHp, player.hp);
   player.stamina = Math.min(player.maxStamina, player.stamina);
 }
-function normalizeProgress(showHint) {
+;await __cfYieldIfDue();function normalizeProgress(showHint) {
   player.level = Math.floor(saveNumber(player.level, 1, 1, 999));
   player.xp = saveNumber(player.xp, 0, 0, 1000000);
   // 【fix562·2026-11-22·用户："把每升一级所需要的经验变为原来的0.6倍，不然后期太难升了"】
@@ -16740,13 +16751,13 @@ function normalizeProgress(showHint) {
     player.skillPoints = 0;
   }
 }
-function addXp(n) {
+;await __cfYieldIfDue();function addXp(n) {
   player.xp = Math.min(1000000, player.xp + saveNumber(n, 0, 0, 1000000));
   normalizeProgress(true);
 }
 // 服装外观附件（头盔/防弹衣/护甲/披风，独立模型带图案）
-const clothesAttach = {};
-function makeCamoTexture(base, dark) {
+;await __cfYieldIfDue();const clothesAttach = {};
+;await __cfYieldIfDue();function makeCamoTexture(base, dark) {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const ctx = c.getContext('2d');
   ctx.fillStyle = base; ctx.fillRect(0, 0, 64, 64);
@@ -16760,7 +16771,7 @@ function makeCamoTexture(base, dark) {
   ctx.globalAlpha = 1;
   return new THREE.CanvasTexture(c);
 }
-function buildClothesAttachments(target, store) {
+;await __cfYieldIfDue();function buildClothesAttachments(target, store) {
   const u = (target || person).userData;
   // target/store 可传：商店预览要用独立的人物副本，不能污染真人的 clothesAttach
   const CA = (store || clothesAttach);
@@ -17046,7 +17057,7 @@ function buildClothesAttachments(target, store) {
 for (const k in clothesAttach) clothesAttach[k].visible = false;
 }
 
-function addGold(n) { gold += n; }
+;await __cfYieldIfDue();function addGold(n) { gold += n; }
 
 // ============================================================================
 // 【fix507】成就系统（用户 2026-11-16 要求）
@@ -17058,7 +17069,7 @@ function addGold(n) { gold += n; }
 //  ④ 特殊奖励：坦克使用权、氮气引擎、夜视仪（已有则按原价返金币）、
 //     发现新大陆送三种传送卷各一张（存进免费券库存，用完仍可付费购买）。
 // ============================================================================
-var ACH_DEFS = [
+;await __cfYieldIfDue();var ACH_DEFS = [
   { id:'firstBlood',  name:'第一滴雪',        desc:'成功击败第一个敌人',                 gold:300,  xp:60 },
   { id:'spiderman',   name:'我是蜘蛛人？',     desc:'第一次使用钩爪',                     gold:300,  xp:60 },
   { id:'truth',       name:'真理在手',        desc:'第一次成功购买武器',                 gold:400,  xp:80 },
@@ -17086,9 +17097,9 @@ var ACH_DEFS = [
   { id:'magicOwner',  name:'房主有神器',      desc:'第一次用 925 个碎片兑换奇袭万花筒（永久）',   gold:3000, xp:800 }
 ];
 // 运行时状态（存档字段 achv）：done=已达成；count=累计计数（击杀/图鉴）；tpFree=免费传送卷库存
-var ACHY = { done:{}, count:{ kills:0, folk:0, grapples:0 }, folkSeen:{}, tpFree:{ tpcity:0, tpisland:0, tpairport:0 } };
-var _achvToastTimer = 0;
-function achvShowToast(name, rewText) {
+;await __cfYieldIfDue();var ACHY = { done:{}, count:{ kills:0, folk:0, grapples:0 }, folkSeen:{}, tpFree:{ tpcity:0, tpisland:0, tpairport:0 } };
+;await __cfYieldIfDue();var _achvToastTimer = 0;
+;await __cfYieldIfDue();function achvShowToast(name, rewText) {
   var box = document.getElementById('achvToast');
   var nEl = document.getElementById('achvToastName'), rEl = document.getElementById('achvToastRew');
   if (!box) return;
@@ -17104,8 +17115,8 @@ function achvShowToast(name, rewText) {
 // 故用代码合成一段明快的大调旋律，完全离线、无需外部文件。以后若拿到原曲 mp3，
 // 只需把本函数换成 new Audio(dataURI) 播放 7 秒即可，调用点不用改。
 // 设计：C 大调欢快琶音 + 低音伴奏，每个音符按 audioCtx.currentTime 绝对调度，互不依赖 setTimeout。
-var _achvMusicLast = 0;   // 节流：连续解锁多个成就时别叠着放
-function playAchievementMusic() {
+;await __cfYieldIfDue();var _achvMusicLast = 0;   // 节流：连续解锁多个成就时别叠着放
+;await __cfYieldIfDue();function playAchievementMusic() {
   if (typeof gameActive !== 'undefined' && !gameActive) return;
   if (typeof musicMuted !== 'undefined' && musicMuted) return;   // 背景音乐静音时不放
   try {
@@ -17151,7 +17162,7 @@ function playAchievementMusic() {
   } catch (e) { try { console.warn('[achv music]', e); } catch (e2) {} }
 }
 // 单个音符：绝对时间调度到 master
-function playNote(hz, at, dur, type, vol, master) {
+;await __cfYieldIfDue();function playNote(hz, at, dur, type, vol, master) {
   var o = audioCtx.createOscillator(), g = audioCtx.createGain();
   o.type = type || 'triangle';
   o.frequency.setValueAtTime(hz, at);
@@ -17162,7 +17173,7 @@ function playNote(hz, at, dur, type, vol, master) {
   o.start(at); o.stop(at + dur + 0.02);
 }
 // 发放特殊奖励，返回要并进横幅的文字。called only inside achUnlock.
-function achvSpecialReward(def) {
+;await __cfYieldIfDue();function achvSpecialReward(def) {
   var extra = '';
   // 【fix564】所有成就额外赠送血包 / 体力包（进背包，可随时使用）
   try {
@@ -17203,7 +17214,7 @@ function achvSpecialReward(def) {
   return extra;
 }
 // 成就解锁（幂等）。silent=true 只记账不发奖（读档恢复时用）。
-function achUnlock(id, silent) {
+;await __cfYieldIfDue();function achUnlock(id, silent) {
   var def = null;
   for (var i = 0; i < ACH_DEFS.length; i++) if (ACH_DEFS[i].id === id) { def = ACH_DEFS[i]; break; }
   if (!def || ACHY.done[id]) return false;
@@ -17220,7 +17231,7 @@ function achUnlock(id, silent) {
   return true;
 }
 // 累计到 n 时解锁（kills / folk 用）。阈值按 id 决定。
-function achCount(id, n) {
+;await __cfYieldIfDue();function achCount(id, n) {
   ACHY.count[id] = (ACHY.count[id] || 0) + n;
   if (id === 'kills') {
     if (ACHY.count.kills >= 1)    achUnlock('firstBlood');
@@ -17233,7 +17244,7 @@ function achCount(id, n) {
   }
 }
 // 古建筑之旅：记录玩家查看过的光柱词条（按名字去重），看满 20 根即达成
-function achFolkSeen(name) {
+;await __cfYieldIfDue();function achFolkSeen(name) {
   if (!name) return;
   ACHY.folkSeen[name] = 1;
   var seen = 0; for (var k in ACHY.folkSeen) if (ACHY.folkSeen[k]) seen++;
@@ -17242,7 +17253,7 @@ function achFolkSeen(name) {
   try { saveGame(); } catch (e) {}
 }
 // 检查"全解锁/全满"类条件（在买武器/买服饰/加点后调用）
-function achCheckCollections() {
+;await __cfYieldIfDue();function achCheckCollections() {
   try {
     var allW = true, wk;
     for (wk in WEAPONS) { if (wk === 'magic') continue; if (ownedWeapons.indexOf(wk) < 0) { allW = false; break; } }   // 【fix588】限时战场武器不算永久收藏
@@ -17259,7 +17270,7 @@ function achCheckCollections() {
     if (allS) achUnlock('perfect');
   } catch (e) {}
 }
-function renderAchievements() {
+;await __cfYieldIfDue();function renderAchievements() {
   var list = document.getElementById('achvList');
   if (!list) return;
   var doneN = 0, html = '';
@@ -17285,17 +17296,17 @@ function renderAchievements() {
   if (pg) pg.textContent = '已达成 ' + doneN + ' / ' + ACH_DEFS.length;
   try { drawAvatar && drawAvatar(); } catch (e) {}
 }
-function achvPanelOpen() {
+;await __cfYieldIfDue();function achvPanelOpen() {
   var p = document.getElementById('achvPanel');
   return !!(p && p.style.display === 'block');
 }
-function openAchievements() {
+;await __cfYieldIfDue();function openAchievements() {
   renderAchievements();
   var p = document.getElementById('achvPanel');
   if (p) p.style.display = 'block';
 }
 
-function addHeat(n) {
+;await __cfYieldIfDue();function addHeat(n) {
   // 【fix575】入侵期间不攒通缉热度
   if (invNoWanted()) return;
   // 【perf16】两星以上，轻罪不再攒热度 —— 否则"打城管/撞人"照样能把星级推上去，
@@ -17305,7 +17316,7 @@ function addHeat(n) {
   while (heat >= 100 && wanted < LIGHT_CRIME_CAP - 1e-6) { heat -= 100; wanted++; wantedDecay = 0; syncForces(); }
 }
 // 加星时顺手把衰减倒计时清零 —— "星还在的时候又犯事，就重新计时 20 秒"（用户要求）
-function addWanted(n) {
+;await __cfYieldIfDue();function addWanted(n) {
   // 【fix575】入侵期间冻结玩家通缉：不升星也不重置衰减（保持进入任务时的星级）
   if (invNoWanted()) return;
   // 【2026-10-13 用户要求】高星抗性：4 星之后**不管来源、每次最多只算半颗星**
@@ -17327,13 +17338,13 @@ function addWanted(n) {
 }
 // 防御减伤比例（0~1）：收益递减 def/(100+def)，永远到不了 100%，
 // 避免 def 堆到 100+ 后减伤 ≥100% 变成「一次只掉 1 点血」，人物打不死。
-function defReduction(def) { return Math.max(0, def) / (100 + Math.max(0, def)); }
+;await __cfYieldIfDue();function defReduction(def) { return Math.max(0, def) / (100 + Math.max(0, def)); }
 // 本次死亡的凶手是不是警察：决定复活地点（警察局 / 医院）和要不要交罚款。
 // 只有"警察开枪"和"警察近身警棍"会把它置为 true，其它死因（帮派、路人、爆炸、摔落…）都是医院。
-let killedByCop = false;
+;await __cfYieldIfDue();let killedByCop = false;
 // 【fix563·2026-11-22·用户："给玩家操控的人物死亡之后定格1秒的那个从下到上的第三视角的视图，
 //   让玩家看清人物死亡时的状态"】死亡定格镜头状态（见 update() 开头）
-var deathCam = null;
+;await __cfYieldIfDue();var deathCam = null;
 // ==================== 【fix576b】阵地失守换旗过场 ====================
 // 用户："如果玩家死亡之后就播放一段动画，就是对面的外族入侵者把他们的恶魔旗子插换到这了，
 //        然后下次去的时候就要打进攻战。"
@@ -17341,11 +17352,11 @@ var deathCam = null;
 // 过程：镜头从尸体飞向旗位 → 举旗手（恶魔角红眼）扛着恶魔旗从北面走进来 →
 //       城市旗降下 → 恶魔旗插进同一个坑、旗面展开 → 飘字「阵地失守」→ arrest()。
 // 全程约 7 秒；世界冻结（update 开头 return），所以人物的走路动画要在这里手动驱动。
-var _invLostOnDeath = false;
-var invFlagCutscene = null;
+;await __cfYieldIfDue();var _invLostOnDeath = false;
+;await __cfYieldIfDue();var invFlagCutscene = null;
 // 【fix580】capture=true：外敌摸到旗子触发（玩家还活着），过场结束后不复活流程；
 // 不传参：兼容旧的「防守战阵亡 → 换旗」路径，结束后走 arrest()。
-function startInvFlagCutscene(capture) {
+;await __cfYieldIfDue();function startInvFlagCutscene(capture) {
   const F = INV_FLAGS;
   if (!F || !F.city || !F.demon) { if (!capture) arrest(); return false; }
   const cp = F.cityPos;
@@ -17381,7 +17392,7 @@ function startInvFlagCutscene(capture) {
   try { sfx('siren'); } catch (e) {}
   return true;
 }
-function invFlagTick(dt) {
+;await __cfYieldIfDue();function invFlagTick(dt) {
   const S = invFlagCutscene;
   if (!S) return;
   S.t += dt;
@@ -17444,7 +17455,7 @@ function invFlagTick(dt) {
   }
   if (S.t >= S.dur - 0.05) { finishInvFlagCutscene(); return; }
 }
-function finishInvFlagCutscene() {
+;await __cfYieldIfDue();function finishInvFlagCutscene() {
   const S = invFlagCutscene;
   invFlagCutscene = null;
   if (S && S.planter) {
@@ -17469,7 +17480,7 @@ function finishInvFlagCutscene() {
 // 用户："完成任务之后就说入侵者被打败了、打跑了吧，然后定格一个动画，
 //        本来坚守阵地成功之后，你再定格一个旗子飘扬的动画，3 秒或者 5 秒。"
 // 世界冻结，镜头从玩家身边飞到旗位东南侧，再绕旗缓慢横移，旗面持续飘动，约 4 秒。
-function startInvWinCutscene(wasAttack) {
+;await __cfYieldIfDue();function startInvWinCutscene(wasAttack) {
   const F = INV_FLAGS;
   const cp = (F && F.cityPos) ? F.cityPos : { x: -9.5, z: -311 };
   const cy = terrainHeight(cp.x, cp.z);
@@ -17489,7 +17500,7 @@ function startInvWinCutscene(wasAttack) {
   try { sfx('coin'); } catch (e) {}
   try { floatText(wasAttack ? '阵地已收复！' : '外敌已被击退！', '#7dffa8'); } catch (e) {}
 }
-function invWinTick(dt) {
+;await __cfYieldIfDue();function invWinTick(dt) {
   const S = invWinCutscene;
   if (!S) return;
   S.t += dt;
@@ -17511,7 +17522,7 @@ function invWinTick(dt) {
   if (Math.abs(camera.fov - 50) > 0.05) { camera.fov = 50; camera.updateProjectionMatrix(); }
   if (S.t >= S.dur - 0.05) finishInvWinCutscene();
 }
-function finishInvWinCutscene() {
+;await __cfYieldIfDue();function finishInvWinCutscene() {
   const S = invWinCutscene;
   invWinCutscene = null;
   const wasAttack = S ? S.wasAttack : false;
@@ -17528,7 +17539,7 @@ function finishInvWinCutscene() {
   // 胜利定格动画收尾时在屏幕正中用大字打出这句，玩家不点开结算框也能看到。
   try { showOverlay('你已赶走入侵者，你是城市英雄。', 4.5); } catch (e) {}
 }
-function startDeathCam() {
+;await __cfYieldIfDue();function startDeathCam() {
   const px = person.position.x, pz = person.position.z;
   let gy = terrainHeight(px, pz);
   try { const pt = platformTopAt(px, pz, person.position.y); if (isFinite(pt) && pt > gy) gy = pt; } catch (e) {}
@@ -17555,7 +17566,7 @@ function startDeathCam() {
 // 这里补：血花绑到玩家真实脚底高度、链炮单发 1→2。
 // 【fix621·2026-12-04·用户："去除受到伤害全身变红的逻辑"】fix616 的人物整体 emissive 闪红已删除，
 // 受击只保留血花 + 掉血，不再把整个人物染红。
-function hurtPlayer(n, byCop, fromUnit) {
+;await __cfYieldIfDue();function hurtPlayer(n, byCop, fromUnit) {
   // 【fix580】入侵期间友军（城管/基地守卫/军方支援/市民义勇）不得伤害玩家。
   // byCop 也是友军标志（警棍、军方直升机/坦克的 byCop=true 都走这里），一并挡掉。
   if (invasionActive && (byCop || invAllyAttacker(fromUnit))) return;
@@ -17627,7 +17638,7 @@ function hurtPlayer(n, byCop, fromUnit) {
 //   3) 居民/帮派：只清 hate==='player' 那一类，NPC 之间互殴结的仇（hate 里存的是别人）
 //      要留着，不然两伙人莫名其妙停手；
 //   4) 警车：复位 dispatched/dispatchT，围上来的车重新回到"掉头离场"的判定上（wanted 已 0）。
-function clearWantedAndHate(giveBreather) {
+;await __cfYieldIfDue();function clearWantedAndHate(giveBreather) {
   heat = 0; wanted = 0;
   killBountyCount = 0; wantedDecay = 0; _shootStarT = -1e9;
   // 【fix589】消星卡/被捕时一并平息六星民愤，否则星级清了全城还在追
@@ -17649,7 +17660,7 @@ function clearWantedAndHate(giveBreather) {
   syncForces();
 }
 // 商店「消星卡」：扣钱 → 立刻清星级 + 清仇恨
-function useWantedCard() {
+;await __cfYieldIfDue();function useWantedCard() {
   if (gold < WANTED_CARD.price) { setHint('金币不够，还差 ' + (WANTED_CARD.price - gold) + ' 金币'); return; }
   gold -= WANTED_CARD.price;
   sfx('coin');
@@ -17664,12 +17675,12 @@ function useWantedCard() {
 }
 // 【fix580】旗帜复活点：旗杆本身有碰撞盒，不能直接把人塞在旗杆坐标上。
 // 往南 4.2m / 西 3.6m 是铁丝网缺口外侧的开阔地，复活后抬头就能看见高亮旗圈。
-function invFlagRespawnSpot() {
+;await __cfYieldIfDue();function invFlagRespawnSpot() {
   const cp = (INV_FLAGS && INV_FLAGS.cityPos) ? INV_FLAGS.cityPos : { x: -9.5, z: -311 };
   const x = cp.x - 3.6, z = cp.z + 4.2;
   return { x: x, y: terrainHeight(x, z) + 0.08, z: z };
 }
-function arrest() {
+;await __cfYieldIfDue();function arrest() {
   const wasCopKill = killedByCop;
   killedByCop = false;
   achUnlock('rebirth');        // 【fix507】不是终点：第一次死亡并复活
@@ -17725,7 +17736,7 @@ function arrest() {
 //   4 星：徒步警察 + 3 辆 2 人警车 + 3 辆 1 人警车
 //   5 星：满城追捕（8 辆警车 + 10 名徒步警察）
 // foot = 徒步警察数；cars1 = 只下来 1 个警察的警车；cars2 = 下来 2 个的警车
-const COP_FORCE_BY_STAR = [
+;await __cfYieldIfDue();const COP_FORCE_BY_STAR = [
   { foot: 0,  cars1: 0, cars2: 0 },   // 0 星：没有通缉
   { foot: 2,  cars1: 0, cars2: 0 },   // 1 星
   { foot: 2,  cars1: 1, cars2: 0 },   // 2 星
@@ -17735,12 +17746,12 @@ const COP_FORCE_BY_STAR = [
   { foot: 16, cars1: 10, cars2: 6 }   // 5 星：16 名徒步 + 16 辆警车（满编围城）
 ];
 // wanted 可能带半星（撞人 +0.5），向下取整决定待遇 —— 4.5 星还是 4 星的编制
-function copForceFor(stars) {
+;await __cfYieldIfDue();function copForceFor(stars) {
   // 【fix589】六星直接套满编编制（携带 6 星 HUD 与满城警力）
   const s = Math.max(0, Math.min(5, Math.floor((stars || 0) + 1e-6)));
   return COP_FORCE_BY_STAR[s];
 }
-function syncForces() {
+;await __cfYieldIfDue();function syncForces() {
   const force = copForceFor(wanted);
   // ---- 警车：按"1 人车 / 2 人车"的编制分别补足 ----
   let n1 = 0, n2 = 0;
@@ -17794,17 +17805,17 @@ function syncForces() {
 
 // 警察局驻点补员：驻点警察被打掉后补回来，保证警局门口不会变成空楼。
 // 玩家站在警局门口（40m 内）时先不补，免得当面刷人。
-const STATION_COP_POSTS = [
+;await __cfYieldIfDue();const STATION_COP_POSTS = [
   { x: POLICE_STATION.x - 8,  z: POLICE_STATION.z - 8 },
   { x: POLICE_STATION.x + 8,  z: POLICE_STATION.z - 8 },
   { x: POLICE_STATION.x,      z: POLICE_STATION.z - 13 },
   { x: POLICE_STATION.x + 14, z: POLICE_STATION.z + 3 }
 ];
-const STATION_COP_N = STATION_COP_POSTS.length;
-let _stationRefillT = 0;   // 驻点补员的计时器（见 update() 里的 NPC 段）
+;await __cfYieldIfDue();const STATION_COP_N = STATION_COP_POSTS.length;
+;await __cfYieldIfDue();let _stationRefillT = 0;   // 驻点补员的计时器（见 update() 里的 NPC 段）
 // 停在车位上的警车 + 警局楼顶警灯照常红蓝爆闪：
 // 街上远远就能看到"那边有警车/警局"，不会再出现"警察局怎么是空的"这种误会。
-function updateParkedCopLights() {
+;await __cfYieldIfDue();function updateParkedCopLights() {
   const redOn = (performance.now() / 220 % 2) < 1;
   for (const v of cars) {
     if (!v.isParkedCop || !v.group) continue;
@@ -17818,7 +17829,7 @@ function updateParkedCopLights() {
     if (roof[1]) roof[1].material.color.setHex(redOn ? 0x0d1b4a : 0x2f7bff);
   }
 }
-function ensureStationCops() {
+;await __cfYieldIfDue();function ensureStationCops() {
   let alive = 0;
   for (const c of cops) if (c.postX !== undefined && c.alive) alive++;
   if (alive >= STATION_COP_N) return;
@@ -17846,8 +17857,8 @@ function ensureStationCops() {
 // 警车版的"警力响应"：追捕中掉队太远的警车（>150m）直接调到玩家附近的车道上。
 // 徒步警察早就有 relocateFarCopsToPlayer 了，警车一直没有 ——
 // 玩家一踩油门跑出两三百米，警车就永远留在身后，"只听见警笛、看不到警车"就是这么来的。
-const CAR_RESPOND_MIN = 55, CAR_RESPOND_MAX = 95, CAR_TELEPORT_MIN = 150;
-function relocateFarPoliceCars() {
+;await __cfYieldIfDue();const CAR_RESPOND_MIN = 55, CAR_RESPOND_MAX = 95, CAR_TELEPORT_MIN = 150;
+;await __cfYieldIfDue();function relocateFarPoliceCars() {
   const px = playerWorldX(), pz = playerWorldZ();
   if (!isFinite(px) || !isFinite(pz) || wanted < 1) return 0;
   // 5 星时只要掉队 90m 就调回来（其余星级 150m），保证满星追击时永远有车咬着玩家
@@ -17876,8 +17887,8 @@ function relocateFarPoliceCars() {
 // 城里那 4 名固定巡警的出生点是写死的（±40/±80 那一圈），玩家在城另一头犯案，他们得跑半公里。
 // 所以通缉一升级就做一次"警力响应"：远处的调过来、已经在追的不动、近处的不动。
 // 只搬 170m 以外的：那个距离上警察在手机上只有几个像素，看不见"瞬移"。
-const COP_RESPOND_MIN = 45, COP_RESPOND_MAX = 115, COP_TELEPORT_MIN = 170;
-function relocateFarCopsToPlayer() {
+;await __cfYieldIfDue();const COP_RESPOND_MIN = 45, COP_RESPOND_MAX = 115, COP_TELEPORT_MIN = 170;
+;await __cfYieldIfDue();function relocateFarCopsToPlayer() {
   const px = playerWorldX(), pz = playerWorldZ();
   if (!isFinite(px) || !isFinite(pz)) return 0;
   let moved = 0;
@@ -17900,8 +17911,8 @@ function relocateFarCopsToPlayer() {
 }
 
 // ========== 城市设施：垃圾桶（可踢飞，参考火柴人绳索英雄二，数量适中） ==========
-const trashCans = [];   // {group,x,z,radius}，可被踢飞
-function buildTrashCan() {
+;await __cfYieldIfDue();const trashCans = [];   // {group,x,z,radius}，可被踢飞
+;await __cfYieldIfDue();function buildTrashCan() {
   const g = new THREE.Group();
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.3, 0.8, 10), new THREE.MeshLambertMaterial({ color: 0x2e7d32 }));
   body.position.y = 0.4; g.add(body);
@@ -17911,7 +17922,7 @@ function buildTrashCan() {
   lid.position.y = 0.94; g.add(lid);
   return g;
 }
-function spawnTrashCans() {
+;await __cfYieldIfDue();function spawnTrashCans() {
   const COUNT = 12;   // 垃圾桶数量适中，不铺满全城
   let placed = 0;
   for (let tries = 0; tries < 3000 && placed < COUNT; tries++) {
@@ -17935,11 +17946,11 @@ function spawnTrashCans() {
     placed++;
   }
 }
-spawnTrashCans();
+;await __cfYieldIfDue();spawnTrashCans();
 
   // ========== 汽油桶（空地随机刷新，可被子弹打爆，范围伤害） ==========
-  const gasBarrels = [];
-  function buildGasBarrel() {
+  ;await __cfYieldIfDue();const gasBarrels = [];
+  ;await __cfYieldIfDue();function buildGasBarrel() {
     const g = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.0, 12), new THREE.MeshLambertMaterial({ color: 0xcc0000 }));
     body.position.y = 0.5; g.add(body);
@@ -17951,7 +17962,7 @@ spawnTrashCans();
     stripe.position.y = 0.5; g.add(stripe);
     return g;
   }
-  function spawnGasBarrels() {
+  ;await __cfYieldIfDue();function spawnGasBarrels() {
     const COUNT = 18;
     let placed = 0;
     for (let tries = 0; tries < 5000 && placed < COUNT; tries++) {
@@ -17987,8 +17998,8 @@ const hx = GANG_HQ_X, hz = GANG_HQ_Z;
       gasBarrels.push({ group: b, x: bx, z: bz, radius: 0.5, hp: 40, maxHp: 40, alive: true });
     }
   }
-  spawnGasBarrels();
-  function explodeGasBarrel(gb, depth) {
+  ;await __cfYieldIfDue();spawnGasBarrels();
+  ;await __cfYieldIfDue();function explodeGasBarrel(gb, depth) {
     if (!gb || !gb.alive) return;
     depth = depth || 0;
     gb.alive = false;
@@ -18014,20 +18025,20 @@ const hx = GANG_HQ_X, hz = GANG_HQ_Z;
       }
     }
   }
-  function damageGasBarrel(gb, dmg) {
+  ;await __cfYieldIfDue();function damageGasBarrel(gb, dmg) {
     if (!gb || !gb.alive) return;
     gb.hp -= dmg || 1;
     if (gb.hp <= 0) explodeGasBarrel(gb);
   }
 
 // ========== 输入 ==========
-const keys = {};
-let sprinting = false, lastWTime = 0;   // 双击 W 快跑
-let sprintHeld = false;                 // 手机按住疾跑键快跑
-let joyActive = false, joyOX = 0, joyOY = 0, joyX = 0, joyY = 0;
-const SPRINT_COST = 5;                  // 疾跑每秒耗体力（缓慢）
-let _carJumpReq = false;
-addEventListener('keydown', e => {
+;await __cfYieldIfDue();const keys = {};
+;await __cfYieldIfDue();let sprinting = false, lastWTime = 0;   // 双击 W 快跑
+;await __cfYieldIfDue();let sprintHeld = false;                 // 手机按住疾跑键快跑
+;await __cfYieldIfDue();let joyActive = false, joyOX = 0, joyOY = 0, joyX = 0, joyY = 0;
+;await __cfYieldIfDue();const SPRINT_COST = 5;                  // 疾跑每秒耗体力（缓慢）
+;await __cfYieldIfDue();let _carJumpReq = false;
+;await __cfYieldIfDue();addEventListener('keydown', e => {
   // 回车 = 面板上的"确认"（手机软键盘上的完成/前往键）
   if (e.key === 'Enter') {
     if (devPanelOpen && document.activeElement === document.getElementById('dvInput')) { devTryUnlock(); return; }
@@ -18088,15 +18099,15 @@ addEventListener('keydown', e => {
     if (ownedWeapons[slot]) equipWeapon(ownedWeapons[slot]);
   }
 });
-addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; if (e.key === 'w' || e.key === 'W') sprinting = false; });
-function clearInput() {
+;await __cfYieldIfDue();addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; if (e.key === 'w' || e.key === 'W') sprinting = false; });
+;await __cfYieldIfDue();function clearInput() {
   for (const k in keys) keys[k] = false;
   sprinting = false; sprintHeld = false; atkHeld = false; atkPointerId = null; atkPointerType = '';
   gasHeld = false; reverseHeld = false; heliUpHeld = false; heliDownHeld = false; steerValue = 0;
   joyActive = false; joyX = 0; joyY = 0;
 }
-addEventListener('blur', clearInput);
-document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); });
+;await __cfYieldIfDue();addEventListener('blur', clearInput);
+;await __cfYieldIfDue();document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); });
 
 // 鼠标：左键攻击（瞄准屏幕中央准心）；手机上用右侧攻击键
 // 【2026-10-13 攻击手感 · 根因修复】原来 window 上挂的是**无条件**的 pointerup/pointercancel：
@@ -18104,16 +18115,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) clear
 //   同样会触发它，于是 atkHeld 被清成 false，全自动武器立刻哑火；
 //   玩家的手感就是"移动中按住能连发，一停下就不打了""明明长按着却莫名断掉，得再点一下"。
 // 现在把"按住"状态**绑定到具体那个指针/那根手指**上：只有按在攻击键上的那个抬起来才停火。
-let atkHeld = false;
-var atkPointerId = null;      // 触摸=手指 identifier；鼠标=pointerId
-var atkPointerType = '';      // 'touch' | 'mouse'，决定谁能把 atkHeld 清掉
-function releaseAtkPointer(type, id) {
+;await __cfYieldIfDue();let atkHeld = false;
+;await __cfYieldIfDue();var atkPointerId = null;      // 触摸=手指 identifier；鼠标=pointerId
+;await __cfYieldIfDue();var atkPointerType = '';      // 'touch' | 'mouse'，决定谁能把 atkHeld 清掉
+;await __cfYieldIfDue();function releaseAtkPointer(type, id) {
   if (atkPointerType !== type) return false;              // 键盘/别的手指：无权停火
   if (id !== null && id !== undefined && atkPointerId !== null && id !== atkPointerId) return false;
   atkHeld = false; atkPointerId = null; atkPointerType = '';
   return true;
 }
-addEventListener('pointerdown', e => {
+;await __cfYieldIfDue();addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || e.button !== 0) return;
   // 【2026-10-15】足球开赛面板开着时，鼠标左键不再触发攻击（否则点「开赛」会同时开枪）
   if (typeof SOC !== 'undefined' && SOC && SOC.panelOn) return;
@@ -18126,41 +18137,41 @@ addEventListener('pointerdown', e => {
 // 原来 pointerup 只判 pointerType==='mouse' 就 releaseAtkPointer，于是右键抬起
 // 也会命中左键记下的 atkPointerId → atkHeld 被清空，全自动武器当场哑火。
 // 现在只认「左键抬起」才停火，右键/中键随便按都不影响持续开火。
-addEventListener('pointerup', e => {
+;await __cfYieldIfDue();addEventListener('pointerup', e => {
   if (e.pointerType !== 'mouse') return;
   if (e.button !== 0) return;
   releaseAtkPointer('mouse', e.pointerId);
 });
-addEventListener('pointercancel', e => { if (e.pointerType === 'mouse') releaseAtkPointer('mouse', e.pointerId); });
+;await __cfYieldIfDue();addEventListener('pointercancel', e => { if (e.pointerType === 'mouse') releaseAtkPointer('mouse', e.pointerId); });
 
-const joyEl = document.getElementById('joy'), thumbEl = document.getElementById('thumb');
-const btnEl = document.getElementById('btn'), atkEl = document.getElementById('atk');
-const gasEl = document.getElementById('gasBtn'), reverseEl = document.getElementById('reverseBtn');
-const steerPadEl = document.getElementById('steerPad'), steerThumbEl = document.getElementById('steerThumb');
-let gasHeld = false, reverseHeld = false, steerValue = 0;
+;await __cfYieldIfDue();const joyEl = document.getElementById('joy'), thumbEl = document.getElementById('thumb');
+;await __cfYieldIfDue();const btnEl = document.getElementById('btn'), atkEl = document.getElementById('atk');
+;await __cfYieldIfDue();const gasEl = document.getElementById('gasBtn'), reverseEl = document.getElementById('reverseBtn');
+;await __cfYieldIfDue();const steerPadEl = document.getElementById('steerPad'), steerThumbEl = document.getElementById('steerThumb');
+;await __cfYieldIfDue();let gasHeld = false, reverseHeld = false, steerValue = 0;
 // 直升机升降键（手机）：等效于键盘的 Space / Shift，见驾驶分支里的 helicopter 段
-const heliUpEl = document.getElementById('heliUpBtn'), heliDownEl = document.getElementById('heliDownBtn');
-let heliUpHeld = false, heliDownHeld = false;
-const hudLine1 = document.querySelector('#hud .line1'), crosshairEl = document.getElementById('crosshair'), scopeOverlayEl = document.getElementById('scopeOverlay'), hintTextEl = document.getElementById('hintText');
-const hpFillEl = document.getElementById('hpfill'), stFillEl = document.getElementById('stfill');
+;await __cfYieldIfDue();const heliUpEl = document.getElementById('heliUpBtn'), heliDownEl = document.getElementById('heliDownBtn');
+;await __cfYieldIfDue();let heliUpHeld = false, heliDownHeld = false;
+;await __cfYieldIfDue();const hudLine1 = document.querySelector('#hud .line1'), crosshairEl = document.getElementById('crosshair'), scopeOverlayEl = document.getElementById('scopeOverlay'), hintTextEl = document.getElementById('hintText');
+;await __cfYieldIfDue();const hpFillEl = document.getElementById('hpfill'), stFillEl = document.getElementById('stfill');
 // 车辆耐久条（上车后显示）
-const carDurEl = document.getElementById('cardur'), carDurFillEl = document.getElementById('cardurfill'),
+;await __cfYieldIfDue();const carDurEl = document.getElementById('cardur'), carDurFillEl = document.getElementById('cardurfill'),
       carDurTextEl = document.getElementById('cardurtxt');
-const starsEl = document.getElementById('stars'), xpLineEl = document.getElementById('xpLine'), xpFillEl = document.getElementById('xpfill');
-const ammoHudEl = document.getElementById('ammoHud'), shopGoldEl = document.getElementById('shopGold');
-const hudCache = Object.create(null);
+;await __cfYieldIfDue();const starsEl = document.getElementById('stars'), xpLineEl = document.getElementById('xpLine'), xpFillEl = document.getElementById('xpfill');
+;await __cfYieldIfDue();const ammoHudEl = document.getElementById('ammoHud'), shopGoldEl = document.getElementById('shopGold');
+;await __cfYieldIfDue();const hudCache = Object.create(null);
 // 【2026-10-20·fix28】hudRawCache 记的是"送进 hudText 的原始字符串"，
 // 用来在跑 mobileHints（20 多条正则）之前就判断出"这次根本没变" —— 开车时提示行每帧都被 set，
 // 没有这层缓存就等于每帧白跑 20 多次正则。
-const hudRawCache = Object.create(null);
+;await __cfYieldIfDue();const hudRawCache = Object.create(null);
 // 【2026-10-13 用户要求】狙击镜状态：按住「瞄准」→ scoping = true
 //   → 主循环把 dt 乘 0.5（全世界变慢）+ 屏幕上出现圆形瞄准镜。
-var scoping = false;
+;await __cfYieldIfDue();var scoping = false;
 // 【2026-10-13 用户要求】四联火箭筒「连发 / 齐发」模式：
 // false = 连发（点一下打 1 发）；true = 齐发（一次 4 发齐射）。由右下角「连发/齐发」按钮切换。
-var salvoMode = false;
-var SCOPE_TIME_SCALE = 0.5;
-function setScoping(on) {
+;await __cfYieldIfDue();var salvoMode = false;
+;await __cfYieldIfDue();var SCOPE_TIME_SCALE = 0.5;
+;await __cfYieldIfDue();function setScoping(on) {
   on = !!on;
   if (scoping === on) return;
   scoping = on;
@@ -18169,28 +18180,28 @@ function setScoping(on) {
   if (on) setHint('瞄准中：时间 0.5 倍 · 击杀不升星不引仇恨 · 再点一次「瞄准」退出');
   else setHint('已收镜');
 }
-const scopeBtnEl = document.getElementById('scopeBtn');
+;await __cfYieldIfDue();const scopeBtnEl = document.getElementById('scopeBtn');
 // 【2026-10-13 用户要求】四联火箭筒「连发 / 齐发」切换按钮：点一下在两种模式间切换。
 // 按钮上显示当前模式（连发 / 齐发），提示玩家接下来点攻击键会打出去几发。
-const salvoBtnEl = document.getElementById('salvoBtn');
-salvoBtnEl.addEventListener('touchstart', e => { e.preventDefault(); salvoMode = !salvoMode; salvoBtnEl.textContent = salvoMode ? '齐发' : '连发'; setHint(salvoMode ? '齐发模式：点一下攻击 = 4 发齐射' : '连发模式：点一下攻击 = 1 发'); });
-salvoBtnEl.addEventListener('mousedown', e => { e.preventDefault(); salvoMode = !salvoMode; salvoBtnEl.textContent = salvoMode ? '齐发' : '连发'; setHint(salvoMode ? '齐发模式：点一下攻击 = 4 发齐射' : '连发模式：点一下攻击 = 1 发'); });
+;await __cfYieldIfDue();const salvoBtnEl = document.getElementById('salvoBtn');
+;await __cfYieldIfDue();salvoBtnEl.addEventListener('touchstart', e => { e.preventDefault(); salvoMode = !salvoMode; salvoBtnEl.textContent = salvoMode ? '齐发' : '连发'; setHint(salvoMode ? '齐发模式：点一下攻击 = 4 发齐射' : '连发模式：点一下攻击 = 1 发'); });
+;await __cfYieldIfDue();salvoBtnEl.addEventListener('mousedown', e => { e.preventDefault(); salvoMode = !salvoMode; salvoBtnEl.textContent = salvoMode ? '齐发' : '连发'; setHint(salvoMode ? '齐发模式：点一下攻击 = 4 发齐射' : '连发模式：点一下攻击 = 1 发'); });
 // ============================================================
 // 夜视仪（glasses2）2026-10-13 用户要求：
 //   "带上之后晚上就可以很清楚地显示到人物，还有汽车的位置"
 // 做法：夜里佩戴时，把附近（90m 内）的人/车投影到屏幕，画绿色描边框；
 //       人=亮绿、普通车=青、警车=橙。每 6 帧画一次（跟 HUD 同频），开销可忽略。
 // ============================================================
-const nvCanvasEl = document.getElementById('nvCanvas');
-const _nvV = new THREE.Vector3();
+;await __cfYieldIfDue();const nvCanvasEl = document.getElementById('nvCanvas');
+;await __cfYieldIfDue();const _nvV = new THREE.Vector3();
 // 绘制统计：像素扫描验证夜视仪很不可靠（画布尺寸/相机矩阵/合批都会干扰），
 // 直接把"这一次标了几个 / 因为太远跳过了几个"记下来供探针读 —— 和 CENTRAL_PARK_STATS 同一套路。
-var NIGHT_VISION_STATS = { on: false, marked: 0, skippedFar: 0, range: 45 };
-function resizeNightVisionCanvas() {
+;await __cfYieldIfDue();var NIGHT_VISION_STATS = { on: false, marked: 0, skippedFar: 0, range: 45 };
+;await __cfYieldIfDue();function resizeNightVisionCanvas() {
   if (!nvCanvasEl) return;
   nvCanvasEl.width = innerWidth; nvCanvasEl.height = innerHeight;
 }
-function updateNightVision() {
+;await __cfYieldIfDue();function updateNightVision() {
   if (!nvCanvasEl) return;
   // 白天不生效（夜视仪的意义就是夜里能看见）；没戴也当然不生效
   const night = (typeof dayLightF === 'number') && dayLightF < 0.62;
@@ -18228,7 +18239,7 @@ function updateNightVision() {
 }
 // 手机端把"按 E / 按 B / WASD"这类**键盘键位提示**换成触屏说法（或直接去掉）。
 // 用户要求："手机版上方不要写那些，比如 E 上车、B 商店 那些"
-function mobileHints(s) {
+;await __cfYieldIfDue();function mobileHints(s) {
   if (!isMobile || typeof s !== 'string') return s;
   // ⚠️ 规则顺序有讲究：**具体的长句必须排在短的泛规则前面**，
   //    否则 "WASD/方向键 移动" 会先被 /WASD\s*移动/ 匹配失败、再被别的规则吃掉一半。
@@ -18262,7 +18273,7 @@ function mobileHints(s) {
     .replace(/\s*·\s*·/g, ' · ')
     .replace(/\s*·\s*$/g, '');
 }
-function hudText(el, key, value) {
+;await __cfYieldIfDue();function hudText(el, key, value) {
   if (!el) return;
   // 【2026-10-20·fix28】先比"原始串"缓存，再决定要不要跑 mobileHints。
   // 原来是"先跑 mobileHints（20 多条正则）→ 再比缓存" —— 而 hintText 在开车时每帧都被重新 set
@@ -18273,22 +18284,22 @@ function hudText(el, key, value) {
   if (key === 'hint') value = mobileHints(value);   // 提示行统一过滤键盘键位
   if (hudCache[key] !== value) { el.textContent = value; hudCache[key] = value; }
 }
-function hudStyle(el, key, prop, value) { if (el && hudCache[key] !== value) { el.style[prop] = value; hudCache[key] = value; } }
-function hudDisplay(el, key, value) { if (el && hudCache[key] !== value) { el.style.display = value; hudCache[key] = value; } }
+;await __cfYieldIfDue();function hudStyle(el, key, prop, value) { if (el && hudCache[key] !== value) { el.style[prop] = value; hudCache[key] = value; } }
+;await __cfYieldIfDue();function hudDisplay(el, key, value) { if (el && hudCache[key] !== value) { el.style.display = value; hudCache[key] = value; } }
 // ===== 触控系统：浮动摇杆（左下角 1/3 高 × 1/2 宽）+ 右手滑动视角（屏幕中部空白）=====
 // 用 identifier 区分多指，保证「走路 + 跳跃/攻击同时按」互不干扰。
-let joyId = null;                      // 当前摇杆触摸的 identifier
-let lookActive = false, lookId = null, lookLX = 0, lookLY = 0;
-let camYaw = 0, camPitch = 0;          // 相机方位角/俯仰角（弧度），由右手滑动调整
+;await __cfYieldIfDue();let joyId = null;                      // 当前摇杆触摸的 identifier
+;await __cfYieldIfDue();let lookActive = false, lookId = null, lookLX = 0, lookLY = 0;
+;await __cfYieldIfDue();let camYaw = 0, camPitch = 0;          // 相机方位角/俯仰角（弧度），由右手滑动调整
 // 相机离地最小净空：视角拉到最低时不能低于地形这么多，否则会钻进地里看到清屏蓝
-var CAM_GROUND_CLEAR = 1.2;   // 【fix444】0.9 → 1.2：山体又高又陡，相机贴地余量加大，避免近裁剪面切进坡面
+;await __cfYieldIfDue();var CAM_GROUND_CLEAR = 1.2;   // 【fix444】0.9 → 1.2：山体又高又陡，相机贴地余量加大，避免近裁剪面切进坡面
 // ---------- 载具瞄准（坦克炮塔 / 直升机机头）----------
 // 手机上没有鼠标，而坦克/直升机开火原来一律走 mouseNDC（默认屏幕正中），
 // 于是"炮塔永远锁死车头、准星焊在中心、打不到别处"。现在手机上用滑动屏幕调这个偏移：
 //   vehAimYaw  = 相对车头的水平偏角（左右滑动）
 //   vehAimPitch= 俯仰（上下滑动，正 = 往上瞄）
 // 电脑有鼠标时仍然用鼠标（更精确），两套互不干扰。
-var vehAimYaw = 0, vehAimPitch = 0;
+;await __cfYieldIfDue();var vehAimYaw = 0, vehAimPitch = 0;
 // ============================================================
 // 【2026-10-13 用户要求】"把攻击键改成一个可以长按拖动的按钮，用它来调整准心的方位，
 // 按住开火之后自动步枪能调整子弹轨迹，而不是死板地只能往一个方向射"
@@ -18297,9 +18308,9 @@ var vehAimYaw = 0, vehAimPitch = 0;
 //   步行 → 调 walkAimYaw/walkAimPitch，叠加在"相机前方"之上
 // 于是一根手指就能做到"边扫射边修正弹道"，不用三根手指。
 // ============================================================
-var walkAimYaw = 0, walkAimPitch = 0;
-var AIM_DRAG_SENS = 0.0042;        // 拖动灵敏度：每像素偏转多少弧度
-var _aimDirV = new THREE.Vector3();
+;await __cfYieldIfDue();var walkAimYaw = 0, walkAimPitch = 0;
+;await __cfYieldIfDue();var AIM_DRAG_SENS = 0.0042;        // 拖动灵敏度：每像素偏转多少弧度
+;await __cfYieldIfDue();var _aimDirV = new THREE.Vector3();
 // ============================================================
 // 【2026-10-13 用户要求】"滑动中间的屏幕 + 长按开火键，两种手势都能调整准星"
 // —— 之前滑动屏幕调不动准星，不是没接线，而是**第三人称相机几何决定的死结**：
@@ -18309,17 +18320,17 @@ var _aimDirV = new THREE.Vector3();
 // 改法：准星改成**屏幕空间的自由光标**（下面两个变量，单位：像素，相对屏幕中心），
 //    两种手势都直接改它；弹道再用 setFromCamera(光标NDC) **反投影**成 3D 射线。
 //    这样"准星指哪 = 子弹打哪"是构造上成立的，而不是靠调参凑出来的。
-var aimCurX = 0, aimCurY = 0;      // 准星光标（屏幕像素偏移，0,0 = 屏幕中心）
-var AIM_CUR_SENS_SLIDE = 0.55;    // 滑动屏幕时准星跟随的灵敏度（像素/像素）
-var AIM_CUR_SENS_DRAG = 0.42;     // 长按开火键拖动时准星跟随的灵敏度
+;await __cfYieldIfDue();var aimCurX = 0, aimCurY = 0;      // 准星光标（屏幕像素偏移，0,0 = 屏幕中心）
+;await __cfYieldIfDue();var AIM_CUR_SENS_SLIDE = 0.55;    // 滑动屏幕时准星跟随的灵敏度（像素/像素）
+;await __cfYieldIfDue();var AIM_CUR_SENS_DRAG = 0.42;     // 长按开火键拖动时准星跟随的灵敏度
 // 把光标偏移写进一个 NDC 向量，供 raycaster.setFromCamera 反投影使用
-var aimCurNDC = new THREE.Vector2(0, 0);
-function syncAimCursorNDC() {
+;await __cfYieldIfDue();var aimCurNDC = new THREE.Vector2(0, 0);
+;await __cfYieldIfDue();function syncAimCursorNDC() {
   aimCurNDC.x = aimCurX / (innerWidth * 0.5);
   aimCurNDC.y = -(aimCurY / (innerHeight * 0.5));
 }
 // 让准星一直待在合理范围内（别飞到屏幕角落、别压住左侧按键）
-function clampAimCursor() {
+;await __cfYieldIfDue();function clampAimCursor() {
   const mx = Math.min(innerWidth, innerHeight) * 0.30;   // 横向最大偏移
   const my = Math.min(innerWidth, innerHeight) * 0.30;
   if (aimCurX >  mx) aimCurX =  mx;
@@ -18327,11 +18338,11 @@ function clampAimCursor() {
   if (aimCurY >  my) aimCurY =  my;
   if (aimCurY < -my) aimCurY = -my;
 }
-function resetWalkAim() {
+;await __cfYieldIfDue();function resetWalkAim() {
   walkAimYaw = 0; walkAimPitch = 0;
   aimCurX = 0; aimCurY = 0;   // 【2026-10-13】准星已改成屏幕光标，换枪/上车时一起归零
 }
-function applyAimDrag(dx, dy) {
+;await __cfYieldIfDue();function applyAimDrag(dx, dy) {
   // ⚠️ 水平方向的符号是实测定的：人物面朝 +z 时"屏幕右"对应世界的 **-x**，
   //    所以"向右拖 → 准星往右"要把 yaw 往正方向推（用减号会左右颠倒，已用探针量过）。
   //    垂直方向：向上拖（dy<0）要让 pitch 变大 = 抬高枪口，所以用减号。
@@ -18357,25 +18368,25 @@ function applyAimDrag(dx, dy) {
     clampAimCursor();
   }
 }
-var VEH_AIM_YAW_MAX = 2.2;             // ±126°，炮塔转不过去的角度就别给
-var VEH_AIM_PITCH_MIN = -0.9, VEH_AIM_PITCH_MAX = 1.15;   // 【2026-10-21·fix31 移植】俯仰范围加大（原来 -0.5~0.9 太小，直升机俯射/仰射不够用）
+;await __cfYieldIfDue();var VEH_AIM_YAW_MAX = 2.2;             // ±126°，炮塔转不过去的角度就别给
+;await __cfYieldIfDue();var VEH_AIM_PITCH_MIN = -0.9, VEH_AIM_PITCH_MAX = 1.15;   // 【2026-10-21·fix31 移植】俯仰范围加大（原来 -0.5~0.9 太小，直升机俯射/仰射不够用）
 // 【fix538·2026-11-18·用户："设置里加一个是否开启车辆视角可拖动，默认不开；开启后鼠标右键能拖动
 //  开车时的视角（左右旋转、上下微调），手机上滑动屏幕中间也能调视角"】
 // 驾驶时相机原本每帧被强制锁在车头（camYaw=车头角、camPitch=0），这里存"相对车头的偏移"，
 // 开关打开后由右键拖动 / 手机滑动改写，相机 = 车头角 + 偏移，仍然跟着车走。
-var vehCamYaw = 0, vehCamPitch = 0;
-var VEH_CAM_PITCH_MIN = -0.55, VEH_CAM_PITCH_MAX = 0.95;   // 上下微调范围（不让人钻到车底/翻到天上）
-var aimNDC = { x: 0, y: 0 };           // 手机端载具瞄准等效的屏幕 NDC（由准星位置反推）
-function canVehicleAim() {
+;await __cfYieldIfDue();var vehCamYaw = 0, vehCamPitch = 0;
+;await __cfYieldIfDue();var VEH_CAM_PITCH_MIN = -0.55, VEH_CAM_PITCH_MAX = 0.95;   // 上下微调范围（不让人钻到车底/翻到天上）
+;await __cfYieldIfDue();var aimNDC = { x: 0, y: 0 };           // 手机端载具瞄准等效的屏幕 NDC（由准星位置反推）
+;await __cfYieldIfDue();function canVehicleAim() {
   return state === 'drive' && currentCar && (currentCar.isTank || currentCar.isHelicopter);
 }
-const LOOK_SENS = 0.005;               // 视角滑动灵敏度（弧度/像素）
-const JOY_ZONE_W = 0.5;                // 摇杆触发区：左半屏
-const JOY_ZONE_H = 0.5;                // 摇杆触发区：下 1/2 屏（原来是下 1/3，手指稍微往上一点就摸不到）
+;await __cfYieldIfDue();const LOOK_SENS = 0.005;               // 视角滑动灵敏度（弧度/像素）
+;await __cfYieldIfDue();const JOY_ZONE_W = 0.5;                // 摇杆触发区：左半屏
+;await __cfYieldIfDue();const JOY_ZONE_H = 0.5;                // 摇杆触发区：下 1/2 屏（原来是下 1/3，手指稍微往上一点就摸不到）
 
 // 摇杆默认停靠位（左下角）：常显，新手一眼就能看到"这里是走路的键"。
 // 纵向偏移上限压到 100px（+半径 62 = 162px）—— 必须留在"冲刺键"（bottom:176px）下方，大屏上才不打架。
-function joyHomePos() {
+;await __cfYieldIfDue();function joyHomePos() {
   // 【2026-10-21·fix38】布局自定义：存过摇杆停靠位就用存档（按屏幕比例存，转屏自适应）。
   // btnLayout 是文件末尾用 var 声明的（提升为 undefined），这里判空兼容"初始化期就被调用"。
   if (typeof btnLayout !== 'undefined' && btnLayout && btnLayout.__joy) {
@@ -18386,7 +18397,7 @@ function joyHomePos() {
     y: innerHeight - Math.max(86, Math.min(innerHeight * 0.22, 100))
   };
 }
-function resetJoyHome() {
+;await __cfYieldIfDue();function resetJoyHome() {
   const h = joyHomePos();
   joyEl.style.left = h.x + 'px';
   joyEl.style.top = h.y + 'px';
@@ -18394,8 +18405,8 @@ function resetJoyHome() {
   thumbEl.style.transform = 'translate(-50%,-50%)';
 }
 // 摇杆该不该显示：步行 / 摩托 / 自行车 / 直升机用摇杆；汽车·坦克用按钮（这时藏起来）
-let joyShown = null;
-function updateJoyUi() {
+;await __cfYieldIfDue();let joyShown = null;
+;await __cfYieldIfDue();function updateJoyUi() {
   if (!isMobile) return;
   const show = !driveBtnMode();
   if (show === joyShown) return;
@@ -18404,34 +18415,34 @@ function updateJoyUi() {
   else { joyEl.style.display = 'none'; }
 }
 
-function updateJoy(cx, cy) {
+;await __cfYieldIfDue();function updateJoy(cx, cy) {
   let dx = cx - joyOX, dy = cy - joyOY; const max = 50, d = Math.hypot(dx, dy);
   if (d > max) { dx = dx / d * max; dy = dy / d * max; }
   thumbEl.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
   joyX = dx / max; joyY = -dy / max;
 }
-function showJoy(cx, cy) {
+;await __cfYieldIfDue();function showJoy(cx, cy) {
   joyEl.style.left = cx + 'px'; joyEl.style.top = cy + 'px';
   joyEl.style.display = 'block'; joyEl.classList.add('active');
   thumbEl.style.transform = 'translate(-50%,-50%)';
 }
-function hideJoy() {
+;await __cfYieldIfDue();function hideJoy() {
   joyActive = false; joyId = null; joyX = 0; joyY = 0;
   resetJoyHome();   // 松手不再隐藏，而是回到左下角默认位（常显，新手才看得见）
 }
-function driveBtnMode() {
+;await __cfYieldIfDue();function driveBtnMode() {
   // 【2026-10-21·fix31 移植】坦克改用摇杆（和直升机一样左手单手就能控制），所以这里排除坦克；
   // 汽车仍用「前进/后退 + 左右转」按钮，自行车/摩托/直升机本来就用摇杆。
   return isMobile && state === 'drive' && currentCar && !currentCar.isHelicopter && !currentCar.isTank &&
     !(currentCar.carKey === 'bike' || currentCar.carKey === 'bicycle' || currentCar.carKey === 'motorcycle');
 }
-function isUiTouch(t) {
+;await __cfYieldIfDue();function isUiTouch(t) {
   // 【2026-10-15·修"点足球面板的按钮会触发移动轮盘"】这里必须把足球场的元素也列进来：
   // 漏掉它们的话，点「开赛」「取消」的触摸会被当成游戏触摸，直接把左下角摇杆拉起来 ——
   // 玩家看到的就是"点开赛就触发移动轮盘、点取消也不行"。
   return !!(t && t.closest && t.closest('#atk, #weaponBtn, #btn, #gasBtn, #reverseBtn, #heliUpBtn, #heliDownBtn, #steerPad, #shopBtn, #shop, #kickBtn, #grappleBtn, #jump, #sprintBtn, #musicBtn, #skipBtn, #jobModal, #garageBtn, #minimap, #mapAvatar, #mapPanel, #statsPanel, #questTracker, #questOffer, #questResult, #invDeploy, #ferrisBtn, #ferrisOffBtn, #islandBtn, #islandPanel, #scopeBtn, #salvoBtn, #ferrisPanel, #devBtn, #devExitBtn, #devPanel, #soccerPanel, #soccerKick, #soccerPass, #soccerTackle, #soccerSprint, #setPanel, #layoutBar, #viewFirstBtn, #viewThirdBtn, #signThemeBtn, #flightPanel, #flBuyPerm, #flBuyOnce, #flCancel, #achvPanel, #achvClose'));
 }
-addEventListener('touchstart', e => {
+;await __cfYieldIfDue();addEventListener('touchstart', e => {
   // 【fix53】机票面板必须在这里让位！
   // 之前 #flightPanel 既不在 isUiTouch 白名单里、flightPanelOpen 也不在下面这行的守卫里，
   // 于是手机上点"永久往返机票/单次前往机票/暂时不了"会：
@@ -18469,7 +18480,7 @@ addEventListener('touchstart', e => {
   }
   if (handled) e.preventDefault();
 }, { passive: false });
-addEventListener('touchmove', e => {
+;await __cfYieldIfDue();addEventListener('touchmove', e => {
   for (const t of e.changedTouches) {
     if (t.identifier === joyId) { updateJoy(t.clientX, t.clientY); e.preventDefault(); }
     else if (t.identifier === lookId) {
@@ -18508,7 +18519,7 @@ addEventListener('touchmove', e => {
     }
   }
 }, { passive: false });
-addEventListener('touchend', e => {
+;await __cfYieldIfDue();addEventListener('touchend', e => {
   for (const t of e.changedTouches) {
     if (t.identifier === joyId) hideJoy();
     else if (t.identifier === lookId) { lookActive = false; lookId = null; }
@@ -18529,7 +18540,7 @@ addEventListener('touchend', e => {
   }
   if (_left.length === 0) { hideJoy(); lookActive = false; lookId = null; }   // 最后一根手指抬起，彻底复位
 });
-addEventListener('touchcancel', e => {
+;await __cfYieldIfDue();addEventListener('touchcancel', e => {
   for (const t of e.changedTouches) {
     if (t.identifier === joyId) hideJoy();
     else if (t.identifier === lookId) { lookActive = false; lookId = null; }
@@ -18541,19 +18552,19 @@ addEventListener('touchcancel', e => {
 // 之前只能用方向键转车，没法自由看四周。这里补一个右键拖拽。
 // 只动 camYaw/camPitch（与手机滑动同符号），不碰 aimCur（PC 的准星由 mouseNDC/鼠标位置决定），
 // 也不影响左键攻击（左键走 pointerdown → attack）。
-let pcLookActive = false, pcLookLX = 0, pcLookLY = 0;
+;await __cfYieldIfDue();let pcLookActive = false, pcLookLX = 0, pcLookLY = 0;
 // 屏蔽右键菜单，否则右键拖动时浏览器会弹出菜单打断操作；dev 调试面板内保留右键菜单。
-addEventListener('contextmenu', e => {
+;await __cfYieldIfDue();addEventListener('contextmenu', e => {
   if (e.target && e.target.closest && e.target.closest('#devPanel,#devBtn')) return;
   e.preventDefault();
 });
-addEventListener('mousedown', e => {
+;await __cfYieldIfDue();addEventListener('mousedown', e => {
   if (e.button !== 2) return;                                  // 只处理右键
   if (e.target && e.target.closest && isUiTouch(e.target)) return;  // 点到 UI 上（含面板）不转视角
   pcLookActive = true; pcLookLX = e.clientX; pcLookLY = e.clientY;
   e.preventDefault();
 });
-addEventListener('mousemove', e => {
+;await __cfYieldIfDue();addEventListener('mousemove', e => {
   if (!pcLookActive) return;
   const dx = e.clientX - pcLookLX, dy = e.clientY - pcLookLY;
   // 【fix538】开车 + 开了"车辆视角可拖动"：改写相对车头的偏移。
@@ -18568,23 +18579,23 @@ addEventListener('mousemove', e => {
   }
   pcLookLX = e.clientX; pcLookLY = e.clientY;
 });
-addEventListener('mouseup', e => { if (e.button === 2) pcLookActive = false; });
-addEventListener('blur', () => { pcLookActive = false; });     // 窗口失焦时取消，避免一直转
-updateJoyUi();   // 开局就把左下角摇杆显示出来（手机端），不用等第一次触摸
+;await __cfYieldIfDue();addEventListener('mouseup', e => { if (e.button === 2) pcLookActive = false; });
+;await __cfYieldIfDue();addEventListener('blur', () => { pcLookActive = false; });     // 窗口失焦时取消，避免一直转
+;await __cfYieldIfDue();updateJoyUi();   // 开局就把左下角摇杆显示出来（手机端），不用等第一次触摸
 // 【2026-10-13 用户要求】狙击镜改成**点击切换**：点一下进入瞄准（时间 0.5 倍），再点一下退出 ——
 // 不用一直按着（长按既累手，也没法在瞄准中做别的操作）。
 // 所以这里**不再**监听 window 的 touchend/mouseup：松手不该收镜。
 // 切枪 / 上车时由 HUD 逻辑自动收镜（`if (scoping && !canScope) setScoping(false)`）。
-if (scopeBtnEl) {
+;await __cfYieldIfDue();if (scopeBtnEl) {
   scopeBtnEl.addEventListener('touchstart', e => { e.preventDefault(); setScoping(!scoping); });
   scopeBtnEl.addEventListener('mousedown', e => { e.preventDefault(); setScoping(!scoping); });
 }
-btnEl.addEventListener('touchstart', e => { tryToggle(); e.preventDefault(); });
-btnEl.addEventListener('mousedown', () => tryToggle());
+;await __cfYieldIfDue();btnEl.addEventListener('touchstart', e => { tryToggle(); e.preventDefault(); });
+;await __cfYieldIfDue();btnEl.addEventListener('mousedown', () => tryToggle());
 // 【2026-10-13 用户要求】按住开火键（攻击键）后**拖动** = 调整准心方位。
 // 触摸事件的目标在 touchstart 时就锁定了，所以手指拖出按钮范围也照样收到 touchmove ✓
-let atkDragId = null, atkDragLx = 0, atkDragLy = 0;
-atkEl.addEventListener('touchstart', e => {
+;await __cfYieldIfDue();let atkDragId = null, atkDragLx = 0, atkDragLy = 0;
+;await __cfYieldIfDue();atkEl.addEventListener('touchstart', e => {
   const t = e.changedTouches && e.changedTouches[0];
   atkHeld = true;                       // 先立状态再开火，attack() 里也能读到"按住中"
   atkPointerType = 'touch';
@@ -18595,7 +18606,7 @@ atkEl.addEventListener('touchstart', e => {
   attack();
   e.preventDefault();
 });
-atkEl.addEventListener('touchmove', e => {
+;await __cfYieldIfDue();atkEl.addEventListener('touchmove', e => {
   if (atkDragId === null || !e.changedTouches) return;
   for (const t of e.changedTouches) {
     if (t.identifier !== atkDragId) continue;
@@ -18606,7 +18617,7 @@ atkEl.addEventListener('touchmove', e => {
 }, { passive: false });
 // 抬起/取消时：只有"按在攻击键上的那根手指"抬起来才停火。
 // 左手松开摇杆（停下移动）不该让右手的加特林哑掉 —— 这正是原来手感最别扭的地方。
-function atkTouchRelease(e) {
+;await __cfYieldIfDue();function atkTouchRelease(e) {
   // 只有"按在攻击键上的那根手指"抬起来才算松手；事件里带了 id 就严格比对，
   // 比对不上（别的手指抬头）就保持按住状态 —— 左手松摇杆不该掐断右手的火。
   let mine = true;
@@ -18617,39 +18628,39 @@ function atkTouchRelease(e) {
   }
   if (mine) { atkDragId = null; releaseAtkPointer('touch', atkPointerId); }
 }
-atkEl.addEventListener('touchend', atkTouchRelease);
-atkEl.addEventListener('touchcancel', atkTouchRelease);
-atkEl.addEventListener('mousedown', () => { atkHeld = true; atkPointerType = 'mouse'; atkPointerId = null; attack(); });
+;await __cfYieldIfDue();atkEl.addEventListener('touchend', atkTouchRelease);
+;await __cfYieldIfDue();atkEl.addEventListener('touchcancel', atkTouchRelease);
+;await __cfYieldIfDue();atkEl.addEventListener('mousedown', () => { atkHeld = true; atkPointerType = 'mouse'; atkPointerId = null; attack(); });
 // 【fix607】同上：只认左键抬起，右键松手不能把攻击键的持续开火一起清掉。
-addEventListener('mouseup', e => { if (e.button !== 0) return; releaseAtkPointer('mouse', null); atkDragId = null; });
+;await __cfYieldIfDue();addEventListener('mouseup', e => { if (e.button !== 0) return; releaseAtkPointer('mouse', null); atkDragId = null; });
 // 鼠标在按钮上按住拖动也能调（电脑端顺手）
-atkEl.addEventListener('mousemove', e => {
+;await __cfYieldIfDue();atkEl.addEventListener('mousemove', e => {
   if (!atkHeld || isMobile) return;
   if (atkDragLx || atkDragLy) applyAimDrag(e.movementX || 0, e.movementY || 0);
 });
-const weaponBtnEl = document.getElementById('weaponBtn');
-weaponBtnEl.addEventListener('touchstart', e => { nextWeapon(); e.preventDefault(); });
-weaponBtnEl.addEventListener('mousedown', () => nextWeapon());
-const jumpEl = document.getElementById('jump');
+;await __cfYieldIfDue();const weaponBtnEl = document.getElementById('weaponBtn');
+;await __cfYieldIfDue();weaponBtnEl.addEventListener('touchstart', e => { nextWeapon(); e.preventDefault(); });
+;await __cfYieldIfDue();weaponBtnEl.addEventListener('mousedown', () => nextWeapon());
+;await __cfYieldIfDue();const jumpEl = document.getElementById('jump');
 // 【fix539】手机端没有空格：跳跃按钮在驾驶两轮车时也兼作"车辆跳跃"，
 // 是否真的起跳由 updateDrive 里的 PROGRESS.motoJump 开关决定。
-jumpEl.addEventListener('touchstart', e => { jump(); if (state === 'drive') _carJumpReq = true; e.preventDefault(); });
-jumpEl.addEventListener('mousedown', () => { jump(); if (state === 'drive') _carJumpReq = true; });
-const grappleEl = document.getElementById('grappleBtn');
-grappleEl.addEventListener('touchstart', e => { if (grapple) releaseGrapple(); else fireGrapple(); e.preventDefault(); });
-grappleEl.addEventListener('mousedown', () => { if (grapple) releaseGrapple(); else fireGrapple(); });
-const kickEl = document.getElementById('kickBtn');
-kickEl.addEventListener('touchstart', e => { kickTarget(); e.preventDefault(); });
-kickEl.addEventListener('mousedown', () => kickTarget());
-const sprintEl = document.getElementById('sprintBtn');
-sprintEl.addEventListener('touchstart', e => { sprintHeld = true; e.preventDefault(); });
-sprintEl.addEventListener('mousedown', () => { sprintHeld = true; });
-sprintEl.addEventListener('touchend', () => { sprintHeld = false; });
-sprintEl.addEventListener('touchcancel', () => { sprintHeld = false; });
-sprintEl.addEventListener('mouseup', () => { sprintHeld = false; });
+;await __cfYieldIfDue();jumpEl.addEventListener('touchstart', e => { jump(); if (state === 'drive') _carJumpReq = true; e.preventDefault(); });
+;await __cfYieldIfDue();jumpEl.addEventListener('mousedown', () => { jump(); if (state === 'drive') _carJumpReq = true; });
+;await __cfYieldIfDue();const grappleEl = document.getElementById('grappleBtn');
+;await __cfYieldIfDue();grappleEl.addEventListener('touchstart', e => { if (grapple) releaseGrapple(); else fireGrapple(); e.preventDefault(); });
+;await __cfYieldIfDue();grappleEl.addEventListener('mousedown', () => { if (grapple) releaseGrapple(); else fireGrapple(); });
+;await __cfYieldIfDue();const kickEl = document.getElementById('kickBtn');
+;await __cfYieldIfDue();kickEl.addEventListener('touchstart', e => { kickTarget(); e.preventDefault(); });
+;await __cfYieldIfDue();kickEl.addEventListener('mousedown', () => kickTarget());
+;await __cfYieldIfDue();const sprintEl = document.getElementById('sprintBtn');
+;await __cfYieldIfDue();sprintEl.addEventListener('touchstart', e => { sprintHeld = true; e.preventDefault(); });
+;await __cfYieldIfDue();sprintEl.addEventListener('mousedown', () => { sprintHeld = true; });
+;await __cfYieldIfDue();sprintEl.addEventListener('touchend', () => { sprintHeld = false; });
+;await __cfYieldIfDue();sprintEl.addEventListener('touchcancel', () => { sprintHeld = false; });
+;await __cfYieldIfDue();sprintEl.addEventListener('mouseup', () => { sprintHeld = false; });
 
 // 手机驾驶按钮：汽车/坦克用「前进/后退油门 + 左/右转」（自行车/摩托/直升机仍用摇杆）
-function bindHoldBtn(el, set) {
+;await __cfYieldIfDue();function bindHoldBtn(el, set) {
   if (!el) return;
   el.addEventListener('touchstart', e => { set(true); e.preventDefault(); });
   el.addEventListener('touchend', () => set(false));
@@ -18657,13 +18668,13 @@ function bindHoldBtn(el, set) {
   el.addEventListener('mousedown', () => set(true));
   el.addEventListener('mouseup', () => set(false));
 }
-bindHoldBtn(gasEl, v => gasHeld = v);
-bindHoldBtn(reverseEl, v => reverseHeld = v);
-bindHoldBtn(heliUpEl, v => heliUpHeld = v);
-bindHoldBtn(heliDownEl, v => heliDownHeld = v);
+;await __cfYieldIfDue();bindHoldBtn(gasEl, v => gasHeld = v);
+;await __cfYieldIfDue();bindHoldBtn(reverseEl, v => reverseHeld = v);
+;await __cfYieldIfDue();bindHoldBtn(heliUpEl, v => heliUpHeld = v);
+;await __cfYieldIfDue();bindHoldBtn(heliDownEl, v => heliDownHeld = v);
 // 转向滑杆：左转/右转合并成一个可左右滑动的键，松手自动回中（左=正、右=负，连续量）
-let steerId = null;
-function steerTo(clientX) {
+;await __cfYieldIfDue();let steerId = null;
+;await __cfYieldIfDue();function steerTo(clientX) {
   const r = steerPadEl.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   const max = Math.max(10, r.width / 2 - 30);
@@ -18672,30 +18683,30 @@ function steerTo(clientX) {
   steerValue = -off / max;
   steerThumbEl.style.transform = 'translate(-50%,-50%) translateX(' + off + 'px)';
 }
-function steerReset() {
+;await __cfYieldIfDue();function steerReset() {
   steerValue = 0; steerId = null;
   steerThumbEl.style.transform = 'translate(-50%,-50%)';
 }
-steerPadEl.addEventListener('touchstart', e => {
+;await __cfYieldIfDue();steerPadEl.addEventListener('touchstart', e => {
   e.preventDefault(); const t = e.changedTouches[0];
   steerId = t.identifier; steerTo(t.clientX);
 }, { passive: false });
-steerPadEl.addEventListener('touchmove', e => {
+;await __cfYieldIfDue();steerPadEl.addEventListener('touchmove', e => {
   for (const t of e.changedTouches) if (t.identifier === steerId) steerTo(t.clientX);
   e.preventDefault();
 }, { passive: false });
-steerPadEl.addEventListener('touchend', e => {
+;await __cfYieldIfDue();steerPadEl.addEventListener('touchend', e => {
   for (const t of e.changedTouches) if (t.identifier === steerId) steerReset();
 });
-steerPadEl.addEventListener('touchcancel', steerReset);
-steerPadEl.addEventListener('mousedown', e => { steerId = 'mouse'; steerTo(e.clientX); });
-addEventListener('mousemove', e => { if (steerId === 'mouse') steerTo(e.clientX); });
-addEventListener('mouseup', () => { if (steerId === 'mouse') steerReset(); });
+;await __cfYieldIfDue();steerPadEl.addEventListener('touchcancel', steerReset);
+;await __cfYieldIfDue();steerPadEl.addEventListener('mousedown', e => { steerId = 'mouse'; steerTo(e.clientX); });
+;await __cfYieldIfDue();addEventListener('mousemove', e => { if (steerId === 'mouse') steerTo(e.clientX); });
+;await __cfYieldIfDue();addEventListener('mouseup', () => { if (steerId === 'mouse') steerReset(); });
 
-function jump() { if (state === 'walk' && onGround && !grapple) { vy = 9; onGround = false; falling = false; flip = 0; flipping = Math.random() < 0.5; sfx('jump'); } }   // 有几率后空翻
+;await __cfYieldIfDue();function jump() { if (state === 'walk' && onGround && !grapple) { vy = 9; onGround = false; falling = false; flip = 0; flipping = Math.random() < 0.5; sfx('jump'); } }   // 有几率后空翻
 
 // ========== 钩爪（F 键：勾回实体 / 把自己送到建筑） ==========
-function rayBoxHit(o, d, b) {
+;await __cfYieldIfDue();function rayBoxHit(o, d, b) {
   // 【fix142】support minY：门楣/屋檐这类盒子只有 minY 以上才是实体。
   // 不认 minY 的话，射线会把它当成"从地面一直实到顶"，于是钩爪能勾在鼓楼**空的门洞里**。
   const bottom = b.bottom !== undefined ? b.bottom : (b.minY !== undefined ? b.minY : 0);
@@ -18722,7 +18733,7 @@ function rayBoxHit(o, d, b) {
   else { ny = neg ? 1 : -1; roof = ny > 0; }
   return { x, y, z, t, nx, nz, roof };
 }
-function grappleTarget() {
+;await __cfYieldIfDue();function grappleTarget() {
   const px = person.position.x, pz = person.position.z;
   // 3D 射线（准心所指，可抬头瞄准高处楼顶）
   let ro = null, rd = null, aimingUp = false;
@@ -18800,7 +18811,7 @@ function grappleTarget() {
   }
   return { type: 'zip', x: tx, y: Math.max(terrainHeight(tx, tz), person.position.y) + 1.5, z: tz };
 }
-function fireGrapple() {
+;await __cfYieldIfDue();function fireGrapple() {
   if (state !== 'walk' || grapple) return;
   // 【fix617·2026-12-03·用户："把踢足球赛时也禁用钩爪"】
   // 足球模式原来只靠 CSS 藏掉 #grappleBtn，F 键/自定义按键仍能触发钩爪，
@@ -18864,7 +18875,7 @@ function fireGrapple() {
     setHint(tgt.type === 'wall' ? '钩爪！抓住墙面' : '钩爪！飞向目标');
   }
 }
-function releaseGrapple() {
+;await __cfYieldIfDue();function releaseGrapple() {
   // 【fix549】勾住直升机时松手：把 hooked 清掉，让它恢复飞行（不然会一直往下沉）
   if (grapple && grapple.mode === 'heli') {
     if (milHeli) milHeli.hooked = false;
@@ -18899,7 +18910,7 @@ function releaseGrapple() {
   const gy = platformTopAt(person.position.x, person.position.z, person.position.y);
   onGround = (person.position.y <= gy + 0.05);
 }
-function updateGrapple(dt) {
+;await __cfYieldIfDue();function updateGrapple(dt) {
   // 【fix135】登机演出期间必须彻底停掉钩爪：否则"用钩爪飞到登机口再登机"时，
   // 墙面攀爬状态会一直被保留，落地后每帧把人物又拉回**老城那面墙/飞机**上
   //（用户："登上飞机后先是到新城市，然后卡回到飞机"）。
@@ -19069,7 +19080,7 @@ function updateGrapple(dt) {
     }
   }
 }
-function drawGrappleRope() {
+;await __cfYieldIfDue();function drawGrappleRope() {
   if (!grapple) { ropeLine.visible = false; ropeCyl.visible = false; return; }
   if (grapple.mode === 'wall') { ropeLine.visible = false; ropeCyl.visible = false; return; }   // 人物贴到建筑后，绳索消失
   ropeLine.visible = true;
@@ -19111,9 +19122,9 @@ function drawGrappleRope() {
 // 于是偶发出现"HUD 显示驾驶中、摩托在跑，但车上没人"的状态。
 // 修法：两轮车单独挂一个"玩家骑手"模型在车 group 下，随车一起移动/转向；
 // 原 person 继续保留世界坐标供相机、碰撞和下车落点使用，但视觉上由独立骑手显示。
-var playerBikeRider = null;
-var playerBikeRiderCar = null;
-function poseRider(fig) {   // 骑摩托坐姿
+;await __cfYieldIfDue();var playerBikeRider = null;
+;await __cfYieldIfDue();var playerBikeRiderCar = null;
+;await __cfYieldIfDue();function poseRider(fig) {   // 骑摩托坐姿
   const u = (fig && fig.userData) ? fig.userData : person.userData;
   u.legL.rotation.x = -1.2; u.legR.rotation.x = -1.2;
   u.legL.rotation.z = 0.12; u.legR.rotation.z = -0.12;
@@ -19123,12 +19134,12 @@ function poseRider(fig) {   // 骑摩托坐姿
   u.armL.rotation.z = -0.3; u.armR.rotation.z = 0.3;
   if (u.elbowL) { u.elbowL.rotation.x = -0.7; u.elbowR.rotation.x = -0.7; }   // 肘微屈抓把
 }
-function clearPlayerBikeRider() {
+;await __cfYieldIfDue();function clearPlayerBikeRider() {
   if (playerBikeRider && playerBikeRider.parent) playerBikeRider.parent.remove(playerBikeRider);
   playerBikeRider = null;
   playerBikeRiderCar = null;
 }
-function ensurePlayerBikeRider(v) {
+;await __cfYieldIfDue();function ensurePlayerBikeRider(v) {
   if (!v || !v.group) return null;
   if (!playerBikeRider || playerBikeRiderCar !== v || !playerBikeRider.parent) {
     clearPlayerBikeRider();
@@ -19154,7 +19165,7 @@ function ensurePlayerBikeRider(v) {
 }
 
 // ========== 上车/下车 ==========
-function nearestDrivable() {
+;await __cfYieldIfDue();function nearestDrivable() {
   // 【2026-10-13 用户报"在摩天轮上面还能上车"】乘坐摩天轮时人吊在几十米高空，
   // 底下路过的车根本够不着。这里原来只比平面距离，站在轿厢里也会把楼下的车
   // 算成"可上车"，于是屏幕上一直挂着「上车」按钮，点了还真的会切到驾驶状态。
@@ -19166,7 +19177,7 @@ function nearestDrivable() {
   // 【fix581】异族飞行器个头大但中心点离人可能 7~9m，原来统一 6m 门槛会让人贴着机翼却上不去
   return best && bd < (best.isHelicopter ? 10.0 : 9.0) ? best : null;
 }
-function ejectDriver(v) {
+;await __cfYieldIfDue();function ejectDriver(v) {
   const a = v.group.rotation.y;
   // 汽车：打开驾驶位车门（拖人下车动作）
   if (v.radius >= 1.2) v.doorT = 0.7;
@@ -19198,7 +19209,7 @@ function ejectDriver(v) {
   }
   spawnBurst(ex, ez, 0xffdd55, 6); sfx('hit');
 }
-function tryToggle() {
+;await __cfYieldIfDue();function tryToggle() {
   // 出租车 / 吊车的工作交互优先于上下车
   if (state === 'drive' && currentCar && tryJobAction()) return;
   // 摩天轮：靠近站台按 E 上/下（其余上车逻辑不受影响）
@@ -19349,19 +19360,19 @@ function tryToggle() {
     currentCar = null; speed.v = 0;
   }
 }
-function setHint(t) { const el = document.getElementById('hintText'); if (el) hudText(el, 'hint', t); }   // 走 hudText → 手机端自动过滤键盘键位
+;await __cfYieldIfDue();function setHint(t) { const el = document.getElementById('hintText'); if (el) hudText(el, 'hint', t); }   // 走 hudText → 手机端自动过滤键盘键位
 // 【fix607·性能】手机端飘字登记表 + 节流：
 // 旧实现只要屏上有飘字，就每帧改 style.top/opacity → VERSION++ → 整张 HUD 每帧标脏，
 // 战斗时"击杀 +1 / +星 / 拾取"飘字不断，HUD 就被逼着按最快节奏重绘（10ms 级尖峰），
 // 帧节奏被打成"一顿一顿"。现在手机上改成 10Hz 步进（肉眼几乎无差别），并限制同屏 6 条。
-var _floatTextEls = [];
-function _floatTextKill(el) {
+;await __cfYieldIfDue();var _floatTextEls = [];
+;await __cfYieldIfDue();function _floatTextKill(el) {
   if (!el) return;
   if (el.parentNode) el.parentNode.removeChild(el);
   const i = _floatTextEls.indexOf(el);
   if (i >= 0) _floatTextEls.splice(i, 1);
 }
-function floatText(t, color) {
+;await __cfYieldIfDue();function floatText(t, color) {
   const el = document.createElement('div');
   el.className = 'float-text';
   el.textContent = t;
@@ -19391,8 +19402,8 @@ function floatText(t, color) {
   else setTimeout(_ftStep, 33);
   setTimeout(() => _floatTextKill(el), 2000);
 }
-let overlayTimer = 0;
-function showOverlay(t, sec) {
+;await __cfYieldIfDue();let overlayTimer = 0;
+;await __cfYieldIfDue();function showOverlay(t, sec) {
   const o = document.getElementById('overlay'), tx = document.getElementById('overlayText');
   if (!o || !tx) return;
   clearTimeout(overlayTimer);
@@ -19401,14 +19412,14 @@ function showOverlay(t, sec) {
 }
 
 // ========== 商城 / 武器 ==========
-function toggleShop() {
+;await __cfYieldIfDue();function toggleShop() {
   const s = document.getElementById('shop');
   if (!s) return;
   const open = s.style.display === 'block';
   s.style.display = open ? 'none' : 'block';
   if (!open) { renderShop(); try { window.__showShopDev && window.__showShopDev(true); } catch (e) {} } else { shopViewStop(); try { window.__showShopDev && window.__showShopDev(false); } catch (e) {} }
 }
-function buyWeapon(key) {
+;await __cfYieldIfDue();function buyWeapon(key) {
   const w = WEAPONS[key];
   if (ownedWeapons.includes(key)) { equipWeapon(key); return; }
   if (gold < w.price) { setHint('金币不够，还差 ' + (w.price - gold) + ' 金币'); return; }
@@ -19422,7 +19433,7 @@ function buyWeapon(key) {
 // 旧版 applyClothing 直接改 u.torso / u.handL 的 material.color，而玩家模型里手、头、四肢
 // 共用同一份黑色材质（makePlayer 的 `black`），于是戴铁拳手套时整条手臂甚至整个身体都变红。
 // 这里逐 Mesh 克隆并打标记，既只染目标部件，又不会每次换装都重复克隆。
-function tintClonedPart(root, hex) {
+;await __cfYieldIfDue();function tintClonedPart(root, hex) {
   if (!root) return;
   root.traverse(o => {
     if (!o.isMesh || !o.material || !o.material.color) return;
@@ -19435,7 +19446,7 @@ function tintClonedPart(root, hex) {
     o.material.color.setHex(hex);
   });
 }
-function applyClothing() {
+;await __cfYieldIfDue();function applyClothing() {
   const u = person.userData;
   if (!clothesAttach.helmet) buildClothesAttachments();
   let torsoColor = 0x4488ff;
@@ -19472,7 +19483,7 @@ function applyClothing() {
 }
 // 【2026-10-13 用户要求】商店里可以随时"装备 / 卸下"服饰。
 // 互斥只发生在穿戴层：穿上某件时，同组里正穿着的另一件会自动脱下（东西还在背包里，能换回来）。
-function equipClothes(key) {
+;await __cfYieldIfDue();function equipClothes(key) {
   const c = CLOTHES[key]; if (!c) return;
   if (ownedClothes.indexOf(key) < 0) { setHint('还没有' + c.name + '，先购买'); return; }
   const g = clothesGroupOf(key);
@@ -19487,7 +19498,7 @@ function equipClothes(key) {
   renderShop();
   setHint('已穿上：' + c.name);
 }
-function unequipClothes(key) {
+;await __cfYieldIfDue();function unequipClothes(key) {
   const c = CLOTHES[key]; if (!c) return;
   const i = equippedClothes.indexOf(key);
   if (i < 0) return;
@@ -19498,7 +19509,7 @@ function unequipClothes(key) {
   renderShop();
   setHint('已卸下：' + c.name);
 }
-function buyClothes(key) {
+;await __cfYieldIfDue();function buyClothes(key) {
   const c = CLOTHES[key];
   if (!c) return;
   if (ownedClothes.includes(key)) {
@@ -19516,22 +19527,22 @@ function buyClothes(key) {
   achCheckCollections();       // 【fix507】时尚达人：集齐全部服饰
 }
 // ========== 弹类 / 换弹系统 ==========
-const MAG_STATE = Object.create(null);   // key -> { n: 弹弹内弹数, re: 剩余换弹时间 }
-let reloadAnim = 0;                     // 换弹动画 0..1
-function magSizeOf(w) { return (w && w.mag) ? w.mag : 0; }
-function magOf(key) {
+;await __cfYieldIfDue();const MAG_STATE = Object.create(null);   // key -> { n: 弹弹内弹数, re: 剩余换弹时间 }
+;await __cfYieldIfDue();let reloadAnim = 0;                     // 换弹动画 0..1
+;await __cfYieldIfDue();function magSizeOf(w) { return (w && w.mag) ? w.mag : 0; }
+;await __cfYieldIfDue();function magOf(key) {
   const w = WEAPONS[key];
   if (!w || !w.ammo || !magSizeOf(w)) return 0;
   if (!MAG_STATE[key]) MAG_STATE[key] = { n: magSizeOf(w), re: 0 };
   return MAG_STATE[key].n;
 }
-function reserveOf(key) {
+;await __cfYieldIfDue();function reserveOf(key) {
   const w = WEAPONS[key];
   if (!w || !w.ammo) return 0;
   return ammoCount[w.ammo] || 0;
 }
-function isReloading(key) { const st = MAG_STATE[key]; return !!(st && st.re > 0); }
-function startReload(key, silent) {
+;await __cfYieldIfDue();function isReloading(key) { const st = MAG_STATE[key]; return !!(st && st.re > 0); }
+;await __cfYieldIfDue();function startReload(key, silent) {
   const w = WEAPONS[key];
   if (!w || !w.ammo || !magSizeOf(w)) return false;
   const st = MAG_STATE[key] || (MAG_STATE[key] = { n: magSizeOf(w), re: 0 });
@@ -19543,7 +19554,7 @@ function startReload(key, silent) {
   if (!silent) { sfx('reload'); setHint('换弹中...'); }
   return true;
 }
-function updateReload(dt) {
+;await __cfYieldIfDue();function updateReload(dt) {
   for (const key in MAG_STATE) {
     const st = MAG_STATE[key];
     if (!st || st.re <= 0) continue;
@@ -19561,21 +19572,21 @@ function updateReload(dt) {
     }
   }
 }
-function reloadWeapon() {
+;await __cfYieldIfDue();function reloadWeapon() {
   if (state !== 'walk') return;
   const w = WEAPONS[currentWeapon];
   if (!w || w.type !== 'gun') { setHint('这把武器不需要换弹'); return; }
   if (isReloading(currentWeapon)) return;
   startReload(currentWeapon);
 }
-function autoReloadIfEmpty() {
+;await __cfYieldIfDue();function autoReloadIfEmpty() {
   const w = WEAPONS[currentWeapon];
   if (!w || w.type !== 'gun' || !magSizeOf(w)) return;
   if (magOf(currentWeapon) > 0) return;
   if (isReloading(currentWeapon)) return;
   startReload(currentWeapon);
 }
-function consumeRound(key) {
+;await __cfYieldIfDue();function consumeRound(key) {
   const w = WEAPONS[key];
   if (!w || !w.ammo) return true;
   if (!magSizeOf(w)) { if ((ammoCount[w.ammo] || 0) > 0) { ammoCount[w.ammo]--; return true; } return false; }
@@ -19584,7 +19595,7 @@ function consumeRound(key) {
   st.n--;
   return true;
 }
-function equipWeapon(key) {
+;await __cfYieldIfDue();function equipWeapon(key) {
   resetWalkAim();   // 换枪时把"拖动瞄准"的偏移归零（2026-10-13）
   currentWeapon = key;
   reloadAnim = 0;
@@ -19593,13 +19604,13 @@ function equipWeapon(key) {
   renderShop();
   setHint('已装备：' + WEAPONS[key].name);
 }
-function nextWeapon() {
+;await __cfYieldIfDue();function nextWeapon() {
   const idx = ownedWeapons.indexOf(currentWeapon);
   const next = ownedWeapons[(idx + 1) % ownedWeapons.length];
   if (next) equipWeapon(next);
 }
 // 各武器外观（颜色 / 粗细 / 长度）
-const WLOOK = {
+;await __cfYieldIfDue();const WLOOK = {
   knife:   { color: 0xcfd4dc, t: 0.8,  l: 1.2 },
   bat:     { color: 0x8a6d3b, t: 1.6,  l: 1.6 },
   sword:   { color: 0xd8e0e8, t: 0.7,  l: 2.0 },
@@ -19613,7 +19624,7 @@ const WLOOK = {
   sniper:  { color: 0x1a1a1a, t: 1.2,  l: 2.4 },
   rpg:     { color: 0x3a3a3a, t: 2.4,  l: 2.2 }
 };
-function updateWeaponModel() {
+;await __cfYieldIfDue();function updateWeaponModel() {
   // 玩家手上的武器跟随 currentWeapon（走和 NPC 同一套挂点逻辑）
   setHeldWeapon(person, currentWeapon === 'fist' ? null : currentWeapon);
   fitPlayerWeaponScale();
@@ -19621,14 +19632,14 @@ function updateWeaponModel() {
 // 短武器补长度：刀/手枪建模只有 0.34m，按统一倍率放大后在手机上仍只有 20px，
 // 认不出拿的是什么。这里按"最长边补到 0.80m"再乘一次（最多 1.7 倍），
 // 长武器（步枪 0.97m、狙击 1.2m）本来就够了，系数会落在 1 上、比例不变。
-function fitPlayerWeaponScale() {
+;await __cfYieldIfDue();function fitPlayerWeaponScale() {
   const u = person.userData;
   if (!u || !u.weaponRig || !u.weaponModel) return;
   const len = (u.weaponModel.userData && u.weaponModel.userData.len) || 0.7;
   const k = Math.max(1, Math.min(1.7, 0.80 / Math.max(0.05, len)));
   u.weaponRig.scale.setScalar(heldWeaponScale() * k);
 }
-function buyAmmo(type) {
+;await __cfYieldIfDue();function buyAmmo(type) {
   const a = AMMO[type];
   if (gold < a.price) { setHint('金币不够，还差 ' + (a.price - gold) + ' 金币'); return; }
   gold -= a.price;
@@ -19638,21 +19649,21 @@ function buyAmmo(type) {
   setHint('买了 ' + AMMO_BOX_SIZE + ' 发 ' + a.name);
 }
 // 商店车辆的实际几何工厂：按 kind 分派（自行车/摩托不在 CAR_SHAPES 里）
-function makeShopVehicle(kind, color) {
+;await __cfYieldIfDue();function makeShopVehicle(kind, color) {
   if (kind === 'bicycle') return makeBicycle(color);
   if (kind === 'motorcycle') return makeMotorcycle(color);
   return makeCar(shopVehicleKind(kind), color);
 }
-function shopVehicleShape(kind) {
+;await __cfYieldIfDue();function shopVehicleShape(kind) {
   if (kind === 'bicycle') return { radius: 0.6, rideH: 0.9 };
   if (kind === 'motorcycle') return { radius: 0.65, rideH: 0.9 };
   const sh = CAR_SHAPES[kind] || CAR_SHAPES.sedan;
   return { radius: sh.radius, rideH: sh.rideH };
 }
 // 出租车使用东方的车身形状（黄色袹底车）
-function shopVehicleKind(kind) { return kind === 'taxi' ? 'sedan' : kind; }
+;await __cfYieldIfDue();function shopVehicleKind(kind) { return kind === 'taxi' ? 'sedan' : kind; }
 // 商店里换车：旧车直接消失，新车出现在车库前面
-function exitOwnedCar() {
+;await __cfYieldIfDue();function exitOwnedCar() {
   const c = currentCar; if (!c) return;
   state = 'walk'; stopCarMusic();
   const fx = Math.sin(c.angle), fz = Math.cos(c.angle);
@@ -19662,7 +19673,7 @@ function exitOwnedCar() {
   if (c.radius >= 1.2) c.doorT = 0.7;
   currentCar = null; speed.v = 0;
 }
-function switchToCar(key) {
+;await __cfYieldIfDue();function switchToCar(key) {
   const c = CAR_SHOP[key];
   if (!c) { setHint('没有这辆车'); return null; }
   if (state === 'drive' && currentCar && currentCar.owned) exitOwnedCar();
@@ -19684,15 +19695,15 @@ function switchToCar(key) {
 // 车库存车位（车库只保留一辆车，所以只有一个槽位）
 // 车库存车位（车库内部）。车库中心 = garageDoor = (-90,-70)，内部 x∈[-95.5,-84.5]、z∈[-74,-66]，
 // 开口朝 +Z，所以进车场的偏移是负 z。原来这些偏移全是 +9..+17.5，车全停在门外。
-const GARAGE_PARK_SLOTS = [[0, -0.2]];
-function garageParkSlot() {
+;await __cfYieldIfDue();const GARAGE_PARK_SLOTS = [[0, -0.2]];
+;await __cfYieldIfDue();function garageParkSlot() {
   const used = new Set();
   for (const v of cars) if (v && v.owned && v.slot !== undefined) used.add(v.slot);
   for (let i = 0; i < GARAGE_PARK_SLOTS.length; i++) if (!used.has(i)) return i;
   return GARAGE_PARK_SLOTS.length - 1;
 }
 // 把一辆已拥有的车召唤到车库里面（炸毁/丢失后可找回）
-function recallCar(key) {
+;await __cfYieldIfDue();function recallCar(key) {
   const c = CAR_SHOP[key];
   if (!c) { setHint('没有这款车'); return; }
   const exists = cars.some(v => v.carKey === key && v.owned && !v.exploded);
@@ -19701,24 +19712,24 @@ function recallCar(key) {
   setHint('已召回：' + c.name + '（已停进车库）');
 }
 // 玩家买了真正的车之后，让车库里的初始自行车退出舞台（车库只保留一辆车）
-function removeStarterBike() {
+;await __cfYieldIfDue();function removeStarterBike() {
   const b = cars.find(v => v.fixed && v.carKey === 'bike');
   if (b) despawnCar(b);
   if (typeof garageDoor !== 'undefined' && garageDoor && garageDoor.car && garageDoor.car.fixed) garageDoor.car = null;
 }
 // 从场景中移除一辆车（换车/清理用，不留残影）
-function despawnCar(v) {
+;await __cfYieldIfDue();function despawnCar(v) {
   if (!v) return;
   const i = cars.indexOf(v); if (i >= 0) cars.splice(i, 1);
   if (v.group) { scene.remove(v.group); }
   unregisterDynamicObject && unregisterDynamicObject(v.group);
   if (v.exploded) return;
 }
-function ownedCarsInWorld() { return cars.filter(v => v.owned && !v.exploded && !v.fixed); }
-function despawnOtherOwnedCars(keepKey) {
+;await __cfYieldIfDue();function ownedCarsInWorld() { return cars.filter(v => v.owned && !v.exploded && !v.fixed); }
+;await __cfYieldIfDue();function despawnOtherOwnedCars(keepKey) {
   for (const v of ownedCarsInWorld()) if (v.carKey !== keepKey) despawnCar(v);
 }
-function spawnOwnedCar(key) {
+;await __cfYieldIfDue();function spawnOwnedCar(key) {
   const c = CAR_SHOP[key];
   if (!c) return null;
   removeStarterBike();          // 买了车：初始自行车让位，车库只留一辆车
@@ -19738,7 +19749,7 @@ function spawnOwnedCar(key) {
   if (v.isCrane) initCraneLoad(v);
   return v;
 }
-function buyCar(key) {
+;await __cfYieldIfDue();function buyCar(key) {
   const c = CAR_SHOP[key];
   if (!c) return;
   if (ownedCars.includes(key)) { switchToCar(key); return; }
@@ -19751,7 +19762,7 @@ function buyCar(key) {
   setHint('已购买：' + c.name + '（已停进车库）');
 }
 // 商店数据
-const SHOP_CATS = [
+;await __cfYieldIfDue();const SHOP_CATS = [
   { key: 'weapons', icon: '⚔️', name: '武器', items: [] },
   { key: 'ammo',    icon: '🔹', name: '弹药', items: [] },
   { key: 'cars',    icon: '🚗', name: '车辆', items: [] },
@@ -19765,25 +19776,25 @@ const SHOP_CATS = [
 // ===== 【fix564·2026-11-22】血包 / 体力包 + 背包 =====
 // 用户："再在道具里加2个道具，分别是血包和体力包，购买即使用，可以回满血或者体力，
 //   但是额度有限一个昼夜只能买一次，再加一个背包的选项，里面放着已经拥有的道具，可以直接使用"
-var INV = { medkit: 0, stamkit: 0, magicshard: 0, magicammo: 0 };   // 【fix595】新增万花筒碎片/子弹
-var INV_BUY_DAY = {};                    // 每种道具上次购买的 worldDay（一个昼夜限购一次）
-const PACK_DEF = {
+;await __cfYieldIfDue();var INV = { medkit: 0, stamkit: 0, magicshard: 0, magicammo: 0 };   // 【fix595】新增万花筒碎片/子弹
+;await __cfYieldIfDue();var INV_BUY_DAY = {};                    // 每种道具上次购买的 worldDay（一个昼夜限购一次）
+;await __cfYieldIfDue();const PACK_DEF = {
   medkit:  { key: 'medkit',  name: '血包',   price: 600, desc: '立即把生命值回满。购买即使用，一个昼夜只能买一次。' },
   stamkit: { key: 'stamkit', name: '体力包', price: 500, desc: '立即把体力回满。购买即使用，一个昼夜只能买一次。' },
   // 【fix589】用户："商场上架防御强化包和攻击强化包……也是一天只能购一次。"
   atkpack: { key: 'atkpack', name: '攻击强化包', price: 2600, desc: '立即获得 60 秒攻击力 ×1.5（近战、枪械、爆炸通用）。购买即生效，一个昼夜只能买一次。' },
   defpack: { key: 'defpack', name: '防御强化包', price: 2400, desc: '立即获得 60 秒防御力 +35（大幅减伤）。购买即生效，一个昼夜只能买一次。' }
 };
-var PACK_KEYS = ['medkit', 'stamkit', 'atkpack', 'defpack'];   // 【fix589】统一的道具 key 列表（商店/背包/存档共用）
+;await __cfYieldIfDue();var PACK_KEYS = ['medkit', 'stamkit', 'atkpack', 'defpack'];   // 【fix589】统一的道具 key 列表（商店/背包/存档共用）
 // 【fix595】万花筒碎片/子弹只进背包、不上商店售卖，所以单独一列，不塞 PACK_KEYS。
-var CF595_BAG_KEYS = ['magicshard', 'magicammo'];
-var CF595_BAG_DEF = {
+;await __cfYieldIfDue();var CF595_BAG_KEYS = ['magicshard', 'magicammo'];
+;await __cfYieldIfDue();var CF595_BAG_DEF = {
   magicshard: { key: 'magicshard', name: '万花筒碎片', icon: '🔮',
     effect: '925 个可合成永久奇袭万花筒' },
   magicammo:  { key: 'magicammo', name: '万花筒子弹', icon: '✨',
     effect: '永久万花筒开火时每秒消耗 1 发' }
 };
-function cf595BagAction(k) {
+;await __cfYieldIfDue();function cf595BagAction(k) {
   if (k === 'magicshard') {
     if (cf595TryAssemble()) { renderShop(); return; }
     setHint('碎片还不够：' + invCount('magicshard') + '/925');
@@ -19792,10 +19803,10 @@ function cf595BagAction(k) {
     equipWeapon('magic'); renderShop();
   }
 }
-function invCount(k) { return (INV && typeof INV[k] === 'number') ? INV[k] : 0; }
-function invAdd(k, n) { if (!INV) INV = {}; INV[k] = Math.max(0, invCount(k) + n); }
+;await __cfYieldIfDue();function invCount(k) { return (INV && typeof INV[k] === 'number') ? INV[k] : 0; }
+;await __cfYieldIfDue();function invAdd(k, n) { if (!INV) INV = {}; INV[k] = Math.max(0, invCount(k) + n); }
 // 从背包里使用一个（不花金币）
-function usePack(k) {
+;await __cfYieldIfDue();function usePack(k) {
   if (invCount(k) <= 0) return false;
   // 【fix589】成就奖励发的攻/防强化包：从背包使用，激活 60 秒全局 buff
   if (k === 'atkpack' || k === 'defpack') {
@@ -19824,7 +19835,7 @@ function usePack(k) {
   return true;
 }
 // 商店购买（买下即用，一个昼夜一次）
-function buyPack(k) {
+;await __cfYieldIfDue();function buyPack(k) {
   const def = PACK_DEF[k];
   if (!def) return;
   if (INV_BUY_DAY[k] === worldDay) { setHint(def.name + '一个昼夜只能买一次，等明天再来'); return; }
@@ -19846,7 +19857,7 @@ function buyPack(k) {
   try { renderShop(); } catch (e) {}
 }
 // ===== 【fix564】商店武器图标：用矢量剪影替代 emoji，外形贴近真实武器 =====
-var WEAPON_ICON_SVG = (function () {
+;await __cfYieldIfDue();var WEAPON_ICON_SVG = (function () {
   // 统一 40×20 画布，渲染成 32×16（正好 2:1），形状都做得粗一点，
   // 在 32px 的小格子里也能一眼认出是什么枪。
   const A = '#e8edf4', B = '#a9b2bd', C = '#5a626c', D = '#c08a45', E = '#f0c25a';
@@ -19874,7 +19885,7 @@ var WEAPON_ICON_SVG = (function () {
 })();
 
 // 成就额外赠送的消耗品（血包/体力包），见 achvSpecialReward
-var ACH_PACK_REWARD = {
+;await __cfYieldIfDue();var ACH_PACK_REWARD = {
   firstBlood:  { medkit: 1 },
   spiderman:   { stamkit: 1 },
   truth:       { medkit: 1 },
@@ -19899,7 +19910,7 @@ var ACH_PACK_REWARD = {
   publicEnemy: { medkit: 3, stamkit: 3, defpack: 1 },   // 【fix589】城市公敌送防御强化包
   invasionHero: { medkit: 2, stamkit: 2, atkpack: 1 }    // 【fix589】护城英雄送攻击强化包
 };
-function achPackText(id) {
+;await __cfYieldIfDue();function achPackText(id) {
   const p = ACH_PACK_REWARD[id];
   if (!p) return '';
   const parts = [];
@@ -19910,19 +19921,19 @@ function achPackText(id) {
   return parts.join('、');
 }
 // 消星卡：1000 元，买下**立刻生效**（不用进背包、不用手动使用）
-const WANTED_CARD = { key: 'wantedcard', icon: '🎫', name: '消星卡', price: 1000 };
+;await __cfYieldIfDue();const WANTED_CARD = { key: 'wantedcard', icon: '🎫', name: '消星卡', price: 1000 };
 // 【fix504】用户要求新增两张载具道具卡：
 //  · 获得载具卡：3500 金币，买下瞬间在玩家身边随机刷一辆车（全部 CAR_SHOP 车型都有可能）；
 //  · 修补载具卡：800 金币，买下瞬间把当前驾驶的车耐久补满 100%（没在车上不扣钱）。
-const VEHICLE_CARD = { key: 'vehiclecard', icon: '🚙', name: '获得载具卡', price: 3500 };
-const REPAIR_CARD  = { key: 'repaircard',  icon: '🔧', name: '修补载具卡', price: 800 };
+;await __cfYieldIfDue();const VEHICLE_CARD = { key: 'vehiclecard', icon: '🚙', name: '获得载具卡', price: 3500 };
+;await __cfYieldIfDue();const REPAIR_CARD  = { key: 'repaircard',  icon: '🔧', name: '修补载具卡', price: 800 };
 // 【fix303】传送卷轴（用户要求）：800 元一张，买下即传送，任何地方都能用。
-const TP_SCROLLS = [
+;await __cfYieldIfDue();const TP_SCROLLS = [
   { key: 'tpcity', icon: '📜', name: '传送卷轴 · 古建筑城', price: 800, x: 2025, z: -146, label: '古建筑城 · 荷芷署牌坊前' },
   { key: 'tpisland', icon: '📜', name: '传送卷轴 · 南岛', price: 800, x: 0, z: 440, label: '南岛' },
   { key: 'tpairport', icon: '📜', name: '传送卷轴 · 机场', price: 800, x: null, z: null, label: '荷芷机场' }
 ];
-function useTpScroll(k) {
+;await __cfYieldIfDue();function useTpScroll(k) {
   const s = TP_SCROLLS.filter(function (v) { return v.key === k; })[0];
   if (!s) return;
   // 【fix507】发现新大陆成就送的免费传送卷：有库存就优先消耗一张，不扣金币；用完照常付费购买。
@@ -19959,7 +19970,7 @@ function useTpScroll(k) {
 // 用户："道具里加两个东西，一个获得载具卡，一个修补载具卡。获得载具卡买完在玩家身边
 // 随机刷出一个载具（任何车辆都可能）；修补载具卡让当前驾驶的车耐久直接到 100%。"
 // 两张都沿用消星卡模式：consumable=true、owned 恒 false、买下瞬间生效、扣钱在效果函数里做。
-function cardVehicleSpot(x, z, r, heading) {
+;await __cfYieldIfDue();function cardVehicleSpot(x, z, r, heading) {
   const dirs = [0, 0.7, -0.7, 1.5, -1.5, 2.4, -2.4, Math.PI];
   const dists = [6.5, 8.5, 5.5, 10];
   for (const d of dists) {
@@ -19984,7 +19995,7 @@ function cardVehicleSpot(x, z, r, heading) {
   const fx = x + Math.sin(a) * 4.5, fz = z + Math.cos(a) * 4.5;
   return { x: fx, z: fz, y: terrainHeight(fx, fz), angle: a };
 }
-function spawnCardVehicleNearPlayer() {
+;await __cfYieldIfDue();function spawnCardVehicleNearPlayer() {
   const keys = Object.keys(CAR_SHOP);
   const key = keys[Math.floor(Math.random() * keys.length)];
   const def = CAR_SHOP[key];
@@ -20012,7 +20023,7 @@ function spawnCardVehicleNearPlayer() {
   if (v.isCrane) initCraneLoad(v);
   return v;
 }
-function useVehicleCard() {
+;await __cfYieldIfDue();function useVehicleCard() {
   if (gold < VEHICLE_CARD.price) { setHint('金币不够，还差 ' + (VEHICLE_CARD.price - gold) + ' 金币'); return; }
   gold -= VEHICLE_CARD.price; sfx('coin');
   const v = spawnCardVehicleNearPlayer();
@@ -20023,7 +20034,7 @@ function useVehicleCard() {
   setHint('身边已刷出：' + nm + '（可上车驾驶）');
   renderShop();
 }
-function useRepairCard() {
+;await __cfYieldIfDue();function useRepairCard() {
   if (gold < REPAIR_CARD.price) { setHint('金币不够，还差 ' + (REPAIR_CARD.price - gold) + ' 金币'); return; }
   const v = (state === 'drive' && currentCar && !currentCar.exploded) ? currentCar : null;
   if (!v || isBicycle(v)) { setHint('请先坐进一辆可损坏的载具，再使用修补载具卡'); return; }
@@ -20037,10 +20048,10 @@ function useRepairCard() {
   setHint('车辆已修补到 100%');
   renderShop();
 }
-let shopCat = 'weapons';
-let shopSel = null;
+;await __cfYieldIfDue();let shopCat = 'weapons';
+;await __cfYieldIfDue();let shopSel = null;
 
-function buildShopData() {
+;await __cfYieldIfDue();function buildShopData() {
   // 武器
   SHOP_CATS[0].items = [];
   for (const key in WEAPONS) {
@@ -20281,10 +20292,10 @@ function buildShopData() {
 // 武器走 makeWeaponByKey()（和玩家手里那把同一个 builder + 同一份缓存），
 // 车辆走 makeShopVehicle()，服饰走 makePlayer() + buildClothesAttachments()。
 // 所以预览里看到的就是游戏里那一个模型，不存在"另画一套"。
-const shopView = { r: null, sc: null, cam: null, pivot: null, model: null,
+;await __cfYieldIfDue();const shopView = { r: null, sc: null, cam: null, pivot: null, model: null,
   spin: 0, dist: 3, cv: null, loop: 0, last: 0, curKey: '' };
 
-function shopViewCanvas() {
+;await __cfYieldIfDue();function shopViewCanvas() {
   const box = document.getElementById("shopView");
   if (!box) return null;
   // renderer/scene/camera/canvas 全页只建一次。renderShopDetail() 每次都重写
@@ -20319,7 +20330,7 @@ function shopViewCanvas() {
   return shopView.cv;
 }
 
-function shopViewFree() {
+;await __cfYieldIfDue();function shopViewFree() {
   // 注意：这里不要碰 curKey。shopViewShow() 是"先记 curKey 再 free"的顺序，
   // 在 free 里清掉会让缓存永远不命中 —— 商店每重绘一次（金币变动/购买）就重建一遍
   // 人物模型（makePlayer + 18 件附件），白白浪费。
@@ -20332,7 +20343,7 @@ function shopViewFree() {
   if (m.parent) m.parent.remove(m);
 }
 
-function shopViewFrame(m) {
+;await __cfYieldIfDue();function shopViewFrame(m) {
   const cam = shopView.cam;
   const box = new THREE.Box3().setFromObject(m);
   if (box.isEmpty()) { shopView.dist = 3; return; }
@@ -20349,7 +20360,7 @@ function shopViewFrame(m) {
 }
 
 // 弹药：游戏世界里没有弹药掉落物模型，这里按 AMMO[t].box 的配色造一个同款的（弹盒 + 弹壳）
-function makeAmmoPreviewModel(type) {
+;await __cfYieldIfDue();function makeAmmoPreviewModel(type) {
   const a = AMMO[type];
   if (!a) return null;
   const col = a.box;
@@ -20389,7 +20400,7 @@ function makeAmmoPreviewModel(type) {
   return g;
 }
 
-function makeFistPreviewModel() {
+;await __cfYieldIfDue();function makeFistPreviewModel() {
   const g = new THREE.Group();
   const skin = new THREE.MeshLambertMaterial({ color: 0xffcc99 });
   const knuck = new THREE.MeshLambertMaterial({ color: 0xf0b888 });
@@ -20407,7 +20418,7 @@ function makeFistPreviewModel() {
   return g;
 }
 
-function makeNitroPreviewModel() {
+;await __cfYieldIfDue();function makeNitroPreviewModel() {
   const g = new THREE.Group();
   const m1 = new THREE.MeshLambertMaterial({ color: 0x37474f });
   const m2 = new THREE.MeshLambertMaterial({ color: 0xb0bec5 });
@@ -20424,7 +20435,7 @@ function makeNitroPreviewModel() {
 }
 
 // 服饰：造一个和主角同款的人物，只让选中那件可见
-function makeClothesPreviewModel(key) {
+;await __cfYieldIfDue();function makeClothesPreviewModel(key) {
   const cl = CLOTHES[key];
   if (!cl) return null;
   const man = makePlayer();
@@ -20474,7 +20485,7 @@ function makeClothesPreviewModel(key) {
 // shopViewShow 在 m=null 时只插了 emoji，却没清 WebGL 画布，于是画布里还留着
 // 上一次选武器时的最后一帧 —— 截图里体力包显示成枪、修补载具卡显示成扳手就是这个残留。
 // 这里给每件道具做真正的 3D 模型（卡片/血包/能量饮料/强化包/卷轴/氮气引擎）。
-function makeItemPreviewModel(key) {
+;await __cfYieldIfDue();function makeItemPreviewModel(key) {
   if (key === 'nitro') return makeNitroPreviewModel();
   const g = new THREE.Group();
   const mat = (hex, emis) => new THREE.MeshLambertMaterial({
@@ -20556,7 +20567,7 @@ function makeItemPreviewModel(key) {
   return g;
 }
 
-function shopViewBuild(cat, key) {
+;await __cfYieldIfDue();function shopViewBuild(cat, key) {
   let m = null;
   if (cat === 'weapons') {
     m = (key === 'fist') ? makeFistPreviewModel() : makeWeaponByKey(key);
@@ -20573,7 +20584,7 @@ function shopViewBuild(cat, key) {
   return m;
 }
 
-function shopViewTick(ts) {
+;await __cfYieldIfDue();function shopViewTick(ts) {
   shopView.loop = 0;
   if (!shopView.r || !shopView.model || !shopView.pivot) return;
   const now = ts || 0;
@@ -20588,17 +20599,17 @@ function shopViewTick(ts) {
   shopView.loop = requestAnimationFrame(shopViewTick);
 }
 
-function shopViewStart() {
+;await __cfYieldIfDue();function shopViewStart() {
   if (!shopView.loop) shopView.loop = requestAnimationFrame(shopViewTick);
 }
 
-function shopViewStop() {
+;await __cfYieldIfDue();function shopViewStop() {
   if (shopView.loop) { cancelAnimationFrame(shopView.loop); shopView.loop = 0; }
   shopView.last = 0;
 }
 
 // 选中项变化时调用；无模型就退回 emoji（不再"只用图"）
-function shopViewShow(cat, key) {
+;await __cfYieldIfDue();function shopViewShow(cat, key) {
   const sig = cat + ':' + key;
   // 命中缓存：不重建模型，但要把旋转循环重新拉起来（关商店时停掉了）。
   // 必须同时判断 model 还在 —— 只比 curKey 的话，一旦模型被回收过而 key 没清，
@@ -20645,9 +20656,9 @@ function shopViewShow(cat, key) {
   shopViewStart();
 }
 
-function shopViewClear() { shopViewStop(); shopViewFree(); shopView.curKey = ''; }
+;await __cfYieldIfDue();function shopViewClear() { shopViewStop(); shopViewFree(); shopView.curKey = ''; }
 
-function renderShop() {
+;await __cfYieldIfDue();function renderShop() {
   const panel = document.getElementById('shop');
   if (!panel || panel.style.display !== 'block') return;
   document.getElementById('shopGold').textContent = gold;
@@ -20663,7 +20674,7 @@ function renderShop() {
   renderShopDetail(null);
 }
 
-function renderShopCats() {
+;await __cfYieldIfDue();function renderShopCats() {
   const el = document.getElementById('shopCats');
   el.innerHTML = SHOP_CATS.map(c =>
     '<div class="shop-cat' + (c.key === shopCat ? ' active' : '') + '" data-cat="' + c.key + '">' +
@@ -20679,13 +20690,13 @@ function renderShopCats() {
   renderShopList();
 }
 
-var SHOP_ICON_EMOJI = {
+;await __cfYieldIfDue();var SHOP_ICON_EMOJI = {
   pistol: '🔫', smg: '🔫', shotgun: '🔫', rifle: '🔫', ak47: '🔫', sniper: '🎯',
   rpg: '🚀', rpg4: '🚀', minigun: '🔫',
   knife: '🔪', bat: '🏏', sword: '⚔️', axe: '🪓', hammer: '🔨',
   chainsaw: '🪚', katana: '⚔️', nunchaku: '🥋', fist: '✊'
 };
-function shopIconHtml(item) {
+;await __cfYieldIfDue();function shopIconHtml(item) {
   if (!item) return '📦';
   const ic = item.icon;
   if (!ic || (typeof ic === 'string' && ic.replace(/^\s+/, '').slice(0, 4).toLowerCase() === '<svg')) {
@@ -20693,7 +20704,7 @@ function shopIconHtml(item) {
   }
   return ic;
 }
-function renderShopList() {
+;await __cfYieldIfDue();function renderShopList() {
   const list = document.getElementById('shopList');
   const cat = SHOP_CATS.find(c => c.key === shopCat);
   if (!cat || !cat.items.length) { list.innerHTML = '<div class="shop-empty">暂无物品</div>'; return; }
@@ -20721,7 +20732,7 @@ function renderShopList() {
   });
 }
 
-function renderShopDetail(item) {
+;await __cfYieldIfDue();function renderShopDetail(item) {
   const el = document.getElementById('shopDetail');
   if (!item) { el.innerHTML = '<div class="shop-empty">← 选择一个物品查看详情</div>'; shopViewClear(); shopView.curKey = ''; return; }
   let statsHtml = item.stats.map(s =>
@@ -20821,12 +20832,12 @@ function renderShopDetail(item) {
     }
   });
 }
-document.getElementById('shopBtn').addEventListener('click', toggleShop);
-document.getElementById('shopBtn').addEventListener('touchstart', e => { e.preventDefault(); toggleShop(); });
-document.getElementById('shopClose').addEventListener('click', toggleShop);
+;await __cfYieldIfDue();document.getElementById('shopBtn').addEventListener('click', toggleShop);
+;await __cfYieldIfDue();document.getElementById('shopBtn').addEventListener('touchstart', e => { e.preventDefault(); toggleShop(); });
+;await __cfYieldIfDue();document.getElementById('shopClose').addEventListener('click', toggleShop);
 
 // ========== 碰撞 ==========
-function circleVsAABB(p, r, a) {
+;await __cfYieldIfDue();function circleVsAABB(p, r, a) {
   const cx = Math.max(a.minX, Math.min(p.x, a.maxX)), cz = Math.max(a.minZ, Math.min(p.z, a.maxZ));
   const dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz;
   if (d2 < r * r) {
@@ -20835,7 +20846,7 @@ function circleVsAABB(p, r, a) {
       if (m === d1) p.x = a.minX - r; else if (m === d2r) p.x = a.maxX + r; else if (m === d3) p.z = a.minZ - r; else p.z = a.maxZ + r; }
   }
 }
-function circleVsCircle(p1, r1, p2, r2) {
+;await __cfYieldIfDue();function circleVsCircle(p1, r1, p2, r2) {
   const dx = p1.x - p2.x, dz = p1.z - p2.z, d2 = dx * dx + dz * dz, rr = r1 + r2;
   if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2), push = (rr - d) / 2; p1.x += dx / d * push; p1.z += dz / d * push; p2.x -= dx / d * push; p2.z -= dz / d * push; }
   else if (d2 <= 1e-6) { const push = rr / 2; p1.x += push; p2.x -= push; }
@@ -20843,7 +20854,7 @@ function circleVsCircle(p1, r1, p2, r2) {
 // 飞车场景：两车在垂直方向上不重叠（一辆车底盘高于另一辆车顶）时，不做水平圆碰撞。
 // 否则冲坡飞起后从别的车顶掠过时，会被 2D 圆形碰撞体当成「看不见的圆柱墙」卡住并削速掉下来。
 // 用每辆车的实际车顶高度判断（而非固定阈值），这样高大的货车/吊车也能正确挡住低空掠过的车。
-function carTopH(v) {
+;await __cfYieldIfDue();function carTopH(v) {
   // 坦克 / 直升机没有 spec，按各自建模高度给准确车顶（否则按半径猜会差很多）
   if (v.isTank) return 4.2;         // 坦克炮塔顶（含车组离地间隙，约 4.2m）
   if (v.isHelicopter) return 3.6;   // 直升机机身顶（悬停基准 + 机身高度；主旋翼薄不算实顶）
@@ -20855,13 +20866,13 @@ function carTopH(v) {
 // 车辆「底盘离地高度」：直升机用飞行高度（flyHeight），其它车用跳跃高度 air。
 // 之前的 carsVerticallySeparated 只读 air，而直升机的 flyHeight 恒为 0，
 // 导致飞机无论飞多高都被当成贴地，从坦克/别的车头顶掠过时被 2D 圆碰撞当成墙卡住飞不动。
-function carBottomH(v) {
+;await __cfYieldIfDue();function carBottomH(v) {
   return v.isHelicopter ? (v.flyHeight || 0) : (v.air || 0);
 }
-function carsVerticallySeparated(a, b) {
+;await __cfYieldIfDue();function carsVerticallySeparated(a, b) {
   return carBottomH(a) >= carBottomH(b) + carTopH(b) || carBottomH(b) >= carBottomH(a) + carTopH(a);
 }
-function clampCity(p) {
+;await __cfYieldIfDue();function clampCity(p) {
   // 【fix54】荷芷市（第二座城，x≈1000~2000）在主城地图之外。
   // 原来这里**无条件**按主城范围钳制，于是玩家一到荷芷市就会被每帧夹回边界 ——
   // 表现就是"完全走不动"（用户实测："人物在临海市不能正常行走"）。
@@ -20898,11 +20909,11 @@ function clampCity(p) {
 //     （它们本来就不会翻山，加了反而浪费性能）。
 //  ③ 解锁判定用 flightHasPass()（永久往返机票）。单次票只是"飞一趟"，不构成"解锁"，
 //     和游戏里机票面板的语义一致。要用单次也解锁的话，只需在 flightBuy 里改判断。
-var ZZ_GATE_X = 500;   // 山脚西侧、石堤起点(x≈501)。玩家从主城过来第一脚踩坡的位置。
-var _zzGateHintCd = 0;
-var _zzGatePrevX = {}; // 各实体上一帧的 x（key 见各写回点）。用位移判定是否"穿越"，别用区域判定——
+;await __cfYieldIfDue();var ZZ_GATE_X = 500;   // 山脚西侧、石堤起点(x≈501)。玩家从主城过来第一脚踩坡的位置。
+;await __cfYieldIfDue();var _zzGateHintCd = 0;
+;await __cfYieldIfDue();var _zzGatePrevX = {}; // 各实体上一帧的 x（key 见各写回点）。用位移判定是否"穿越"，别用区域判定——
                        // 区域判定会把读档在山上/传送到新城的人瞬间夹回山脚，且再也走不回去。
-function zzGateClamp(key, p) {
+;await __cfYieldIfDue();function zzGateClamp(key, p) {
   var curX = p.x;
   var prev = _zzGatePrevX[key];
   _zzGatePrevX[key] = curX;                         // 先记本帧 x，作为下一帧的 prev
@@ -20920,40 +20931,40 @@ function zzGateClamp(key, p) {
   return true;
 }
 // ========== 空间网格：加速碰撞/射线检测 ==========
-const GRID_CELL = 40, GRID_MIN_X = -WORLD_LIMIT_X, GRID_MIN_Z = WORLD_LIMIT_Z_MIN;
+;await __cfYieldIfDue();const GRID_CELL = 40, GRID_MIN_X = -WORLD_LIMIT_X, GRID_MIN_Z = WORLD_LIMIT_Z_MIN;
 // 【fix450】网格东边界原来只到 WORLD_LIMIT_X=615（主城），中镇山山顶在 x≈674~724：
 // _gridAround() 对 x>615 会算出 minGx=31 > maxGx=30，循环一次都不进 → 返回空格子数组。
 // 结果山顶的祠堂碰撞盒既没写进网格，玩家也查不到，碰撞整段失效 —— 这才是"直接穿墙进殿"的真因。
 // 扩到 900（和 _gridIdx 的 x>900 空槽判据对齐），只多 7 列。
-const GRID_MAX_X = 900;
-const _gridW = Math.ceil((GRID_MAX_X - GRID_MIN_X) / GRID_CELL);
-const _gridH = Math.ceil((WORLD_LIMIT_Z_MAX - GRID_MIN_Z) / GRID_CELL);
-const _gridBld = new Array(_gridW * _gridH);   // 建筑
-const _gridTree = new Array(_gridW * _gridH);  // 树木
-const _gridCar = new Array(_gridW * _gridH);   // 所有车辆（玩家/交通/警车）
-const _gridNpc = new Array(_gridW * _gridH);   // 所有NPC
-const _gridCellsStatic = [], _gridCellsBld = [], _gridCellsCar = [], _gridCellsNpc = [], _gridCellsTree = [], _gridCellsPlatform = [], _gridCellsVehicle = [], _gridCellsGas = [], _gridCellsTraffic = [], _gridCellsHeli = [], _gridCellsCarNear = [], _gridCellsHit = [], _gridCellsInter = [], _gridCellsGap = [];
-for (let i = 0; i < _gridW * _gridH; i++) { _gridBld[i] = []; _gridTree[i] = []; _gridCar[i] = []; _gridNpc[i] = []; }
+;await __cfYieldIfDue();const GRID_MAX_X = 900;
+;await __cfYieldIfDue();const _gridW = Math.ceil((GRID_MAX_X - GRID_MIN_X) / GRID_CELL);
+;await __cfYieldIfDue();const _gridH = Math.ceil((WORLD_LIMIT_Z_MAX - GRID_MIN_Z) / GRID_CELL);
+;await __cfYieldIfDue();const _gridBld = new Array(_gridW * _gridH);   // 建筑
+;await __cfYieldIfDue();const _gridTree = new Array(_gridW * _gridH);  // 树木
+;await __cfYieldIfDue();const _gridCar = new Array(_gridW * _gridH);   // 所有车辆（玩家/交通/警车）
+;await __cfYieldIfDue();const _gridNpc = new Array(_gridW * _gridH);   // 所有NPC
+;await __cfYieldIfDue();const _gridCellsStatic = [], _gridCellsBld = [], _gridCellsCar = [], _gridCellsNpc = [], _gridCellsTree = [], _gridCellsPlatform = [], _gridCellsVehicle = [], _gridCellsGas = [], _gridCellsTraffic = [], _gridCellsHeli = [], _gridCellsCarNear = [], _gridCellsHit = [], _gridCellsInter = [], _gridCellsGap = [];
+;await __cfYieldIfDue();for (let i = 0; i < _gridW * _gridH; i++) { _gridBld[i] = []; _gridTree[i] = []; _gridCar[i] = []; _gridNpc[i] = []; }
 // 【fix57】荷芷市在地图之外，坐标会被 _gridIdx 钳到**边缘格子**、读到主城边缘的建筑，
 // 于是玩家在那里会撞上
 // 【fix57】荷芷市在地图之外，坐标会被 clamp 到网格**边缘格子**、读到主城边缘的建筑与树木，
 // 于是玩家在那里会撞上『看不见的墙』（用户实测『不能正常走路』）。给它一个专用空槽。
-const _gridEmptyIdx = _gridW * _gridH;
-_gridBld.push([]); _gridTree.push([]); _gridCar.push([]); _gridNpc.push([]);
+;await __cfYieldIfDue();const _gridEmptyIdx = _gridW * _gridH;
+;await __cfYieldIfDue();_gridBld.push([]); ;await __cfYieldIfDue();_gridTree.push([]); ;await __cfYieldIfDue();_gridCar.push([]); ;await __cfYieldIfDue();_gridNpc.push([]);
 // ⚠️ 必须给**所有**网格数组都补一格：只补 4 个的话，其他数组在 _gridEmptyIdx 处会取到
 // undefined，遍历时可能抛异常（这类异常会被 update 外面的 try 吞掉，表现为'走不动'）。
-_gridCellsStatic.push([]); _gridCellsBld.push([]); _gridCellsCar.push([]); _gridCellsNpc.push([]);
-_gridCellsTree.push([]); _gridCellsPlatform.push([]); _gridCellsVehicle.push([]); _gridCellsGas.push([]);
-_gridCellsTraffic.push([]); _gridCellsHeli.push([]); _gridCellsCarNear.push([]); _gridCellsHit.push([]);
-_gridCellsInter.push([]); _gridCellsGap.push([]);
-function _gridIdx(x, z) {
+;await __cfYieldIfDue();_gridCellsStatic.push([]); ;await __cfYieldIfDue();_gridCellsBld.push([]); ;await __cfYieldIfDue();_gridCellsCar.push([]); ;await __cfYieldIfDue();_gridCellsNpc.push([]);
+;await __cfYieldIfDue();_gridCellsTree.push([]); ;await __cfYieldIfDue();_gridCellsPlatform.push([]); ;await __cfYieldIfDue();_gridCellsVehicle.push([]); ;await __cfYieldIfDue();_gridCellsGas.push([]);
+;await __cfYieldIfDue();_gridCellsTraffic.push([]); ;await __cfYieldIfDue();_gridCellsHeli.push([]); ;await __cfYieldIfDue();_gridCellsCarNear.push([]); ;await __cfYieldIfDue();_gridCellsHit.push([]);
+;await __cfYieldIfDue();_gridCellsInter.push([]); ;await __cfYieldIfDue();_gridCellsGap.push([]);
+;await __cfYieldIfDue();function _gridIdx(x, z) {
   // 【fix57】荷芷市在地图之外：不这样拦一下，坐标会被钳到**边缘格子**、读到主城边缘的
   // 建筑与树木，玩家在那里就会撞上"看不见的墙"（用户实测"不能正常走路"）。
   if (x > 900) return _gridEmptyIdx;
   const gx = Math.floor((x - GRID_MIN_X) / GRID_CELL), gz = Math.floor((z - GRID_MIN_Z) / GRID_CELL);
   return (Math.max(0, Math.min(_gridW - 1, gx)) + Math.max(0, Math.min(_gridH - 1, gz)) * _gridW);
 }
-function _gridAround(x, z, radius, out) {
+;await __cfYieldIfDue();function _gridAround(x, z, radius, out) {
   const minGx = Math.max(0, Math.floor((x - radius - GRID_MIN_X) / GRID_CELL));
   const maxGx = Math.min(_gridW - 1, Math.floor((x + radius - GRID_MIN_X) / GRID_CELL));
   const minGz = Math.max(0, Math.floor((z - radius - GRID_MIN_Z) / GRID_CELL));
@@ -20961,7 +20972,7 @@ function _gridAround(x, z, radius, out) {
   out.length = 0;
   for (let gz = minGz; gz <= maxGz; gz++) for (let gx = minGx; gx <= maxGx; gx++) out.push(gx + gz * _gridW);
 }
-function buildStaticSpatialGrid() {
+;await __cfYieldIfDue();function buildStaticSpatialGrid() {
   for (let i = 0; i < _gridW * _gridH; i++) { _gridBld[i].length = 0; _gridTree[i].length = 0; }
   for (const b of buildings) {
     const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
@@ -20973,7 +20984,7 @@ function buildStaticSpatialGrid() {
     const ci = _gridIdx(tr.x, tr.z); _gridTree[ci].push(tr);
   }
 }
-function buildVehicleGrid() {
+;await __cfYieldIfDue();function buildVehicleGrid() {
   for (let i = 0; i < _gridW * _gridH; i++) _gridCar[i].length = 0;
   const addCars = arr => {
     for (const c of arr) {
@@ -20983,18 +20994,18 @@ function buildVehicleGrid() {
   };
   addCars(cars); addCars(traffic); addCars(policeCars);
 }
-function rebuildNpcGrid() {
+;await __cfYieldIfDue();function rebuildNpcGrid() {
   for (let i = 0; i < _gridW * _gridH; i++) _gridNpc[i].length = 0;
   for (const r of residents) if (r.alive) { const ci = _gridIdx(r.x, r.z); _gridNpc[ci].push(r); }
   for (const c of cops) if (c.alive) { const ci = _gridIdx(c.x, c.z); _gridNpc[ci].push(c); }
 }
-function buildSpatialGrid() {
+;await __cfYieldIfDue();function buildSpatialGrid() {
   buildStaticSpatialGrid();
   buildVehicleGrid();
   rebuildNpcGrid();
 }
 // 快速建筑碰撞：只检查附近格子的建筑
-function collideBuildingsFast(p, r, feetY) {
+;await __cfYieldIfDue();function collideBuildingsFast(p, r, feetY) {
   _gridAround(p.x, p.z, r + GRID_CELL, _gridCellsBld);
   // 【fix498】和玩家步行路径一致的高度双界过滤，仅当调用点传入 feetY 时启用：
   // 盒底高于『脚 + 1.8m』的悬空装饰盒（楼顶尖顶/天线/天桥）不再在地面挡路。
@@ -21006,7 +21017,7 @@ function collideBuildingsFast(p, r, feetY) {
   }
 }
 // 快速车辆碰撞：只检查附近格子的车辆。skipCops=true 时忽略警车（警车之间由 resolveVehicleCollisions 统一处理，避免同一帧被推两次造成抖动/穿插）
-function collideCarsFast(p, r, skipCops) {
+;await __cfYieldIfDue();function collideCarsFast(p, r, skipCops) {
   _gridAround(p.x, p.z, r + GRID_CELL, _gridCellsCar);
   for (const ci of _gridCellsCar) for (const c of _gridCar[ci]) {
     if (skipCops && c._isCop) continue;
@@ -21036,7 +21047,7 @@ function collideCarsFast(p, r, skipCops) {
   }
 }
 // 快速NPC碰撞：只检查附近格子的NPC
-function collideNpcsFast(p, r, self) {
+;await __cfYieldIfDue();function collideNpcsFast(p, r, self) {
   _gridAround(p.x, p.z, r + GRID_CELL, _gridCellsNpc);
   for (const ci of _gridCellsNpc) {
     for (const o of _gridNpc[ci]) {
@@ -21046,7 +21057,7 @@ function collideNpcsFast(p, r, self) {
   }
 }
 // 快速树碰撞
-function collideTreesFast(p, r) {
+;await __cfYieldIfDue();function collideTreesFast(p, r) {
   _gridAround(p.x, p.z, r + GRID_CELL, _gridCellsTree);
   for (const ci of _gridCellsTree) for (const tr of _gridTree[ci]) pushCircle(p, r, tr, tr.r);
 }
@@ -21056,10 +21067,10 @@ function collideTreesFast(p, r) {
 // 于是：钩爪能爬上新城的楼、城墙、霓虹楼，但一到顶就**站不住、直接掉下来**。
 // 也就是用户说的"新城的建筑都爬不到楼顶，城墙也是，霓虹楼也是"。
 // 这里给新城单独建一张 64m 网格，只服务 platformTopAt（碰撞另有 fix64 的线性扫描）。
-const NC_CELL = 64, NC_X0 = 880, NC_Z0 = -1320, NC_W = 26, NC_H = 32;
-const _ncGrid = new Array(NC_W * NC_H);
-for (let _i = 0; _i < _ncGrid.length; _i++) _ncGrid[_i] = [];
-function ncBuildGrid() {
+;await __cfYieldIfDue();const NC_CELL = 64, NC_X0 = 880, NC_Z0 = -1320, NC_W = 26, NC_H = 32;
+;await __cfYieldIfDue();const _ncGrid = new Array(NC_W * NC_H);
+;await __cfYieldIfDue();for (let _i = 0; _i < _ncGrid.length; _i++) _ncGrid[_i] = [];
+;await __cfYieldIfDue();function ncBuildGrid() {
   for (let _i = 0; _i < _ncGrid.length; _i++) _ncGrid[_i].length = 0;
   for (const b of buildings) {
     if (b.minX < NC_X0) continue;
@@ -21072,7 +21083,7 @@ function ncBuildGrid() {
     }
   }
 }
-function ncTopAt(x, z, y) {
+;await __cfYieldIfDue();function ncTopAt(x, z, y) {
   const yy = (typeof y === 'number') ? y : 1e9;
   const gx = Math.floor((x - NC_X0) / NC_CELL), gz = Math.floor((z - NC_Z0) / NC_CELL);
   if (gx < 0 || gz < 0 || gx >= NC_W || gz >= NC_H) return -Infinity;
@@ -21086,7 +21097,7 @@ function ncTopAt(x, z, y) {
 // 【fix136】加第三个参数 y：只把"脚下或刚好能踩上去"的面当作可站立面。
 // 不加这个的话，鼓楼这种**能走进去的拱门洞**里，头顶的门楣（top=19）也会被当成地面，
 // 人一进洞就被瞬移到屋顶上 —— 所以以前城台只能撞墙、走不进去。
-function platformTopAt(x, z, y) {
+;await __cfYieldIfDue();function platformTopAt(x, z, y) {
   const yy = (typeof y === 'number' && isFinite(y)) ? y : 1e9;
   let t = terrainHeight(x, z);
   for (const pl of platforms) if (x > pl.minX && x < pl.maxX && z > pl.minZ && z < pl.maxZ && pl.top <= yy + 1.3) t = Math.max(t, pl.top);
@@ -21104,7 +21115,7 @@ function platformTopAt(x, z, y) {
 //     在青石甬道上按 2.6m 贴地，整车沉进砖面 2.57m。
 // 这里只取“脚下附近、比基础地面高一点点”的室内地坪，不碰楼顶/墙顶/桥面：
 // 上限 3m 保证车不会被瞬移到高楼屋顶，也让 2.6→5.17 的署内落差能被吃进来。
-function vehicleFloorY(x, z, groundY) {
+;await __cfYieldIfDue();function vehicleFloorY(x, z, groundY) {
   if (!(x > 900) || !window.__FLOORS) return groundY;
   let best = groundY;
   for (let i = 0; i < window.__FLOORS.length; i++) {
@@ -21116,7 +21127,7 @@ function vehicleFloorY(x, z, groundY) {
 }
 // 【fix596】车辆贴地统一入口：普通坡地立刻跟 terrainHeight，只有 x>900 的抬高地坪做 8m/s 平滑。
 // 返回 ground=当前地形/台基高度，floor=车辆实际脚下高度（含抬高地坪平滑）。
-function vehicleGroundFollowY(x, z, prevFloorY, dt) {
+;await __cfYieldIfDue();function vehicleGroundFollowY(x, z, prevFloorY, dt) {
   let ground = terrainHeight(x, z);
   // 【fix499】中镇山祠堂台基：车按 terrainHeight 会埋进青砖月台，这里补台基高度。
   if (typeof window.__zzTerraceY === 'function') {
@@ -21136,7 +21147,7 @@ function vehicleGroundFollowY(x, z, prevFloorY, dt) {
   return { ground: ground, floor: floor, raised: true };
 }
 // NPC（居民/警察）碰撞：建筑 + 台阶平台 + 停放车辆 + 来往车流（含摩托），让它们也是实体
-function pushCircle(p, r1, o, r2) {
+;await __cfYieldIfDue();function pushCircle(p, r1, o, r2) {
   const dx = p.x - o.x, dz = p.z - o.z, d2 = dx * dx + dz * dz, rr = r1 + r2;
   if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2), push = rr - d; p.x += dx / d * push; p.z += dz / d * push; }
   else if (d2 <= 1e-6) { p.x += rr; }
@@ -21150,11 +21161,11 @@ function pushCircle(p, r1, o, r2) {
 //       ③ 用 entityFootY() 做同层判断（高度差 >1.6m 不互相挡），避免楼上的人挡楼下的人；
 //       ④ 对玩家侧用线性扫描 residents/cops（不是只靠 _gridNpc），这样新城区 x>900
 //          和网格每 6 帧才重建带来的滞后都不会漏掉眼前的人。
-var PERSON_BODY_R = 0.42;        // 人物躯干碰撞半径（两人合计 0.84m，刚好不穿模又能贴身走）
-var PERSON_BODY_SAME_FLOOR_DY = 1.6;  // 超过这个高度差视为不同楼层，不产生人体阻挡
+;await __cfYieldIfDue();var PERSON_BODY_R = 0.42;        // 人物躯干碰撞半径（两人合计 0.84m，刚好不穿模又能贴身走）
+;await __cfYieldIfDue();var PERSON_BODY_SAME_FLOOR_DY = 1.6;  // 超过这个高度差视为不同楼层，不产生人体阻挡
 
 // NPC 侧：把玩家当作一堵会移动的小墙。self 必须是正在移动的 NPC 对象。
-function collidePlayerBody(p, r, self) {
+;await __cfYieldIfDue();function collidePlayerBody(p, r, self) {
   if (!self || state !== 'walk' || !person) return;
   const py = person.position.y, oy = entityFootY(self);
   if (!isFinite(py) || !isFinite(oy) || Math.abs(py - oy) > PERSON_BODY_SAME_FLOOR_DY) return;
@@ -21162,7 +21173,7 @@ function collidePlayerBody(p, r, self) {
 }
 
 // 玩家侧：眼前所有活着的 NPC/警察都是实体。倒地尸体不挡路。
-function collideNpcBodies(p, r) {
+;await __cfYieldIfDue();function collideNpcBodies(p, r) {
   if (state !== 'walk' || !person) return;
   const py = person.position.y;
   if (!isFinite(py)) return;
@@ -21176,11 +21187,11 @@ function collideNpcBodies(p, r) {
   for (const o of cops) test(o);
 }
 
-function collideTrees(p, r) { for (const tr of treeObstacles) pushCircle(p, r, tr, tr.r); }
-function collideGasBarrels(p, r) { for (const gb of gasBarrels) if (gb.alive) pushCircle(p, r, gb, gb.radius); }
+;await __cfYieldIfDue();function collideTrees(p, r) { for (const tr of treeObstacles) pushCircle(p, r, tr, tr.r); }
+;await __cfYieldIfDue();function collideGasBarrels(p, r) { for (const gb of gasBarrels) if (gb.alive) pushCircle(p, r, gb, gb.radius); }
 // 【fix585】第 4 参数 feetY：跳跃越障时传入抬高后的脚底高度，
 // collideBuildingsFast 会据此忽略低于脚底的矮障碍（铁丝网/沙袋），高大建筑仍然挡路。
-function collideNpc(p, r, self, feetY) {
+;await __cfYieldIfDue();function collideNpc(p, r, self, feetY) {
   collideBuildingsFast(p, r, feetY);
   for (const pl of platforms) circleVsAABB(p, r, pl);
   collideCarsFast(p, r);
@@ -21199,13 +21210,13 @@ function collideNpc(p, r, self, feetY) {
 // 【fix588】外敌/我方士兵"遇障仍只会原地跑"：老逻辑只要任意方向挪出 22% 位移就把
 // _navBlockT 清零，实际挪的是沿铁丝网横滑的切线，离目标没近一步。现在按"朝目标方向的投影"
 // 计阻塞，横滑不再清零；卡满 0.55m 必起跳，跳高 2.6m 足以越过沙袋/铁丝网。
-function inv588Jump(r) {
+;await __cfYieldIfDue();function inv588Jump(r) {
   if (!r || (r._jumpCd || 0) > 0 || (r._jumpT || 0) > 0) return false;
   r._jumpT = 0.8; r._jumpCd = 1.5; r._navBlockT = 0;
   if (r.group && r.group.userData) r.group.userData._jumpArc = 0.18;
   return true;
 }
-function npcAdvance(r, ux, uz, dist) {
+;await __cfYieldIfDue();function npcAdvance(r, ux, uz, dist) {
   if (!(dist > 0)) return false;
   const len = Math.hypot(ux, uz) || 1;
   ux /= len; uz /= len;
@@ -21299,14 +21310,14 @@ function npcAdvance(r, ux, uz, dist) {
 // 手机上场景图每次变更都要重算包围盒、重建渲染列表，很快就掉到个位数帧；叠加 GC 抖动就是闪退。
 // 现在改成 **一个 InstancedMesh 画全部碎片/火花**：draw call 从「最多 220 个」降到 1 个，
 // 增删只是改实例矩阵，不再碰场景图。
-const effects = [];
-var _fxInst = null, _fxMax = 0, _fxFree = [], _fxMat4 = null, _fxColor = null, _fxBroken = false;
+;await __cfYieldIfDue();const effects = [];
+;await __cfYieldIfDue();var _fxInst = null, _fxMax = 0, _fxFree = [], _fxMat4 = null, _fxColor = null, _fxBroken = false;
 // 【fix567】上限放宽：以前手机上只给 90 颗，因为每颗都是独立 draw call（90 个已经很贵）。
 // 现在全部走同一个 InstancedMesh = 1 个 draw call，加数量几乎不增加 GPU 状态切换，
 // 只有 160 个 0.09m 小方块的填充率 —— 很便宜。这样枪战时火花不会被"背景粒子"挤掉。
 // 【fix569】统一性能档位：0=正常 / 1=轻降 / 2=自动省电+ / 3=手动低画质（极速）。
 // 用 function 声明而不是 const，保证前面定义的函数运行时也能拿到（项目 TDZ 约定）。
-function perfEco() {
+;await __cfYieldIfDue();function perfEco() {
   try {
     if (PROGRESS && PROGRESS.gfx === 'low') return 3;
     if (PROGRESS && PROGRESS.gfx === 'mid') return 0;
@@ -21314,14 +21325,14 @@ function perfEco() {
   } catch (e) {}
   return (_cpuEco | 0);
 }
-function isLowGfx() { return perfEco() >= 3; }
-function effectCap() {
+;await __cfYieldIfDue();function isLowGfx() { return perfEco() >= 3; }
+;await __cfYieldIfDue();function effectCap() {
   const e = perfEco();
   if (e >= 3) return 70;
   if (e >= 2) return 110;
   return isMobile ? 160 : 320;
 }   // 同屏粒子上限（超出就回收最老的）
-function fxEnsure() {
+;await __cfYieldIfDue();function fxEnsure() {
   if (_fxInst || _fxBroken) return;
   try {
     _fxMax = effectCap();
@@ -21350,13 +21361,13 @@ function fxEnsure() {
   }
 }
 // 取一个实例槽位（池满就回收最老的那颗）
-function fxTakeSlot() {
+;await __cfYieldIfDue();function fxTakeSlot() {
   fxEnsure();
   if (_fxFree.length) return _fxFree.pop();
   const old = effects.shift();
   return old ? old.idx : 0;
 }
-function fxPush(x, y, z, color, size, vx, vy, vz, life) {
+;await __cfYieldIfDue();function fxPush(x, y, z, color, size, vx, vy, vz, life) {
   fxEnsure();
   if (!_fxInst) return;                                 // 设备不支持实例化：静默跳过
   const idx = fxTakeSlot();
@@ -21368,16 +21379,16 @@ function fxPush(x, y, z, color, size, vx, vy, vz, life) {
   effects.push({ idx: idx, x: x, y: y, z: z, vx: vx, vy: vy, vz: vz, life: life, size: size });
 }
 // 兼容旧接口：别处若还引用 burstGeometry/burstMaterial 也不会报错
-var _burstGeoCache = null;
-var _burstMatCache = null;
-function burstGeometry() {
+;await __cfYieldIfDue();var _burstGeoCache = null;
+;await __cfYieldIfDue();var _burstMatCache = null;
+;await __cfYieldIfDue();function burstGeometry() {
   if (!_burstGeoCache) _burstGeoCache = new THREE.BoxGeometry(0.08, 0.08, 0.08);
   return _burstGeoCache;
 }
-function burstMaterial(color) {
+;await __cfYieldIfDue();function burstMaterial(color) {
   return new THREE.MeshBasicMaterial({ color: color });   // 已不再被粒子使用（实例色取代）
 }
-function spawnBurst(x, z, color, n, y) {
+;await __cfYieldIfDue();function spawnBurst(x, z, color, n, y) {
   // y 可选：不传则贴地面（按地形高度），传入则用真实高度（楼顶/空中命中用）
   const baseY = (typeof y === 'number') ? y : terrainHeight(x, z) + 0.9;
   const cap = effectCap();
@@ -21391,10 +21402,10 @@ function spawnBurst(x, z, color, n, y) {
 // 用户："明显增大火箭筒末尾爆炸的效果、还有车辆被打爆的效果"。
 // 粒子（spawnBurst）只能做小碎片，这里补两样真正"大"的东西：
 //   ① 会膨胀变大的加色火球  ② 贴地扩散的冲击波圆环。
-const _fireballs = [];
-const _fbGeo = new THREE.SphereGeometry(1, 10, 8);
-const _ringGeo = new THREE.RingGeometry(0.72, 1, 24);
-function spawnFireball(x, y, z, r0, r1, dur, color) {
+;await __cfYieldIfDue();const _fireballs = [];
+;await __cfYieldIfDue();const _fbGeo = new THREE.SphereGeometry(1, 10, 8);
+;await __cfYieldIfDue();const _ringGeo = new THREE.RingGeometry(0.72, 1, 24);
+;await __cfYieldIfDue();function spawnFireball(x, y, z, r0, r1, dur, color) {
   // 【fix607·性能】手机端火球 22→12：加色半透明大球是纯填充率开销，叠多了直接压垮 GPU。
   const cap = isMobile ? ((typeof invasionActive !== 'undefined' && invasionActive) ? 8 : 12) : 30;   // 【fix633】战斗中再降：加色半透明大球叠画是填充率大户
   if (_fireballs.length >= cap) { const o = _fireballs.shift(); scene.remove(o.m); o.m.material.dispose(); }
@@ -21404,7 +21415,7 @@ const mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opaci
   scene.add(m);
   _fireballs.push({ m: m, t: 0, dur: dur, r0: r0, r1: r1, ring: false });
 }
-function spawnShockRing(x, y, z, r0, r1, dur, color) {
+;await __cfYieldIfDue();function spawnShockRing(x, y, z, r0, r1, dur, color) {
   // 【fix607·性能】手机端冲击波环 14→8：大面积双面加色贴地圆环，填充率同样很贵。
   const cap = isMobile ? ((typeof invasionActive !== 'undefined' && invasionActive) ? 5 : 8) : 18;   // 【fix633】战斗中再降：大面积加色贴地圆环填充率很贵
   if (_fireballs.length >= cap) { const o = _fireballs.shift(); scene.remove(o.m); o.m.material.dispose(); }
@@ -21415,7 +21426,7 @@ const mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opaci
   scene.add(m);
   _fireballs.push({ m: m, t: 0, dur: dur, r0: r0, r1: r1, ring: true });
 }
-function updateFireballs(dt) {
+;await __cfYieldIfDue();function updateFireballs(dt) {
   for (let i = _fireballs.length - 1; i >= 0; i--) {
     const f = _fireballs[i]; f.t += dt;
     const k = Math.min(1, f.t / f.dur);
@@ -21427,7 +21438,7 @@ f.m.material.opacity = (f.ring ? 0.62 : 0.82) * (1 - k * k);
   }
 }
 
-function updateEffects(dt) {
+;await __cfYieldIfDue();function updateEffects(dt) {
   if (!_fxInst) return;
   let dirty = false;
   for (let i = effects.length - 1; i >= 0; i--) {
@@ -21459,15 +21470,15 @@ function updateEffects(dt) {
 // 几何体全局共用一份；材质每环独立（要逐帧改 opacity 做淡入淡出）——环数只有 5 个，
 // 而且只在升级那一瞬间创建，开销可以忽略。
 // 按项目惯例用 var + 惰性初始化：避免任何"先使用、后定义"踩到 const 的 TDZ。
-var _lvlRingGeo = null;
-function levelRingGeometry() {
+;await __cfYieldIfDue();var _lvlRingGeo = null;
+;await __cfYieldIfDue();function levelRingGeometry() {
   if (!_lvlRingGeo) _lvlRingGeo = new THREE.TorusGeometry(0.62, 0.055, 6, 22);
   return _lvlRingGeo;
 }
-var levelFx = [];
-const LEVEL_FX_RINGS = 5;
-const LEVEL_FX_LIFE = 1.15;
-function spawnLevelUpFx(x, z, y) {
+;await __cfYieldIfDue();var levelFx = [];
+;await __cfYieldIfDue();const LEVEL_FX_RINGS = 5;
+;await __cfYieldIfDue();const LEVEL_FX_LIFE = 1.15;
+;await __cfYieldIfDue();function spawnLevelUpFx(x, z, y) {
   const baseY = (typeof y === 'number' ? y : 0) + 0.12;
   for (let i = 0; i < LEVEL_FX_RINGS; i++) {
     const mat = new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
@@ -21479,7 +21490,7 @@ function spawnLevelUpFx(x, z, y) {
     levelFx.push({ m, mat, t: -i * 0.13, life: LEVEL_FX_LIFE, rise: 1.35 + i * 0.08, sc: 0.9 + i * 0.09 });
   }
 }
-function updateLevelFx(dt) {
+;await __cfYieldIfDue();function updateLevelFx(dt) {
   for (let i = levelFx.length - 1; i >= 0; i--) {
     const f = levelFx[i];
     f.t += dt;
@@ -21495,15 +21506,15 @@ function updateLevelFx(dt) {
 }
 
 // ========== 车辆损毁：冒烟 → 浓烟 → 爆炸（耐久更高） ==========
-const smokes = [];
+;await __cfYieldIfDue();const smokes = [];
 // 【fix567】烟雾也改成对象池：原来每颗烟都 new Mesh + new Material（受损车烟还会 .clone()），
 // 到期再 scene.remove + material.dispose()。枪战/烧车时每秒几十颗，材质反复创建销毁 =
 // GPU 程序缓存抖动 + GC 停顿，手机上就是"一打起来就卡一下、久了闪退"。
 // 现在预建固定数量的 mesh 常驻场景（不可见时完全不参与渲染），只改 position/opacity/geometry 引用。
 // 分成「普通混合」和「加色混合」两个子池 —— 切换 material.blending 会触发 shader 重编译，
 // 所以按用途分池，绝不中途改 blending。
-var _smokePoolN = [], _smokePoolA = [];
-function _makeSmokeSlot(additive) {
+;await __cfYieldIfDue();var _smokePoolN = [], _smokePoolA = [];
+;await __cfYieldIfDue();function _makeSmokeSlot(additive) {
   const mat = new THREE.MeshBasicMaterial({
     color: 0x5a5a5a, transparent: true, opacity: 0.4, depthWrite: false,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending
@@ -21513,7 +21524,7 @@ function _makeSmokeSlot(additive) {
   scene.add(m);
   return { m: m, busy: false };
 }
-function smokePoolEnsure() {
+;await __cfYieldIfDue();function smokePoolEnsure() {
   if (_smokePoolN.length) return;
   const cap = smokeCap();
   const nAdd = Math.max(4, Math.round(cap * 0.25));
@@ -21521,7 +21532,7 @@ function smokePoolEnsure() {
   for (let i = 0; i < nAdd; i++) _smokePoolA.push(_makeSmokeSlot(true));
 }
 // 取一颗空闲粒子；全忙就返回 null（宁可这一帧少画一颗，也绝不新建对象）
-function smokeTake(geo, colorHex, op, additive) {
+;await __cfYieldIfDue();function smokeTake(geo, colorHex, op, additive) {
   smokePoolEnsure();
   const pool = additive ? _smokePoolA : _smokePoolN;
   for (let i = 0; i < pool.length; i++) {
@@ -21538,7 +21549,7 @@ function smokeTake(geo, colorHex, op, additive) {
   }
   return null;
 }
-function smokeRelease(s) {
+;await __cfYieldIfDue();function smokeRelease(s) {
   if (!s || !s.m) return;
   s.m.visible = false;
   s.m.scale.setScalar(1);
@@ -21547,8 +21558,8 @@ function smokeRelease(s) {
 }
 // 【性能】烟雾几何体全局复用（只有大/小两种）；材质必须每颗独立 —— updateSmokes 会逐帧改 opacity。
 // 同样用 var + 惰性初始化，避免 emitSmoke 在声明行之前被调用时踩 TDZ。
-var _smokeGeoHeavyCache = null, _smokeGeoLightCache = null;
-function smokeGeometry(heavy) {
+;await __cfYieldIfDue();var _smokeGeoHeavyCache = null, _smokeGeoLightCache = null;
+;await __cfYieldIfDue();function smokeGeometry(heavy) {
   if (heavy) {
     if (!_smokeGeoHeavyCache) _smokeGeoHeavyCache = new THREE.SphereGeometry(0.28, 6, 5);
     return _smokeGeoHeavyCache;
@@ -21556,7 +21567,7 @@ function smokeGeometry(heavy) {
   if (!_smokeGeoLightCache) _smokeGeoLightCache = new THREE.SphereGeometry(0.22, 6, 5);
   return _smokeGeoLightCache;
 }
-function smokeCap() {
+;await __cfYieldIfDue();function smokeCap() {
   const e = perfEco();
   if (e >= 3) return 14;      // 低画质：烟少量意思到，不再几十片半透明片叠屏
   if (e >= 2) return 24;
@@ -21564,7 +21575,7 @@ function smokeCap() {
 }   // 同屏烟雾上限（车辆受损会持续冒烟，不封顶会越积越多）
 // 【2026-10-20·fix28】手机 60→40：每颗烟都是独立半透明球（一次 draw call + 一份填充率），
 // 手机上 40 颗已经够表达"车在冒烟"，再多纯属白烧 GPU。
-function emitSmoke(x, y, z, heavy) {
+;await __cfYieldIfDue();function emitSmoke(x, y, z, heavy) {
   const cap = smokeCap();
   if (smokes.length >= cap) {
     const old = smokes.shift();
@@ -21579,15 +21590,15 @@ function emitSmoke(x, y, z, heavy) {
 // 受损车辆专用特效：原来用的 emitSmoke 粒子只有 0.22 半径、深灰色，基本看不见，
 // 所以"车一直冒烟"看着像没生效。这里用更大更亮的气团 + 更大的橙色火花。
 // 【perf21】几何体/材质全局复用，并受 smokeCap 上限约束，避免多车同时损毁时无限创建 GPU buffer。
-const _dmgSmokeGeo = new THREE.SphereGeometry(0.5, 7, 6);
-var _dmgSmokeMatCache = null;
-function dmgSmokeMaterial(col) {
+;await __cfYieldIfDue();const _dmgSmokeGeo = new THREE.SphereGeometry(0.5, 7, 6);
+;await __cfYieldIfDue();var _dmgSmokeMatCache = null;
+;await __cfYieldIfDue();function dmgSmokeMaterial(col) {
   if (!_dmgSmokeMatCache) _dmgSmokeMatCache = new Map();
   var m = _dmgSmokeMatCache.get(col);
   if (!m) { m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 1, depthWrite: false }); _dmgSmokeMatCache.set(col, m); }
   return m;
 }
-function emitDamageSmoke(x, y, z, stage) {
+;await __cfYieldIfDue();function emitDamageSmoke(x, y, z, stage) {
   const cap = smokeCap();
   const n = stage >= 3 ? 3 : (stage === 2 ? 2 : 1);
   for (let i = 0; i < n; i++) {
@@ -21603,13 +21614,13 @@ function emitDamageSmoke(x, y, z, stage) {
     smokes.push({ m, vx: (Math.random() - 0.5) * 0.9, vy: 2.2 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 0.9, life: life, maxLife: life, op: op, grow: stage >= 2 ? 1.5 : 1.2 });
   }
 }
-var _sparkGeoCache = null, _sparkMatHotCache = null, _sparkMatCoolCache = null;
-function sparkGeometry() { if (!_sparkGeoCache) _sparkGeoCache = new THREE.BoxGeometry(0.17, 0.17, 0.17); return _sparkGeoCache; }
-function sparkMaterial(hot) {
+;await __cfYieldIfDue();var _sparkGeoCache = null, _sparkMatHotCache = null, _sparkMatCoolCache = null;
+;await __cfYieldIfDue();function sparkGeometry() { if (!_sparkGeoCache) _sparkGeoCache = new THREE.BoxGeometry(0.17, 0.17, 0.17); return _sparkGeoCache; }
+;await __cfYieldIfDue();function sparkMaterial(hot) {
   if (hot) { if (!_sparkMatHotCache) _sparkMatHotCache = new THREE.MeshBasicMaterial({ color: 0xfff2a8 }); return _sparkMatHotCache; }
   if (!_sparkMatCoolCache) _sparkMatCoolCache = new THREE.MeshBasicMaterial({ color: 0xffa72e }); return _sparkMatCoolCache;
 }
-function emitSpark(x, y, z, n, hot) {
+;await __cfYieldIfDue();function emitSpark(x, y, z, n, hot) {
   const cap = effectCap();
   // 【fix40 加固】原来循环次数直接用 n，没有像 spawnBurst 那样先 min(n, cap) 归一。
   // 万一日后有人传个很大的 n（比如 200），这一个调用就会把 effects 里所有旧粒子
@@ -21621,7 +21632,7 @@ function emitSpark(x, y, z, n, hot) {
     fxPush(x, y, z, color, 0.18, Math.cos(a) * sp, 2.6 + Math.random() * 3.4, Math.sin(a) * sp, 0.5 + Math.random() * 0.4);
   }
 }
-function updateSmokes(dt) {
+;await __cfYieldIfDue();function updateSmokes(dt) {
   for (let i = smokes.length - 1; i >= 0; i--) {
     const s = smokes[i];
     s.life -= dt;
@@ -21634,14 +21645,14 @@ function updateSmokes(dt) {
 }
 // 【fix40】释放一颗烟/火/扬尘粒子。
 // 【fix567】现在改为"归还对象池"：几何体与材质都是池里预建好的，不再 dispose（dispose 会把池搞坏）。
-function disposeSmokeParticle(s) { smokeRelease(s); }
-let _stepDustCd = 0;
-var _dustGeoCache = null;   // 脚下扬尘：几何体复用（var + 惰性，避免 TDZ）
-function dustGeometry() {
+;await __cfYieldIfDue();function disposeSmokeParticle(s) { smokeRelease(s); }
+;await __cfYieldIfDue();let _stepDustCd = 0;
+;await __cfYieldIfDue();var _dustGeoCache = null;   // 脚下扬尘：几何体复用（var + 惰性，避免 TDZ）
+;await __cfYieldIfDue();function dustGeometry() {
   if (!_dustGeoCache) _dustGeoCache = new THREE.SphereGeometry(0.16, 6, 5);
   return _dustGeoCache;
 }
-function emitDust(x, z) {
+;await __cfYieldIfDue();function emitDust(x, z) {
   const cap = smokeCap();
   if (smokes.length >= cap) {
     const old = smokes.shift();
@@ -21653,8 +21664,8 @@ function emitDust(x, z) {
   const a = Math.random() * Math.PI * 2;
   smokes.push({ m, vx: Math.cos(a) * 0.35, vy: 0.5 + Math.random() * 0.4, vz: Math.sin(a) * 0.35, life: 0.5, maxLife: 0.5, op: 0.5, grow: 2.4 });
 }
-const wrecks = [];   // 爆炸后的车辆残骸（变黑 + 实体，存在一段时间）
-function blackenGroup(g) {
+;await __cfYieldIfDue();const wrecks = [];   // 爆炸后的车辆残骸（变黑 + 实体，存在一段时间）
+;await __cfYieldIfDue();function blackenGroup(g) {
   // 车身材质是全局共享的（carPaint 按颜色缓存，CAR_MAT 更是所有车共用一套），
   // 所以这里必须 clone 一份再改黑：直接改原材质会把世界里同颜色的车一起变黑。
   g.traverse(o => {
@@ -21672,7 +21683,7 @@ function blackenGroup(g) {
   });
 }
 // 残骸消失时只释放自己 clone 出来的材质，绝不能碰共享的那份
-function disposeWreckMats(g) {
+;await __cfYieldIfDue();function disposeWreckMats(g) {
   g.traverse(o => {
     if (!o.isMesh) return;
     const arr = Array.isArray(o.material) ? o.material : [o.material];
@@ -21682,7 +21693,7 @@ function disposeWreckMats(g) {
 // 爆炸通用伤害：爆心 killR 内直接炸死（killResident/killCop 会掉金币和子弹），
 // 外圈按 dmgAt 炸伤并倒地，同时把人炸飞一段距离。
 // 所有爆炸（车辆 / 油桶 / 火箭筒 / 坦克炮弹）都走这一个入口，避免各处逻辑不一致。
-function blastPeople(x, z, R, dmgAt, killR, vh, oy, by) {
+;await __cfYieldIfDue();function blastPeople(x, z, R, dmgAt, killR, vh, oy, by) {
   // vh 有值时按立体范围判定（坦克炮弹用）：以前只看平面距离，爆点上下完全打不到东西
   const knock = o => {
     const dx = o.x - x, dz = o.z - z, d = Math.hypot(dx, dz) || 0.001;
@@ -21725,7 +21736,7 @@ function blastPeople(x, z, R, dmgAt, killR, vh, oy, by) {
     knock(c);
   }
 }
-function applyExplosionDamage(v) {
+;await __cfYieldIfDue();function applyExplosionDamage(v) {
   const R = 8;   // 伤害半径
   const dmgAt = d => Math.max(0, Math.round(160 * (1 - d / R)));   // 中心 42，由近及远递减到 0   // 【fix216】42→160：原来炸不死人（NPC 血量比 42 高），只会倒地僵直 1 秒
   // 玩家（即使不在车里也受伤）
@@ -21739,7 +21750,7 @@ function applyExplosionDamage(v) {
   const KILL_R = 4.2;
   blastPeople(v.x, v.z, R, dmgAt, KILL_R, 0, 0, (v.isTank ? 'tank' : (v.isHelicopter ? 'heli' : 'car')));
 }
-function explodeCar(v) {
+;await __cfYieldIfDue();function explodeCar(v) {
   if (!v || isBicycle(v)) return;   // 自行车永不爆炸
   if (invFriendlyVehicle(v)) return;   // 【fix640】战场友军载具永不炸（燃烧/撞击等旁路）
   // 炸车是重大公共事件：加通缉星、警察立刻来追
@@ -21795,7 +21806,7 @@ spawnShockRing(v.x, _wy, v.z, 1.2, 11, 0.55, 0xffc45a);
 //        mesh 却已不在场景里，就变成"悬空载具"，正是用户报的
 //        「直升机飞到新城市放下后就不归位了」。militaryRespawn 只在 explodeCar 触发，
 //        被这里删除时并不会重生，所以必须显式跳过。
-function updatePlayerUsedCarDespawn() {
+;await __cfYieldIfDue();function updatePlayerUsedCarDespawn() {
   const now = worldDay + worldTime;
   for (let i = cars.length - 1; i >= 0; i--) {
     const v = cars[i];
@@ -21813,7 +21824,7 @@ function updatePlayerUsedCarDespawn() {
     const pi = policeCars.indexOf(v); if (pi >= 0) policeCars.splice(pi, 1);   // 警车被玩家开过也一并清
   }
 }
-function updateWrecks(dt) {
+;await __cfYieldIfDue();function updateWrecks(dt) {
   for (let i = wrecks.length - 1; i >= 0; i--) {
     const w = wrecks[i];
     w.wreckT -= dt;
@@ -21831,31 +21842,31 @@ function updateWrecks(dt) {
     if (w.wreckT <= 0) { disposeWreckMats(w.group); scene.remove(w.group); wrecks.splice(i, 1); }
   }
 }
-const CAR_COLLIDE_DMG = 0.5;   // 汽车被碰撞的受损（原为 1，按要求减半）
-const CAR_HIT_DMG = 1.2;      // 刀/子弹打到车 = 碰撞伤害的一半（可打冒烟/打爆）
+;await __cfYieldIfDue();const CAR_COLLIDE_DMG = 0.5;   // 汽车被碰撞的受损（原为 1，按要求减半）
+;await __cfYieldIfDue();const CAR_HIT_DMG = 1.2;      // 刀/子弹打到车 = 碰撞伤害的一半（可打冒烟/打爆）
 // 统一耐久取值：NPC 车以前不带 durability，damageCar/damageStageOf 里 `|| 15` 兜底，
 // 于是 CAR_SHOP 里调高的耐久对满街的交通车/警车完全不生效（还是 15 点，一碰就坏）。
-function carDurability(v) {
+;await __cfYieldIfDue();function carDurability(v) {
   if (v && typeof v.durability === 'number' && v.durability > 0) return v.durability;
   const spec = (v && v.saveKind) ? CAR_SHOP[v.saveKind] : null;
   return (spec && spec.durability) || 27;   // 27 = 轿车调高后的耐久
 }
 // 装甲载具（直升机/坦克）HUD 顶栏的耐久文本，例如「耐久 78/90」。
-function armorDurText(v) {
+;await __cfYieldIfDue();function armorDurText(v) {
   const full = Math.round(carDurability(v));
   const left = Math.max(0, Math.round(full - ((v && v.damage) || 0)));
   return '耐久 ' + left + '/' + full;
 }
 // 自行车没有耐久值：不损耗、不冒烟、不爆炸。carKey 有 'bike'（车库初始）和 'bicycle'（商店买）两种写法，
 // 统一识别，避免商店买的自行车还能被打爆。
-function isBicycle(v) {
+;await __cfYieldIfDue();function isBicycle(v) {
   return !!(v && (v.carKey === 'bike' || v.carKey === 'bicycle' || v.saveKind === 'bicycle'));
 }
 // 【fix620·2026-12-03·用户："这个时候玩家不能对警车还有军方飞机坦克造成伤害"】
 // 入侵战场里警车/军方直升机/军方坦克是来助阵的友军；玩家子弹、火箭、坦克炮、踢击
 // 都不该再把它们打爆。这里只保护"友军载具"，玩家自己开的车（v===currentCar）不在此列。
-var _friendlyHitHintT = 0;
-function invFriendlyVehicle(v) {
+;await __cfYieldIfDue();var _friendlyHitHintT = 0;
+;await __cfYieldIfDue();function invFriendlyVehicle(v) {
   if (!invasionActive || !v) return false;
   if (v === currentCar) return false;
   // 所有警车（战场增援 _invPoliceCar、警局门口 isParkedCop、普通通缉警车 _isCop）都算友军。
@@ -21867,13 +21878,13 @@ function invFriendlyVehicle(v) {
   if (typeof milTankEscorts !== 'undefined' && milTankEscorts.indexOf(v) >= 0) return true;
   return false;
 }
-function invFriendlyHitHint() {
+;await __cfYieldIfDue();function invFriendlyHitHint() {
   const now = performance.now();
   if (now - _friendlyHitHintT < 2000) return;
   _friendlyHitHintT = now;
   try { setHint('这是友军载具，不能攻击'); } catch (e) {}
 }
-function damageCar(v, n, showText) {
+;await __cfYieldIfDue();function damageCar(v, n, showText) {
   if (v.exploded) return;
   if (isBicycle(v)) return;   // 自行车没有耐久：不损耗、不冒烟、不爆炸
   // 【fix640】入口统一兜底：火箭/手雷 AOE、坦克炮、万花筒等路径会绕过射击判定直接调 damageCar，
@@ -21899,21 +21910,21 @@ function damageCar(v, n, showText) {
 }
 // 子弹穿透车身的概率。原先只有使用处、没有 const 声明，CAR_PIERCE_CHANCE === undefined，
 // 而 Math.random() < undefined 恒为 false —— 也就是躲在车里完全免疫 NPC/警察的子弹。
-const CAR_PIERCE_CHANCE = 0.25;
+;await __cfYieldIfDue();const CAR_PIERCE_CHANCE = 0.25;
 // 各类枪打中车身的耐久损耗。原来固定 0.35：轿车 15 耐久要挨 43 枪（约 1 分钟），
 // 跟无敌没区别，所以按枪种折算，步枪/霰弹枪才能真的把车打坏。
-const CAR_BULLET_DMG = { fist: 0, pistol: 0.45, revolver: 0.45, shotgun: 1.3, smg: 0.6, rifle: 0.8, ak47: 0.95, sniper: 1.7, rpg: 4 };
+;await __cfYieldIfDue();const CAR_BULLET_DMG = { fist: 0, pistol: 0.45, revolver: 0.45, shotgun: 1.3, smg: 0.6, rifle: 0.8, ak47: 0.95, sniper: 1.7, rpg: 4 };
 // 坦克碾压：原来碰一下就 explodeCar（一辆车都扛不住），现在改成双方都掉耐久。
-const CAR_TANK_CRUSH_DMG = 11;   // 被坦克碾压的车每次掉多少耐久
-const CAR_TANK_SELF_DMG = 7;    // 坦克自己每次碾压掉多少耐久（很重，压一辆车代价不小）
+;await __cfYieldIfDue();const CAR_TANK_CRUSH_DMG = 11;   // 被坦克碾压的车每次掉多少耐久
+;await __cfYieldIfDue();const CAR_TANK_SELF_DMG = 7;    // 坦克自己每次碾压掉多少耐久（很重，压一辆车代价不小）
 // 【fix595】用户："只有异族入侵的敌人的子弹轨迹能是红色，警察和npc不能。"
 // fix586 给所有 npcShotPlayer 都补了红色弹道，导致普通路人/城管/警察打玩家也红。
 // 现在按攻击者判断：invader / 敌方火力点 / 异族载具才 red，其余恢复普通黄色弹道。
-var _lastHostileTracer = { x: null, z: null, t: 0 };
-function invHostileShooter(u) {
+;await __cfYieldIfDue();var _lastHostileTracer = { x: null, z: null, t: 0 };
+;await __cfYieldIfDue();function invHostileShooter(u) {
   return !!(u && (u.isInvader || u.isInvEnemy || u.isAlien || (u.veh && u.veh.isAlien)));
 }
-function npcShotPlayer(dmg, fromX, fromZ, gun, fromCop, fromUnit) {
+;await __cfYieldIfDue();function npcShotPlayer(dmg, fromX, fromZ, gun, fromCop, fromUnit) {
   // 【fix580】入侵期间城管/士兵的子弹一律不落到玩家身上（外敌不传 fromUnit，不受影响）
   if (invAllyAttacker(fromUnit)) return;
   // 近战没有弹道；远程补一条曳光弹，颜色按射手阵营决定。
@@ -21959,9 +21970,9 @@ function npcShotPlayer(dmg, fromX, fromZ, gun, fromCop, fromUnit) {
 
 // 车辆燃烧：外观随"起火后经过的时间"从冒烟走到明火，
 // 但不会自己烧到爆 —— 炸不炸只看你后来还打了几枪。
-const FIRE_SMOKE_AT = 2, FIRE_FLARE_AT = 4, FIRE_FLAME_AT = 8;   // 外观阶段（起火后秒数）
-const FIRE_BOOM_AT = 15;                                         // 挨满多少次火才炸
-function igniteVehicle(v, amt) {
+;await __cfYieldIfDue();const FIRE_SMOKE_AT = 2, FIRE_FLARE_AT = 4, FIRE_FLAME_AT = 8;   // 外观阶段（起火后秒数）
+;await __cfYieldIfDue();const FIRE_BOOM_AT = 15;                                         // 挨满多少次火才炸
+;await __cfYieldIfDue();function igniteVehicle(v, amt) {
   if (!v || v.exploded) return;
   if (isBicycle(v)) return;            // 自行车不烧不爆（没有耐久值）
   // 装甲载具（直升机/坦克）不会自燃：它们的爆炸只有一条路 —— 耐久被打空（见 damageCar）。
@@ -21976,13 +21987,13 @@ function igniteVehicle(v, amt) {
 }
 // 受损车顶的明火苗：2 档以上才有，一闪一闪最显眼
 // 【perf21】复用几何体/材质，并受 smokeCap 上限约束。
-var _fireGeoCache = null, _fireMatCache = null;
-function fireGeometry() { if (!_fireGeoCache) _fireGeoCache = new THREE.SphereGeometry(0.17, 6, 5); return _fireGeoCache; }
-function fireMaterial() {
+;await __cfYieldIfDue();var _fireGeoCache = null, _fireMatCache = null;
+;await __cfYieldIfDue();function fireGeometry() { if (!_fireGeoCache) _fireGeoCache = new THREE.SphereGeometry(0.17, 6, 5); return _fireGeoCache; }
+;await __cfYieldIfDue();function fireMaterial() {
   if (!_fireMatCache) _fireMatCache = new THREE.MeshBasicMaterial({ color: 0xff6a12, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending });
   return _fireMatCache;
 }
-function emitDamageFire(x, y, z, n) {
+;await __cfYieldIfDue();function emitDamageFire(x, y, z, n) {
   const cap = smokeCap();
   for (let i = 0; i < (n || 2); i++) {
     if (smokes.length >= cap) { const old = smokes.shift(); if (old) smokeRelease(old); }
@@ -21993,7 +22004,7 @@ function emitDamageFire(x, y, z, n) {
   }
 }
 // 烟/火必须从车顶冒：车身是不透明的，冒在车身内部等于什么都看不见
-function damageRoofY(v) {
+;await __cfYieldIfDue();function damageRoofY(v) {
   const gy = (v.group && v.group.position) ? v.group.position.y : 0;
   return gy + 0.95 + (v.rideH || 0.55) * 1.1;
 }
@@ -22002,15 +22013,15 @@ function damageRoofY(v) {
 // 【fix15 用户报"车辆损耗之后不冒火花/不冒烟"】原来 18% 才冒烟：普通轿车耐久 27，要挨够约 4.9 点
 // 损伤（刮擦每次 0.5、撞击 1.2）才开始冒烟，玩家没耐心撞那么多下 → 看着像"损耗了却啥也没有"。
 // 调低到 10%（约 2.7 点损伤）后，撞几下就能看到烟和火花。
-const CAR_SMOKE_AT = 0.10, CAR_SMOKE_HEAVY_AT = 0.45, CAR_WRECK_AT = 0.75;
-function damageStageOf(v) {
+;await __cfYieldIfDue();const CAR_SMOKE_AT = 0.10, CAR_SMOKE_HEAVY_AT = 0.45, CAR_WRECK_AT = 0.75;
+;await __cfYieldIfDue();function damageStageOf(v) {
   const p = (v.damage || 0) / carDurability(v);
   // 之前是 `if (d < 1) return 0`：掉 1 点耐久就进 1 档，1 档立刻持续冒烟+明火苗，
   // 于是擦一下车就冒烟冒 14 秒。现在冒烟跟"损毁到什么程度"挂钩，跟"有没有被碰"无关。
   if (p < CAR_SMOKE_AT) return 0;           // 轻微刮蹭：只有零星火花，不冒烟
   return p >= CAR_WRECK_AT ? 3 : (p >= CAR_SMOKE_HEAVY_AT ? 2 : 1);
 }
-function damageStageFx(v, dt) {
+;await __cfYieldIfDue();function damageStageFx(v, dt) {
   const st = damageStageOf(v);
   if (!st || v.exploded) return;
   v._dmgT = (v._dmgT || 0) + dt;
@@ -22028,13 +22039,13 @@ function damageStageFx(v, dt) {
 }
 // 受损车自动清场：冒烟的车一直停在路上会堵交通，所以掉耐久一段时间后直接"拖走"。
 // 玩家自己开的那辆不消失（凭空消失会让人以为游戏出 bug），改成自动修好。
-const DMG_REPAIR_T = 14;      // 轻微受损（1 档）多久后自动修好，烟自动停
-const DMG_TOW_T = 26;         // 中度以上受损（2/3 档）多久后被拖走
+;await __cfYieldIfDue();const DMG_REPAIR_T = 14;      // 轻微受损（1 档）多久后自动修好，烟自动停
+;await __cfYieldIfDue();const DMG_TOW_T = 26;         // 中度以上受损（2/3 档）多久后被拖走
 // 补车：车流只在开局生成一次（addTraffic），不像警车那样每帧补足数量。
 // 不补的话玩家一路撞车，城市车流会越来越少，最后变成空城。
 // 【fix493】补车要补回"被清掉那辆车所在的城区"：否则新城车被炸/被堵死后
 // 会补一辆主城车，跑一会儿新城又变空街。ncSpawnTrafficCar 是后面的函数声明（hoisted）。
-function respawnTrafficCar(dead) {
+;await __cfYieldIfDue();function respawnTrafficCar(dead) {
   if (dead && dead.ncMax !== undefined && dead.ncMax !== null && typeof ncSpawnTrafficCar === 'function') {
     ncSpawnTrafficCar(1); return;
   }
@@ -22048,7 +22059,7 @@ function respawnTrafficCar(dead) {
   scene.add(v.group);
   traffic.push({ group: v.group, x: lx, z, baseX: lx, baseZ: z, road: 'v', roadIdx: ri, dir, speed: 0, maxSpeed: 10 + Math.random() * 6, radius: v.radius, rideH: v.rideH, topSpeed: v.topSpeed, accel: v.accel, angle: v.group.rotation.y, hasRider: v.hasRider || false, riderDown: false, saveId: 'traffic-' + traffic.length, saveKind: v.saveKind, saveColor: v.saveColor, durability: v.durability });
 }
-function despawnDamagedCar(v) {
+;await __cfYieldIfDue();function despawnDamagedCar(v) {
   if (!v || v.exploded || v.removed) return;
   v.removed = true;
   const wasTraffic = traffic.indexOf(v) >= 0;
@@ -22064,9 +22075,9 @@ function despawnDamagedCar(v) {
 
 // 堵车清理：交通车连续停住很久（不是等红灯，红灯最长约 8 秒）且玩家不在附近，
 // 判定为被障碍/残骸/死锁卡死，直接移除并补一辆新车，避免车流越积越长。
-const STUCK_TRAFFIC_SEC = 15;    // 连续停住这么久算堵死（红灯最长约 8s，留足余量）
-const STUCK_TRAFFIC_DIST = 55;   // 玩家离车超过这个距离才允许清掉，避免在玩家眼前凭空消失
-function despawnStuckTraffic(dt) {
+;await __cfYieldIfDue();const STUCK_TRAFFIC_SEC = 15;    // 连续停住这么久算堵死（红灯最长约 8s，留足余量）
+;await __cfYieldIfDue();const STUCK_TRAFFIC_DIST = 55;   // 玩家离车超过这个距离才允许清掉，避免在玩家眼前凭空消失
+;await __cfYieldIfDue();function despawnStuckTraffic(dt) {
   const px = (state === 'drive' && currentCar) ? currentCar.x : person.position.x;
   const pz = (state === 'drive' && currentCar) ? currentCar.z : person.position.z;
   const toDespawn = [];
@@ -22079,8 +22090,8 @@ function despawnStuckTraffic(dt) {
   for (const t of toDespawn) despawnDamagedCar(t);
 }
 
-const _burnBuf = [];
-function updateBurningVehicles(dt) {
+;await __cfYieldIfDue();const _burnBuf = [];
+;await __cfYieldIfDue();function updateBurningVehicles(dt) {
   // 复制一份再遍历：explodeCar() 会把车从 cars/traffic/policeCars 里 splice 掉，
   // 直接遍历原数组会因下标错位漏掉一辆。复用同一个数组，避免每帧分配。
   _burnBuf.length = 0;
@@ -22149,16 +22160,16 @@ function updateBurningVehicles(dt) {
 //   rocket 火箭筒     → 一颗大橙球，粗拖尾
 // 【perf21】轨迹对象池：原来每发子弹都 new 几何体+材质，大规模枪战会快速耗尽 GPU/触发 GC 卡顿。
 // 现在按枪种缓存几何体/材质， head/halo/beam 和光珠全部复用，并设同屏上限。
-const tracers = [];
-const _trDir = new THREE.Vector3(), _trRight = new THREE.Vector3(), _trUp = new THREE.Vector3(), _trTgt = new THREE.Vector3();
-const TRACER_UP = new THREE.Vector3(0, 1, 0);
+;await __cfYieldIfDue();const tracers = [];
+;await __cfYieldIfDue();const _trDir = new THREE.Vector3(), _trRight = new THREE.Vector3(), _trUp = new THREE.Vector3(), _trTgt = new THREE.Vector3();
+;await __cfYieldIfDue();const TRACER_UP = new THREE.Vector3(0, 1, 0);
 // 【fix607·性能】手机端 60→24：每条 stream 弹道是 head+halo+beam+3~5 颗光珠（约 5~8 次 draw call），
 // 真机枪战时同屏 20+ 条 = 一两百次 draw call，3D 耗时被顶上 21ms（用户实测战斗 16fps）。
 // 上限收到 24 条后最坏情况也只有原来 1/3 的调用量，密集弹幕视觉差异很小（本来就是 0.3s 就消失的曳光）。
-const TRACER_CAP = isMobile ? 16 : 100;           // 【fix633】手机 24→16：每条曳光弹=头+晕+束+珠 多次透明绘制，24 条叠画把 GPU 填充率压到个位数
-const _tracerPools = { single: [], stream: [], rocket: [], __beads: [] };
-var _tracerGeos = null, _tracerMats = null;
-function tracerKind(w) {
+;await __cfYieldIfDue();const TRACER_CAP = isMobile ? 16 : 100;           // 【fix633】手机 24→16：每条曳光弹=头+晕+束+珠 多次透明绘制，24 条叠画把 GPU 填充率压到个位数
+;await __cfYieldIfDue();const _tracerPools = { single: [], stream: [], rocket: [], __beads: [] };
+;await __cfYieldIfDue();var _tracerGeos = null, _tracerMats = null;
+;await __cfYieldIfDue();function tracerKind(w) {
   // 【fix586】敌人打玩家的弹道独立成 hostile：亮红色 + 更粗 + 停留更久，
   // 在沙色战场/明亮天空里也能一眼看出"这一枪是冲我来的"。
   if (typeof w === 'string' && w.indexOf('hostile:') === 0) return 'hostile';
@@ -22169,7 +22180,7 @@ function tracerKind(w) {
   if (w === 'pistol' || w === 'revolver' || w === 'fist') return 'single';
   return 'stream';                       // smg / rifle / ak47 / sniper
 }
-function tracerPalette(kind) {
+;await __cfYieldIfDue();function tracerPalette(kind) {
   // 【fix143】直升机机枪：粗 + 亮（原来是步枪那种细丝，天上打下来几乎看不见）
   // 【fix581】用户："他们的子弹都没有轨迹，没有曳光弹那种效果" —— 原来 stream 只有 0.16s、
   // beamR 0.028，手机上两三帧就没了，看着像瞬发。现在加粗、加亮、延长，并画整段轨迹。
@@ -22179,7 +22190,7 @@ function tracerPalette(kind) {
   if (kind === 'stream') return { head: 0xfff27a, halo: 0xfff6b0, beam: 0xfff088, headSize: 0.078, haloSize: 0.16, beamR: 0.045, op: 0.95, dur: 0.30 };
   return                                    { head: 0xffaa33, halo: 0xffcc44, beam: 0xffaa33, headSize: 0.068, haloSize: 0.14, beamR: 0.036, op: 0.92, dur: 0.22 };
 }
-function tracerMaterials(kind, p) {
+;await __cfYieldIfDue();function tracerMaterials(kind, p) {
   if (!_tracerMats) _tracerMats = {};
   if (!_tracerMats[kind]) {
     _tracerMats[kind] = {
@@ -22190,7 +22201,7 @@ function tracerMaterials(kind, p) {
   }
   return _tracerMats[kind];
 }
-function tracerGeometries(kind, p) {
+;await __cfYieldIfDue();function tracerGeometries(kind, p) {
   if (!_tracerGeos) _tracerGeos = {};
   if (!_tracerGeos[kind]) {
     _tracerGeos[kind] = {
@@ -22201,10 +22212,10 @@ function tracerGeometries(kind, p) {
   }
   return _tracerGeos[kind];
 }
-var _beadGeo = null, _beadMat = null;
-function beadGeometry() { if (!_beadGeo) _beadGeo = new THREE.SphereGeometry(1, 6, 5); return _beadGeo; }
-function beadMaterial() { if (!_beadMat) _beadMat = new THREE.MeshBasicMaterial({ color: 0xfff6b0, transparent: true, opacity: 0.55, depthWrite: false }); return _beadMat; }
-function acquireTracer(kind, p) {
+;await __cfYieldIfDue();var _beadGeo = null, _beadMat = null;
+;await __cfYieldIfDue();function beadGeometry() { if (!_beadGeo) _beadGeo = new THREE.SphereGeometry(1, 6, 5); return _beadGeo; }
+;await __cfYieldIfDue();function beadMaterial() { if (!_beadMat) _beadMat = new THREE.MeshBasicMaterial({ color: 0xfff6b0, transparent: true, opacity: 0.55, depthWrite: false }); return _beadMat; }
+;await __cfYieldIfDue();function acquireTracer(kind, p) {
   // 超上限时强制回收最老的一条，避免无限增长
   while (tracers.length >= TRACER_CAP) {
     const old = tracers.shift();
@@ -22233,7 +22244,7 @@ function acquireTracer(kind, p) {
   }
   return item;
 }
-function releaseTracer(tr) {
+;await __cfYieldIfDue();function releaseTracer(tr) {
   if (!tr) return;
   tr.head.visible = false;
   tr.beam.visible = false;
@@ -22246,7 +22257,7 @@ function releaseTracer(tr) {
   const item = tr._item;
   if (item) _tracerPools[tr.kind || 'single'].push(item);
 }
-function ensureBeads(tr, kind, p, fx, fy, fz) {
+;await __cfYieldIfDue();function ensureBeads(tr, kind, p, fx, fy, fz) {
   if (kind !== 'stream') return;
   // 【fix607·性能】手机端光珠 5→3：每颗光珠是一次独立 draw call，火线视觉几乎无差别。
   const N = isMobile ? 3 : 5;   // 从 7 减到 5，密集枪战时 mesh 数更少，火线视觉差异很小
@@ -22267,7 +22278,7 @@ function ensureBeads(tr, kind, p, fx, fy, fz) {
     tr.beads[i].mesh.scale.setScalar(p.headSize * (1 - i * 0.10));
   }
 }
-function spawnTracer(fx, fy, fz, tx, ty, tz, weaponType, durOverride) {
+;await __cfYieldIfDue();function spawnTracer(fx, fy, fz, tx, ty, tz, weaponType, durOverride) {
   const kind = tracerKind(weaponType);
   const p = tracerPalette(kind);
   if (durOverride && durOverride > 0) p.dur = durOverride;
@@ -22282,7 +22293,7 @@ function spawnTracer(fx, fy, fz, tx, ty, tz, weaponType, durOverride) {
   tracers.push(tr);
 }
 // 霰弹枪：一次喷出一把弹丸，方向在瞄准点周围呈扇形散开
-function spawnShotgunSpread(fx, fy, fz, tx, ty, tz, p) {
+;await __cfYieldIfDue();function spawnShotgunSpread(fx, fy, fz, tx, ty, tz, p) {
   // 【fix607·性能】手机端霰弹曳光 7→4：每颗弹丸 3 次 draw call，一次扣扳机就是 21 次调用。
   const N = isMobile ? 4 : 7, cone = 1.15;               // 张角（米/米距离）
   _trDir.set(tx - fx, ty - fy, tz - fz);
@@ -22311,17 +22322,17 @@ function spawnShotgunSpread(fx, fy, fz, tx, ty, tz, p) {
   }
 }
 // ========== 子弹飞行延迟命中（非自动枪械子弹慢，自动枪械保持快拷） ==========
-const pendingShots = [];
-function bulletTravelTime(w, dist) {
+;await __cfYieldIfDue();const pendingShots = [];
+;await __cfYieldIfDue();function bulletTravelTime(w, dist) {
   const sp = w && w.bulletSpeed ? w.bulletSpeed : 0;
   if (!sp) return 0;
   if (w.auto) return 0;                       // 自动枪械：保持原有快拷手感
   return Math.max(0.06, Math.min(0.85, dist / sp));
 }
-function queueBullet(x, y, z, dur, fn) {
+;await __cfYieldIfDue();function queueBullet(x, y, z, dur, fn) {
   pendingShots.push({ x, y, z, t: 0, dur, fn });
 }
-function updateShots(dt) {
+;await __cfYieldIfDue();function updateShots(dt) {
   for (let i = pendingShots.length - 1; i >= 0; i--) {
     const b = pendingShots[i];
     b.t += dt;
@@ -22331,8 +22342,8 @@ function updateShots(dt) {
     }
   }
 }
-const _tFrom = new THREE.Vector3(0, 1, 0), _tTo = new THREE.Vector3();
-function updateTracers(dt) {
+;await __cfYieldIfDue();const _tFrom = new THREE.Vector3(0, 1, 0), _tTo = new THREE.Vector3();
+;await __cfYieldIfDue();function updateTracers(dt) {
   for (let i = tracers.length - 1; i >= 0; i--) {
     const tr = tracers[i];
     tr.t += dt;
@@ -22376,10 +22387,10 @@ function updateTracers(dt) {
 }
 
 // ========== 音效（Web Audio 合成） ==========
-let audioCtx = null;
-let sfxGain = 1;                       // 远距离音效衰减系数（1=原音量）
-let gameActive = true;                 // 页面隐藏/关闭后置 false，彻底停止发声
-function beep(freq, dur, type, vol, slide) {
+;await __cfYieldIfDue();let audioCtx = null;
+;await __cfYieldIfDue();let sfxGain = 1;                       // 远距离音效衰减系数（1=原音量）
+;await __cfYieldIfDue();let gameActive = true;                 // 页面隐藏/关闭后置 false，彻底停止发声
+;await __cfYieldIfDue();function beep(freq, dur, type, vol, slide) {
   if (!gameActive) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -22397,8 +22408,8 @@ function beep(freq, dur, type, vol, slide) {
 // 【fix567】噪声缓冲复用：原来每声枪响都 createBuffer + 逐样本填随机数（0.04s×44100≈1764 次循环），
 // 枪战时每秒上百次 = 反复分配 AudioBuffer + GC。现在只生成一段 1 秒的白噪声常驻，
 // 每次播放用 start(when, offset, dur) 随机截一段 —— 听感一样，成本几乎为零。
-var _noiseBuf = null;
-function noiseBuffer() {
+;await __cfYieldIfDue();var _noiseBuf = null;
+;await __cfYieldIfDue();function noiseBuffer() {
   if (_noiseBuf) return _noiseBuf;
   const sr = audioCtx.sampleRate;
   const n = Math.floor(sr * 1.0);
@@ -22408,7 +22419,7 @@ function noiseBuffer() {
   _noiseBuf = buf;
   return buf;
 }
-function noiseBurst(dur, vol) {
+;await __cfYieldIfDue();function noiseBurst(dur, vol) {
   if (!gameActive) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -22425,7 +22436,7 @@ function noiseBurst(dur, vol) {
     src.stop(t0 + dur + 0.02);
   } catch (e) {}
 }
-function sfx(name) {
+;await __cfYieldIfDue();function sfx(name) {
   if (name === 'punch') { beep(150, 0.06, 'square', 0.28, 50); beep(80, 0.1, 'sawtooth', 0.22, 35); noiseBurst(0.05, 0.15); }
   else if (name === 'swing') { beep(350, 0.07, 'triangle', 0.12, 250); beep(180, 0.05, 'sawtooth', 0.08, 100); }
   else if (name === 'shoot') { beep(800, 0.08, 'sawtooth', 0.3, 120); beep(1400, 0.04, 'square', 0.18, 600); noiseBurst(0.04, 0.2); beep(200, 0.06, 'triangle', 0.15, 80); }
@@ -22467,9 +22478,9 @@ function sfx(name) {
 // 做法：锯齿波主音 + 正弦高八度副音，被一个 0.8Hz 的 LFO 在 620~1000Hz 之间来回扫，
 // 就是标准的"呜——哇——"两音警笛。副音负责"远处也听得到"，低通滤波削掉刺耳毛刺。
 // 玩家反馈"警车来的时候没有警笛声"—— 这就是补的那个缺口。
-let sirenNodes = null, sirenTargetVol = 0, sirenVolNow = 0;
-let sirenDoppler = 1;   // 多普勒音调因子（1 = 原调；>1 接近中音调变高，<1 远离中变低）
-function startSirenAudio() {
+;await __cfYieldIfDue();let sirenNodes = null, sirenTargetVol = 0, sirenVolNow = 0;
+;await __cfYieldIfDue();let sirenDoppler = 1;   // 多普勒音调因子（1 = 原调；>1 接近中音调变高，<1 远离中变低）
+;await __cfYieldIfDue();function startSirenAudio() {
   if (sirenNodes || !gameActive) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -22491,12 +22502,12 @@ function startSirenAudio() {
     sirenNodes = { osc: osc, osc2: osc2, lfo: lfo, master: master };
   } catch (e) { sirenNodes = null; }
 }
-function stopSirenAudio() {
+;await __cfYieldIfDue();function stopSirenAudio() {
   if (!sirenNodes) return;
   try { sirenNodes.osc.stop(); sirenNodes.osc2.stop(); sirenNodes.lfo.stop(); sirenNodes.master.disconnect(); } catch (e) {}
   sirenNodes = null; sirenVolNow = 0;
 }
-function updateSiren(dt) {
+;await __cfYieldIfDue();function updateSiren(dt) {
   const px = playerWorldX(), pz = playerWorldZ();
   if (!isFinite(px) || !isFinite(pz)) return;
   // 【2026-10-13 用户要求】"警察从警车上下来的那辆警车，之后就不会再有警笛声了；
@@ -22559,12 +22570,12 @@ function updateSiren(dt) {
 }
 
 // ---- 持续循环音效（直升机旋翼 / 坦克发动机轰鸣）----
-let loopAudio = null;   // 存一个 stop() 函数（闭包），null 表示当前没有循环音效在播
-function stopLoopAudio() {
+;await __cfYieldIfDue();let loopAudio = null;   // 存一个 stop() 函数（闭包），null 表示当前没有循环音效在播
+;await __cfYieldIfDue();function stopLoopAudio() {
   if (loopAudio) { const fn = loopAudio; loopAudio = null; try { fn(); } catch (e) {} }
 }
 // 一段可循环的白噪声（作"空气/机械轰鸣"的底音）
-function loopNoise(dur) {
+;await __cfYieldIfDue();function loopNoise(dur) {
   const n = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
   const buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
   const d = buf.getChannelData(0);
@@ -22573,7 +22584,7 @@ function loopNoise(dur) {
   return src;
 }
 // 通用循环音效：低通噪声(轰鸣底音) + 低频引擎波 + 可选 LFO(桨叶拍打/怠速突突)
-function buildLoop(opts) {
+;await __cfYieldIfDue();function buildLoop(opts) {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const master = audioCtx.createGain();
@@ -22612,12 +22623,12 @@ function buildLoop(opts) {
     } catch (e) {}
   };
 }
-function startHeliRotor() {
+;await __cfYieldIfDue();function startHeliRotor() {
   stopLoopAudio();
   if (!gameActive) return;
   try { loopAudio = buildLoop({ noiseDur: 1.1, noiseCut: 460, noiseGain: 0.5, engType: 'sawtooth', engFreq: 48, engCut: 190, engGain: 0.2, lfoFreq: 9, lfoGain: 0.32, vol: 0.36 }); } catch (e) {}
 }
-function startTankEngine() {
+;await __cfYieldIfDue();function startTankEngine() {
   stopLoopAudio();
   if (!gameActive) return;
   try { loopAudio = buildLoop({ noiseDur: 1.4, noiseCut: 260, noiseGain: 0.55, engType: 'sawtooth', engFreq: 40, engCut: 150, engGain: 0.3, lfoFreq: 4.5, lfoGain: 0.12, vol: 0.42 }); } catch (e) {}
@@ -22631,8 +22642,8 @@ function startTankEngine() {
 //   ① 同名音效最小间隔（手机 110ms，桌面 45ms）—— 枪声再密也不会叠成一团噪音；
 //   ② 全局预算：每 100ms 最多 4 个（手机）/ 7 个（桌面）音效事件。
 // 注意：只对**远距离/环境音**限流，玩家自己的动作音（换弹、受击、拾取）走 sfx() 不受影响。
-var _sfxLast = {}, _sfxBudget = 0, _sfxWindowT = 0;
-function sfxNear(name, x, z, maxDist) {
+;await __cfYieldIfDue();var _sfxLast = {}, _sfxBudget = 0, _sfxWindowT = 0;
+;await __cfYieldIfDue();function sfxNear(name, x, z, maxDist) {
   const src = (state === 'drive' && currentCar) ? currentCar : person.position;
   const d = Math.hypot(x - src.x, z - src.z);
   if (d >= maxDist) return;
@@ -22651,10 +22662,10 @@ function sfxNear(name, x, z, maxDist) {
 // 撞墙/撞车是按"每帧检测"写的，贴着东西磨的时候每帧都成立，
 // 直接 sfx('crash') 会变成 60Hz 的机关枪噪音（"吱吱吱吱吱吱"）。
 // 这里做两件事：1) 声音最短间隔；2) 首次是重撞、持续摩擦只给轻的刮擦声。
-const _crashSfxAt = { crash: -99, scrape: -99, splat: -99 };
-let _scrapeRun = 0;   // 连续摩擦时长（秒）
-let _lastScrapeDmgAt = -99;
-function collisionSfx(kind) {
+;await __cfYieldIfDue();const _crashSfxAt = { crash: -99, scrape: -99, splat: -99 };
+;await __cfYieldIfDue();let _scrapeRun = 0;   // 连续摩擦时长（秒）
+;await __cfYieldIfDue();let _lastScrapeDmgAt = -99;
+;await __cfYieldIfDue();function collisionSfx(kind) {
   const now = performance.now() / 1000;
   const gap = kind === 'scrape' ? 0.11 : kind === 'splat' ? 0.5 : 0.34;
   if (now - _crashSfxAt[kind] < gap) return false;
@@ -22663,12 +22674,12 @@ function collisionSfx(kind) {
   return true;
 }
 // 撞上的那一刻（首次接触）给 crash，之后持续接触只给 scrape
-function reportCollision() {
+;await __cfYieldIfDue();function reportCollision() {
   const fresh = _scrapeRun <= 0;
   _scrapeRun = 0.25;
   collisionSfx(fresh ? 'crash' : 'scrape');
 }
-function tickCollisionSfx(dt) {
+;await __cfYieldIfDue();function tickCollisionSfx(dt) {
   if (_scrapeRun > 0) _scrapeRun -= dt;
 }
 
@@ -22677,13 +22688,13 @@ function tickCollisionSfx(dt) {
 // 部分环境（本地静态服务器、打包工具、安卓 WebView 的 URL 处理）会把带空格的路径丢掉或编码成 %20，
 // 于是 6 首里 5 首直接 404，只有不带空格的 Barnville 能播 —— 听起来就是"有时有、有时没有"。
 // 现在统一用不带空格的文件名（music 目录里两种名字都在，旧名保留、不影响其他引用）。
-const MUSIC_FILES = ['music/VintageParty.mp3', 'music/BarBrawl.mp3', 'music/Barnville.mp3', 'music/BarroomBallet.mp3', 'music/CitySunshine.mp3', 'music/SillyBoy.mp3'];
-let musicPool = [], musicIdx = 0, currentMusic = null, musicMuted = false;
-let musicNeedGesture = false;   // play() 被浏览器拦下时置位，等下一次用户手势补播
-let musicFailRun = 0;           // 连续加载失败计数：整轮都 404 时停手，别无限发请求
-let musicEl = null;             // 复用的 <audio>：移动浏览器只需在用户手势里解锁一次，之后换 src 继续播不会再被拦
-function shuffleMusic() { musicPool = MUSIC_FILES.slice(); for (let i = musicPool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [musicPool[i], musicPool[j]] = [musicPool[j], musicPool[i]]; } musicIdx = 0; }
-function playNextMusic() {
+;await __cfYieldIfDue();const MUSIC_FILES = ['music/VintageParty.mp3', 'music/BarBrawl.mp3', 'music/Barnville.mp3', 'music/BarroomBallet.mp3', 'music/CitySunshine.mp3', 'music/SillyBoy.mp3'];
+;await __cfYieldIfDue();let musicPool = [], musicIdx = 0, currentMusic = null, musicMuted = false;
+;await __cfYieldIfDue();let musicNeedGesture = false;   // play() 被浏览器拦下时置位，等下一次用户手势补播
+;await __cfYieldIfDue();let musicFailRun = 0;           // 连续加载失败计数：整轮都 404 时停手，别无限发请求
+;await __cfYieldIfDue();let musicEl = null;             // 复用的 <audio>：移动浏览器只需在用户手势里解锁一次，之后换 src 继续播不会再被拦
+;await __cfYieldIfDue();function shuffleMusic() { musicPool = MUSIC_FILES.slice(); for (let i = musicPool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [musicPool[i], musicPool[j]] = [musicPool[j], musicPool[i]]; } musicIdx = 0; }
+;await __cfYieldIfDue();function playNextMusic() {
   if (musicMuted || !gameActive) return;
   if (!musicPool.length) { shuffleMusic(); musicFailRun = 0; }
   if (musicIdx >= musicPool.length) { musicPool = []; musicIdx = 0; playNextMusic(); return; }
@@ -22708,17 +22719,17 @@ function playNextMusic() {
   if (pr && pr.catch) pr.catch(() => { musicNeedGesture = true; });
   musicIdx++;
 }
-function startCarMusic() { if (!musicMuted && (!currentMusic || currentMusic.paused)) playNextMusic(); document.getElementById('musicBtn').style.display = 'block'; document.getElementById('skipBtn').style.display = 'block'; }
-function stopCarMusic() { stopLoopAudio(); if (currentMusic) { currentMusic.pause(); currentMusic = null; } musicPool = []; musicIdx = 0; document.getElementById('musicBtn').style.display = 'none'; document.getElementById('skipBtn').style.display = 'none'; }
-function toggleCarMusic() {
+;await __cfYieldIfDue();function startCarMusic() { if (!musicMuted && (!currentMusic || currentMusic.paused)) playNextMusic(); document.getElementById('musicBtn').style.display = 'block'; document.getElementById('skipBtn').style.display = 'block'; }
+;await __cfYieldIfDue();function stopCarMusic() { stopLoopAudio(); if (currentMusic) { currentMusic.pause(); currentMusic = null; } musicPool = []; musicIdx = 0; document.getElementById('musicBtn').style.display = 'none'; document.getElementById('skipBtn').style.display = 'none'; }
+;await __cfYieldIfDue();function toggleCarMusic() {
   const btn = document.getElementById('musicBtn');
   if (musicMuted) { musicMuted = false; btn.classList.remove('muted'); btn.textContent = '♫'; playNextMusic(); }
   else { musicMuted = true; btn.classList.add('muted'); btn.textContent = '♪'; if (currentMusic) { currentMusic.pause(); currentMusic = null; } }
 }
-function skipMusic() { if (currentMusic) { currentMusic.pause(); currentMusic = null; } if (!musicMuted) playNextMusic(); }
+;await __cfYieldIfDue();function skipMusic() { if (currentMusic) { currentMusic.pause(); currentMusic = null; } if (!musicMuted) playNextMusic(); }
 // 【修复】补播开关：play() 被浏览器拦下（自动切歌/切后台回来这些"非手势"时刻）后，
 // 在下一次用户手势里自动重试。开车时点屏幕、按键、点按钮都会触发，等于"点一下音乐就回来"。
-(function () {
+;await __cfYieldIfDue();(function () {
   const retryMusic = () => {
     if (!musicNeedGesture) return;
     musicNeedGesture = false;
@@ -22731,18 +22742,18 @@ function skipMusic() { if (currentMusic) { currentMusic.pause(); currentMusic = 
 
 // ========== 四肢动画（走路摆臂/摆腿 + 挥拳） ==========
 // 手枪/左轮单手端枪参数；长枪沿用原来的双手战术姿参数
-function oneHandStyle(style) {
+;await __cfYieldIfDue();function oneHandStyle(style) {
   if (style === 'pistol' || style === 'revolver') return { aR: -0.72, eR: -1.02, zR: 0.22, aL: -0.06, eL: -0.16, zL: 0.07 };
   return { aR: -1.05, eR: -1.32, zR: 0.30, aL: -1.24, eL: -0.35, zL: -0.22 };
 }
 
-function animateHuman(g, phase, punch, atk, moving, punchHand, kick, reloadP) {
+;await __cfYieldIfDue();function animateHuman(g, phase, punch, atk, moving, punchHand, kick, reloadP) {
   animateHumanCore(g, phase, punch, atk, moving, punchHand, kick, reloadP);
   // 远景廉价骨架跟同一套关节旋转走：动画逻辑一行都不用改，远近的人是同一套动作
   const u = g.userData;
   if (u && u.lodRig && u.hip) syncLodRig(u);
 }
-function animateHumanCore(g, phase, punch, atk, moving, punchHand, kick, reloadP) {
+;await __cfYieldIfDue();function animateHumanCore(g, phase, punch, atk, moving, punchHand, kick, reloadP) {
   const u = g.userData; if (!u || !u.legL) return;
   const sw = Math.sin(phase);
   const cw = Math.cos(phase);
@@ -23119,12 +23130,12 @@ function animateHumanCore(g, phase, punch, atk, moving, punchHand, kick, reloadP
 }
 
 // 待机动作（居民站定时）：0 叉腰 / 1 抱臂 / 2 东张西望
-function animateIdle(g, type, phase) {
+;await __cfYieldIfDue();function animateIdle(g, type, phase) {
   animateIdleCore(g, type, phase);
   const u = g.userData;                       // 待机动作也要喂给远景骨架（远处的人站着叉腰而不是僵着）
   if (u && u.lodRig && u.hip) syncLodRig(u);
 }
-function animateIdleCore(g, type, phase) {
+;await __cfYieldIfDue();function animateIdleCore(g, type, phase) {
   const u = g.userData; if (!u || !u.legL) return;
   const s = Math.sin(phase);
   u.legL.rotation.x = 0; u.legR.rotation.x = 0;
@@ -23155,19 +23166,19 @@ function animateIdleCore(g, type, phase) {
 }
 
 // ========== 击倒 / 奖励掉落 ==========
-const drops = [];   // 掉落物（钱/子弹，掉在尸体旁，靠近拾取；尸体隔一段时间消失）
+;await __cfYieldIfDue();const drops = [];   // 掉落物（钱/子弹，掉在尸体旁，靠近拾取；尸体隔一段时间消失）
 // 子弹箱材质（按颜色缓存共享：掉一地子弹也不用每次新建材质）
-const _ammoBoxMats = {};
-function ammoBoxMaterial(col) {
+;await __cfYieldIfDue();const _ammoBoxMats = {};
+;await __cfYieldIfDue();function ammoBoxMaterial(col) {
   if (!_ammoBoxMats[col]) _ammoBoxMats[col] = new THREE.MeshLambertMaterial({ color: col, emissive: 0x2a2a2a });
   return _ammoBoxMats[col];
 }
-let _ammoLidMat = null;
-function ammoLidMaterial() {
+;await __cfYieldIfDue();let _ammoLidMat = null;
+;await __cfYieldIfDue();function ammoLidMaterial() {
   if (!_ammoLidMat) _ammoLidMat = new THREE.MeshBasicMaterial({ color: 0xfff4c2 });
   return _ammoLidMat;
 }
-function spawnDrop(x, z, kind, value, ammoType) {
+;await __cfYieldIfDue();function spawnDrop(x, z, kind, value, ammoType) {
   const g = new THREE.Group();
   if (kind === 'gold') {
     const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 14), new THREE.MeshLambertMaterial({ color: 0xffd700, emissive: 0x5a4200 }));
@@ -23209,12 +23220,12 @@ function spawnDrop(x, z, kind, value, ammoType) {
   scene.add(g);
   drops.push({ group: g, x: dropX, z: dropZ, baseY, kind, value, ammoType, life: 40, bob: Math.random() * 6 });
 }
-function dropGold(x, z, amount) { spawnDrop(x, z, 'gold', amount); }
-function dropAmmo(x, z, type, amount) { spawnDrop(x, z, 'ammo', amount, type); }
-function dropMedkit(x, z) { spawnDrop(x, z, 'medkit', 40); }   // 医疗箱回血 40 点
+;await __cfYieldIfDue();function dropGold(x, z, amount) { spawnDrop(x, z, 'gold', amount); }
+;await __cfYieldIfDue();function dropAmmo(x, z, type, amount) { spawnDrop(x, z, 'ammo', amount, type); }
+;await __cfYieldIfDue();function dropMedkit(x, z) { spawnDrop(x, z, 'medkit', 40); }   // 医疗箱回血 40 点
 // 【2026-10-13 用户要求】"残血击杀敌人后，血包掉落的几率设置为 75%"
-var MEDKIT_DROP_CHANCE = 0.75;
-function dropReward(x, z, r) {
+;await __cfYieldIfDue();var MEDKIT_DROP_CHANCE = 0.75;
+;await __cfYieldIfDue();function dropReward(x, z, r) {
   // 【2026-11-30·fix598·用户："敌人不再掉落金币了，只是碎片或者子弹"】
   // 根因：killResident() 对所有 resident 都调用 dropReward()，入侵者也会掉金币/子弹/血包。
   // 修复：入侵者在这里直接返回，死亡掉落统一由 cf595DropInvaderLoot() 只给碎片或万花筒子弹。
@@ -23243,8 +23254,8 @@ function dropReward(x, z, r) {
 // =====================================================================
 // 出租车玩法 + 建筑工地吊车玩法
 // =====================================================================
-const TAXI_STAND = { x: -150, z: 150, r: 18 };
-const TAXI_DESTS = [
+;await __cfYieldIfDue();const TAXI_STAND = { x: -150, z: 150, r: 18 };
+;await __cfYieldIfDue();const TAXI_DESTS = [
   { x: 160, z: 160 }, { x: -170, z: -60 }, { x: 60, z: -180 },
   { x: 180, z: -40 }, { x: -60, z: 190 }, { x: 120, z: 60 },
   { x: -190, z: 100 }, { x: 30, z: 200 }
@@ -23252,8 +23263,8 @@ const TAXI_DESTS = [
 // 【fix472】用户要求：目的地随机刷，但必须离出租车场 200 米以外，位置不限。
 // 做法：在车场周围 200~470 米环形里随机撒点 → 夹进地图边界 → 吸附到最近车道（保证开得过去）
 // → 排除海里/山体（terrainHeight 太低、x>480 的都不要）→ 夹完还不到 200 米就重摇。
-const TAXI_DEST_MIN = 200, TAXI_DEST_MAX = 470;
-function rollTaxiDest() {
+;await __cfYieldIfDue();const TAXI_DEST_MIN = 200, TAXI_DEST_MAX = 470;
+;await __cfYieldIfDue();function rollTaxiDest() {
   for (let i = 0; i < 80; i++) {
     const a = Math.random() * Math.PI * 2;
     const rr = TAXI_DEST_MIN + Math.random() * (TAXI_DEST_MAX - TAXI_DEST_MIN);
@@ -23278,21 +23289,21 @@ function rollTaxiDest() {
   for (const p of TAXI_DESTS) { const d = Math.hypot(p.x - TAXI_STAND.x, p.z - TAXI_STAND.z); if (d > bd) { bd = d; best = p; } }
   return { x: best.x, z: best.z };
 }
-const CONSTRUCTION_SITE = { x: 120, z: -120, r: 34, dropX: 150, dropZ: -140 };
+;await __cfYieldIfDue();const CONSTRUCTION_SITE = { x: 120, z: -120, r: 34, dropX: 150, dropZ: -140 };
 // 卸货点：每次装货时在工地四周重新随机一个位置（原来固定在 (150,-140) 一个点）。
-const CONSTRUCTION_SITE_RING = { min: 11, max: 25 };   // 相对工地中心的半径范围（米）
+;await __cfYieldIfDue();const CONSTRUCTION_SITE_RING = { min: 11, max: 25 };   // 相对工地中心的半径范围（米）
 // 吊车后半部吊钩的位置（货物挂在这里；原来挂在前伸吊臂末端的车头前面）
-const CRANE_HOOK_Z = -2.5, CRANE_HOOK_Y = 0.55;
+;await __cfYieldIfDue();const CRANE_HOOK_Z = -2.5, CRANE_HOOK_Y = 0.55;
 // 【fix465】车尾吊臂下沿 / 运输吊绳长 / 货物顶端离钩距离 / 货物最低点到挂点距离
-const CRANE_BOOM_Y = 4.62, CRANE_HANG = 1.40, CRANE_HOLD = 0.35, CARGO_HALF = 2.05;
-function rollCraneDropPoint() {
+;await __cfYieldIfDue();const CRANE_BOOM_Y = 4.62, CRANE_HANG = 1.40, CRANE_HOLD = 0.35, CARGO_HALF = 2.05;
+;await __cfYieldIfDue();function rollCraneDropPoint() {
   const a = Math.random() * Math.PI * 2;
   const rr = CONSTRUCTION_SITE_RING.min + Math.random() * (CONSTRUCTION_SITE_RING.max - CONSTRUCTION_SITE_RING.min);
   CONSTRUCTION_SITE.dropX = Math.round((CONSTRUCTION_SITE.x + Math.cos(a) * rr) * 100) / 100;
   CONSTRUCTION_SITE.dropZ = Math.round((CONSTRUCTION_SITE.z + Math.sin(a) * rr) * 100) / 100;
   moveCraneDropMarker();
 }
-function moveCraneDropMarker() {
+;await __cfYieldIfDue();function moveCraneDropMarker() {
   const dx = CONSTRUCTION_SITE.dropX, dz = CONSTRUCTION_SITE.dropZ;
   const dy = terrainHeight(dx, dz);
   if (siteDropPad) { siteDropPad.position.set(dx, dy + 0.07, dz); }
@@ -23300,7 +23311,7 @@ function moveCraneDropMarker() {
 }
 
 // ---------- 出租车装饰（顶灯 + 车身贴字） ----------
-function taxiTextTexture() {
+;await __cfYieldIfDue();function taxiTextTexture() {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96;
   const c = cv.getContext('2d');
   c.fillStyle = '#f7f7f7'; c.fillRect(0, 0, 256, 96);
@@ -23310,7 +23321,7 @@ function taxiTextTexture() {
   const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
   return tex;
 }
-function taxiCheckerTexture() {
+;await __cfYieldIfDue();function taxiCheckerTexture() {
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 16;
   const c = cv.getContext('2d');
   for (let i = 0; i < 16; i++) { c.fillStyle = (i % 2) ? '#111111' : '#ffffff'; c.fillRect(i * 8, 0, 8, 16); }
@@ -23319,7 +23330,7 @@ function taxiCheckerTexture() {
   return tex;
 }
 // ---------- 出租车装饰（立体白色 TAXI 顶牌 + 棋盘腰线 + 车身贴字） ----------
-function decorateTaxi(g) {
+;await __cfYieldIfDue();function decorateTaxi(g) {
   // 立体白色 TAXI 顶灯牌：前后两面印字
   const signTex = taxiTextTexture();
   const signFront = new THREE.MeshBasicMaterial({ map: signTex });
@@ -23352,7 +23363,7 @@ function decorateTaxi(g) {
 }
 
 // ---------- 吊车装饰（吊臂 + 吊钩 + 吊货） ----------
-function decorateCrane(g) {
+;await __cfYieldIfDue();function decorateCrane(g) {
   const yellow = new THREE.MeshLambertMaterial({ color: 0xf0b429 });
   const dark = new THREE.MeshLambertMaterial({ color: 0x333333 });
   const turret = new THREE.Group();
@@ -23399,11 +23410,11 @@ function decorateCrane(g) {
 }
 
 // ---------- 工地 / 出租车场 建场景 ----------
-const siteCrates = [];
-const taxiQueue = [];
-let siteBeacon = null, taxiBeacon = null, siteDropPad = null;
+;await __cfYieldIfDue();const siteCrates = [];
+;await __cfYieldIfDue();const taxiQueue = [];
+;await __cfYieldIfDue();let siteBeacon = null, taxiBeacon = null, siteDropPad = null;
 
-function buildJobWorld() {
+;await __cfYieldIfDue();function buildJobWorld() {
   // ===== 建筑工地 =====
   const sx = CONSTRUCTION_SITE.x, sz = CONSTRUCTION_SITE.z;
   const gy = terrainHeight(sx, sz);
@@ -23476,20 +23487,20 @@ function buildJobWorld() {
   for (let i = 0; i < 3; i++) spawnTaxiPassenger(i);
 }
 // 不要在出租车场 / 工地里随机生房子（写死字面量，不依赖 const 的执行时序）
-function nearJobSite(x, z) {
+;await __cfYieldIfDue();function nearJobSite(x, z) {
   if (Math.hypot(x + 150, z - 150) < 30) return true;    // 出租车停靠站
   if (Math.hypot(x - 120, z + 120) < 48) return true;    // 建筑工地
   return false;
 }
-function taxiFare(dist) { return Math.max(30, Math.round(dist * 0.55)); }
+;await __cfYieldIfDue();function taxiFare(dist) { return Math.max(30, Math.round(dist * 0.55)); }
 // 【fix469】开局那批乘客的模型被静态合并优化吞掉了（组还在、网格 0 个 → 上下车完全看不见人）。
 // 这里做一次体检：一个网格都没有就重建一个完整人形，不管它是被谁吞的。
-function paxMeshCount(p) {
+;await __cfYieldIfDue();function paxMeshCount(p) {
   let n = 0;
   if (p && p.group) p.group.traverse(function (o) { if (o.isMesh) n++; });
   return n;
 }
-function ensurePaxBody(p) {
+;await __cfYieldIfDue();function ensurePaxBody(p) {
   if (!p || !p.group || paxMeshCount(p) > 0) return;
   try {
     const clothes = (p.cloth !== undefined) ? p.cloth : 0x2b6cb0;
@@ -23502,7 +23513,7 @@ function ensurePaxBody(p) {
     window.__paxRebuilt = (window.__paxRebuilt || 0) + 1;
   } catch (e1) { console.error('[paxBody]', e1); }
 }
-function spawnTaxiPassenger(slot) {
+;await __cfYieldIfDue();function spawnTaxiPassenger(slot) {
   const idx = taxiQueue.length;
   const px = TAXI_STAND.x - 6 + (idx % 3) * 3, pz = TAXI_STAND.z - 9 - Math.floor(idx / 3) * 2.4;
   const pgy = personGroundY(px, pz);
@@ -23523,28 +23534,28 @@ function spawnTaxiPassenger(slot) {
 // ---------- 出租车：接客 / 送客（上下客都播定格动画，期间锁定操作）----------
 // 流程：拉开车门 -> 人弯腰进/出车 -> 关车门 -> 全部结束才把控制权还给玩家。
 // taxiAnimLock > 0 时驾驶输入被忽略（见 update 里的 th/st 清零与 speed.v 衰减）。
-let taxiAnimLock = 0;
-function taxiDoorPos(v, out) {
+;await __cfYieldIfDue();let taxiAnimLock = 0;
+;await __cfYieldIfDue();function taxiDoorPos(v, out) {
   // 后排右侧车门的世界坐标
   const fx = Math.sin(v.angle), fz = Math.cos(v.angle);
   out.x = v.x + fz * 1.7 - fx * 1.1;
   out.z = v.z - fx * 1.7 - fz * 1.1;
   return out;
 }
-const _taxiDoor = { x: 0, z: 0 };
+;await __cfYieldIfDue();const _taxiDoor = { x: 0, z: 0 };
 // 【fix467】车前接客点：乘客先跑到车头右侧，再绕到车门
-const _taxiFront = { x: 0, z: 0 };
+;await __cfYieldIfDue();const _taxiFront = { x: 0, z: 0 };
 // 【fix468】上下客时把镜头摆到车的右侧前方 8 米处，一直跟拍乘客，
 // 动画结束立刻把镜头还给玩家（乘客跑到车头那一段原来完全被车身挡住）。
-let _tcOn = false;
-const _tcPos = new THREE.Vector3(), _tcLook = new THREE.Vector3();
-const _tcTmpP = new THREE.Vector3(), _tcTmpL = new THREE.Vector3();
-function taxiCamActive() {
+;await __cfYieldIfDue();let _tcOn = false;
+;await __cfYieldIfDue();const _tcPos = new THREE.Vector3(), _tcLook = new THREE.Vector3();
+;await __cfYieldIfDue();const _tcTmpP = new THREE.Vector3(), _tcTmpL = new THREE.Vector3();
+;await __cfYieldIfDue();function taxiCamActive() {
   const v = currentCar;
   return !!(v && v._taxiAnim && v._taxiAnim.p && v._taxiAnim.p.group);
 }
-function taxiCamDrop() { _tcOn = false; }
-function taxiCamTick(dt) {
+;await __cfYieldIfDue();function taxiCamDrop() { _tcOn = false; }
+;await __cfYieldIfDue();function taxiCamTick(dt) {
   const v = currentCar;
   if (!taxiCamActive()) { _tcOn = false; return; }
   const a = v._taxiAnim, p = a.p;
@@ -23566,13 +23577,13 @@ function taxiCamTick(dt) {
   camera.position.copy(_tcPos);
   camera.lookAt(_tcLook);
 }
-function taxiFrontPos(v, out) {
+;await __cfYieldIfDue();function taxiFrontPos(v, out) {
   const fx = Math.sin(v.angle), fz = Math.cos(v.angle);
   out.x = v.x + fx * 3.6 + fz * 1.3;
   out.z = v.z + fz * 3.6 - fx * 1.3;
   return out;
 }
-function taxiAction(v) {
+;await __cfYieldIfDue();function taxiAction(v) {
   if (!v || !v.isTaxi) return false;
   if (v._taxiAnim) { setHint('乘客正在上下车，请稍等…'); return false; }
   // 送客：到了目的地 -> 播下车动画
@@ -23610,7 +23621,7 @@ function taxiAction(v) {
   setHint('乘客正从车头跑过来上车…');
   return true;
 }
-function updateTaxiAnim(v, dt) {
+;await __cfYieldIfDue();function updateTaxiAnim(v, dt) {
   const a = v._taxiAnim;
   if (!a) return;
   const p = a.p;
@@ -23724,8 +23735,8 @@ function updateTaxiAnim(v, dt) {
   }
 }
 // ===== 【fix201】出租车：走到接客点/下客点时，屏幕中间出现一个大按钮 =====
-let _taxiBtnEl = null;
-function _taxiBtn() {
+;await __cfYieldIfDue();let _taxiBtnEl = null;
+;await __cfYieldIfDue();function _taxiBtn() {
   if (_taxiBtnEl) return _taxiBtnEl;
   const b = document.createElement('div');
   b.id = 'taxiActBtn';
@@ -23736,7 +23747,7 @@ function _taxiBtn() {
   _taxiBtnEl = b;
   return b;
 }
-function _updateTaxiBtn() {
+;await __cfYieldIfDue();function _updateTaxiBtn() {
   const b = _taxiBtn();
   if (!(state === 'drive' && currentCar && currentCar.isTaxi)) { b.style.display = 'none'; return; }
   const v = currentCar;
@@ -23753,7 +23764,7 @@ function _updateTaxiBtn() {
   b.style.display = 'none';
 }
 
-function updateTaxi(dt) {
+;await __cfYieldIfDue();function updateTaxi(dt) {
   try { _updateTaxiBtn(); } catch (e) {}   // 【fix201】接客/下客按钮
   if (currentCar && currentCar.isTaxi && currentCar._taxiAnim) updateTaxiAnim(currentCar, dt);
   // 乘客行为
@@ -23823,7 +23834,7 @@ function updateTaxi(dt) {
 //   ① 吊起：工地上的材料被钩住，从地面沿吊绳升到车尾吊钩上，升到顶原地就不再显示；
 //   ② 运输：货物挂在吊钩下面跟着车走；
 //   ③ 卸货：到绿色交付区后从吊钩上缓缓落到地面，落地才结算，留在卸货点；5 秒后材料回到原处。
-function craneCargoGroup() {
+;await __cfYieldIfDue();function craneCargoGroup() {
   const cargo = new THREE.Group();
   const b1 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.5), new THREE.MeshLambertMaterial({ color: 0xb08040 }));
   b1.position.y = -0.9; cargo.add(b1);
@@ -23833,7 +23844,7 @@ function craneCargoGroup() {
   band.position.y = -1.32; cargo.add(band);
   return cargo;
 }
-function initCraneLoad(v) {
+;await __cfYieldIfDue();function initCraneLoad(v) {
   if (v._cargo) { try { scene.remove(v._cargo); } catch (e0a) {} }
   const cargo = craneCargoGroup();
   cargo.visible = false;
@@ -23845,7 +23856,7 @@ function initCraneLoad(v) {
   v._liftFrom = null; v._dropFrom = null; v._dropTo = null;
 }
 // 取货（E 键 / 吊起按钮共用）
-function cranePickup(v) {
+;await __cfYieldIfDue();function cranePickup(v) {
   let best = null, bd = 1e9;
   for (const c of siteCrates) {
     if (c.taken) continue;
@@ -23866,7 +23877,7 @@ function cranePickup(v) {
   return true;
 }
 // 放下（E 键 / 放下按钮共用）：到绿色交付区才放得下
-function craneStartDrop(v) {
+;await __cfYieldIfDue();function craneStartDrop(v) {
   const d = Math.hypot(v.x - CONSTRUCTION_SITE.dropX, v.z - CONSTRUCTION_SITE.dropZ);
   if (d >= 9) { setHint('把材料运到绿色交付区（还差 ' + Math.round(d) + 'm）'); return false; }
   const gx = CONSTRUCTION_SITE.dropX, gz = CONSTRUCTION_SITE.dropZ;
@@ -23876,7 +23887,7 @@ function craneStartDrop(v) {
   setHint('正在放下材料…（作业期间不能移动）');
   return true;
 }
-function craneAction(v) {
+;await __cfYieldIfDue();function craneAction(v) {
   if (!v || !v.isCrane) return false;
   if (v._cargoState === 'lifting' || v._cargoState === 'dropping') {
     setHint(v._cargoState === 'lifting' ? '正在吊起材料…（作业期间不能移动）' : '正在放下材料…（作业期间不能移动）');
@@ -23885,7 +23896,7 @@ function craneAction(v) {
   if (v._cargoState === 'carried') return craneStartDrop(v) === true;
   return cranePickup(v);
 }
-function updateCrane(v, dt) {
+;await __cfYieldIfDue();function updateCrane(v, dt) {
   if (!v || !v.isCrane || !v._cargo) return;
   const ud = v.group.userData;
   const hook = ud.craneHook, rope = ud.craneRope;
@@ -23936,19 +23947,19 @@ function updateCrane(v, dt) {
   }
   cargo.rotation.z = sway * 0.5;
 }
-function craneBusy(v) {
+;await __cfYieldIfDue();function craneBusy(v) {
   return !!(v && v.isCrane && (v._cargoState === 'lifting' || v._cargoState === 'dropping'));
 }
 // 卸下的货物：先在卸货点显示，5 秒后消失，材料回到原来被吊起的位置
-const craneDelivered = [];
-function spawnCraneDelivered(pos, src) {
+;await __cfYieldIfDue();const craneDelivered = [];
+;await __cfYieldIfDue();function spawnCraneDelivered(pos, src) {
   const m = craneCargoGroup();
   m.position.set(pos.x, pos.y, pos.z);
   m.rotation.y = Math.random() * 0.6 - 0.3;
   scene.add(m);
   craneDelivered.push({ mesh: m, t: 0, src: src || null });
 }
-function updateCraneDelivered(dt) {
+;await __cfYieldIfDue();function updateCraneDelivered(dt) {
   for (let i = craneDelivered.length - 1; i >= 0; i--) {
     const d = craneDelivered[i];
     d.t += dt;
@@ -23962,7 +23973,7 @@ function updateCraneDelivered(dt) {
     }
   }
 }
-function craneFinishDrop(v) {
+;await __cfYieldIfDue();function craneFinishDrop(v) {
   const pay = 260, xp = 90;
   gold += pay; addXp(xp);
   achUnlock('labor');          // 【fix507】劳动光荣：第一次用吊车成功吊起并放下货物
@@ -23976,7 +23987,7 @@ function craneFinishDrop(v) {
   v._cargoTarget = null; v._liftFrom = null; v._dropFrom = null; v._dropTo = null;
   setHint('卸货完成！材料 5 秒后回到原处，按 E 再吊一箱');
 }
-function updateSite(dt) {
+;await __cfYieldIfDue();function updateSite(dt) {
   try { updateCraneDelivered(dt); } catch (eD) {}
   try { updateCraneBtns(); } catch (eB) {}
   for (const c of siteCrates) {
@@ -23988,7 +23999,7 @@ function updateSite(dt) {
 }
 
 // ---------- 统一每帧更新 + 提示 ----------
-function updateJobs(dt) {
+;await __cfYieldIfDue();function updateJobs(dt) {
   try { updateTaxi(dt); } catch (e) { console.error('[taxi]', e); }
   // 【fix219】警局门口警车硬性限流：附近超过 6 辆就清掉多余的
   function trimCopCrowd() {
@@ -24090,7 +24101,7 @@ function updateJobs(dt) {
 }
 
 // 步行靠近工地 / 出租车场时的引导：没买车 → 提示购买；买了 → 提示开过来做任务
-function updateJobSiteHints() {
+;await __cfYieldIfDue();function updateJobSiteHints() {
   if (state !== 'walk') return;
   const px = person.position.x, pz = person.position.z;
   const craneD = Math.hypot(px - CONSTRUCTION_SITE.x, pz - CONSTRUCTION_SITE.z);
@@ -24109,9 +24120,9 @@ function updateJobSiteHints() {
 // =====================================================================
 // 上出租车 / 吊车时的「做任务 / 自由闲逛」选择 + 黄色任务指引 + 车库召回按钮
 // =====================================================================
-let jobModalEl = null;
-let _jobChoiceCar = null;
-function ensureJobModal() {
+;await __cfYieldIfDue();let jobModalEl = null;
+;await __cfYieldIfDue();let _jobChoiceCar = null;
+;await __cfYieldIfDue();function ensureJobModal() {
   if (jobModalEl) return jobModalEl;
   const el = document.createElement('div');
   el.id = 'jobModal';
@@ -24151,14 +24162,14 @@ function ensureJobModal() {
   jobModalEl = el;
   return el;
 }
-function showJobChoice(car) {
+;await __cfYieldIfDue();function showJobChoice(car) {
   _jobChoiceCar = car;
   const el = ensureJobModal();
   const sub = el.querySelector('#jobModalSub');
   if (sub) sub.textContent = car.isTaxi ? '出租车：接客送客赚金币和经验' : '吊车：工地搬运材料赚金币和经验';
   el.style.display = 'block';
 }
-function finishJobChoice(mode) {
+;await __cfYieldIfDue();function finishJobChoice(mode) {
   if (jobModalEl) jobModalEl.style.display = 'none';
   const car = _jobChoiceCar || currentCar;
   _jobChoiceCar = null;
@@ -24169,11 +24180,11 @@ function finishJobChoice(mode) {
 }
 
 // ---------- 世界里的黄色指引光柱 ----------
-let jobBeacon = null;
+;await __cfYieldIfDue();let jobBeacon = null;
 // 进行中的任务 → 黄色指引目标（没有任务时返回 null，交给下面的打工指引）
 // 「大本营清剿」三段指引：① 上直升机 → ② 飞黑帮大本营清人 → ③ 飞回军事基地停机坪领奖
 // 以前任务光柱（绿柱）一直钉在军事基地的任务点上，玩家接了任务也不知道该往哪飞。
-function activeQuestGuideTarget() {
+;await __cfYieldIfDue();function activeQuestGuideTarget() {
   for (const q of QUESTS) {
     if (q.state !== 'active' && q.state !== 'ready') continue;
     if (q.id === 'gangHq') {
@@ -24194,7 +24205,7 @@ function activeQuestGuideTarget() {
   }
   return null;
 }
-function jobGuideTarget(v) {
+;await __cfYieldIfDue();function jobGuideTarget(v) {
   // 任务指引优先：接了任务就把黄柱放到任务目标上
   const qt = activeQuestGuideTarget();
   if (qt) return qt;
@@ -24217,7 +24228,7 @@ function jobGuideTarget(v) {
   }
   return null;
 }
-function updateJobGuide(dt) {
+;await __cfYieldIfDue();function updateJobGuide(dt) {
   const v = currentCar;
   // 步行时也要能看见任务指引（接了任务站在原地就得知道往哪走）；打工指引仍然只在车上给
   const t = jobGuideTarget(state === 'drive' ? v : null);
@@ -24240,8 +24251,8 @@ function updateJobGuide(dt) {
 
 // ---------- 车库旁的「召回爱车」按钮 ----------
 // 【fix466】驾驶吊车到工地时，屏幕中下方出现「吊起货物 / 放下货物」两个按钮
-let craneBtnsEl = null, craneLiftBtnEl = null, craneDropBtnEl = null;
-function ensureCraneBtns() {
+;await __cfYieldIfDue();let craneBtnsEl = null, craneLiftBtnEl = null, craneDropBtnEl = null;
+;await __cfYieldIfDue();function ensureCraneBtns() {
   if (craneBtnsEl) return;
   const wrap = document.createElement('div');
   wrap.id = 'craneBtns';
@@ -24281,7 +24292,7 @@ function ensureCraneBtns() {
   document.body.appendChild(wrap);
   craneBtnsEl = wrap;
 }
-function updateCraneBtns() {
+;await __cfYieldIfDue();function updateCraneBtns() {
   ensureCraneBtns();
   const v = (state === 'drive') ? currentCar : null;
   const near = v && v.isCrane && Math.hypot(v.x - CONSTRUCTION_SITE.x, v.z - CONSTRUCTION_SITE.z) < 70;
@@ -24292,8 +24303,8 @@ function updateCraneBtns() {
   if (craneLiftBtnEl) craneLiftBtnEl.style.opacity = (st === 'empty') ? '1' : '0.45';
   if (craneDropBtnEl) craneDropBtnEl.style.opacity = (st === 'carried') ? '1' : '0.45';
 }
-let garageBtnEl = null;
-function ensureGarageBtn() {
+;await __cfYieldIfDue();let garageBtnEl = null;
+;await __cfYieldIfDue();function ensureGarageBtn() {
   if (garageBtnEl) return;
   const b = document.createElement('div');
   b.id = 'garageBtn';
@@ -24305,7 +24316,7 @@ function ensureGarageBtn() {
   document.body.appendChild(b);
   garageBtnEl = b;
 }
-function recallOwnedCar() {
+;await __cfYieldIfDue();function recallOwnedCar() {
   if (!ownedCars.length) { setHint('还没有购买车辆'); return; }
   let key = (state === 'drive' && currentCar && currentCar.owned) ? currentCar.carKey : null;
   if (!key || !ownedCars.includes(key)) key = ownedCars[ownedCars.length - 1];
@@ -24313,7 +24324,7 @@ function recallOwnedCar() {
   if (jobModalEl) jobModalEl.style.display = 'none';
   setHint('已把 ' + (CAR_SHOP[key] ? CAR_SHOP[key].name : '车辆') + ' 召回车库');
 }
-function updateGarageBtn() {
+;await __cfYieldIfDue();function updateGarageBtn() {
   ensureGarageBtn();
   const gd = Math.hypot(person.position.x - garageDoor.x, person.position.z - (garageDoor.z + 4));
   const show = (state === 'walk') && ownedCars.length > 0 && gd < 16;
@@ -24321,14 +24332,14 @@ function updateGarageBtn() {
 }
 
 // ---------- E 键：工作互动优先于上下车 ----------
-function tryJobAction() {
+;await __cfYieldIfDue();function tryJobAction() {
   if (state !== 'drive' || !currentCar) return false;
   // 返回 true 表示"刚才在做任务"，拦住下车；false 时让 E 正常下车
   // 【fix471】出租车不再占用 E 键（改到 F），E 在出租车里就是纯下车。
   if (currentCar.isCrane) return craneAction(currentCar) === true;
   return false;
 }
-function updateDrops(dt) {
+;await __cfYieldIfDue();function updateDrops(dt) {
   const px = person.position.x, pz = person.position.z;
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i];
@@ -24364,8 +24375,8 @@ function updateDrops(dt) {
 // 每个刷新点：包在场时倒计时一直重置；包被拿走后才开始数一个完整昼夜（DAY_LENGTH = 648 秒游戏时间）。
 // 原来 20 秒一补，蹲在医院就能无限刷满状态，太破坏平衡。
 // DAY_LENGTH 定义在文件更后面（const 有 TDZ），所以这里用函数在运行时取值。
-const HOSPITAL_PACK_RESPAWN_FALLBACK = 780;
-function hospitalPackRespawnSec() {
+;await __cfYieldIfDue();const HOSPITAL_PACK_RESPAWN_FALLBACK = 780;
+;await __cfYieldIfDue();function hospitalPackRespawnSec() {
   // 取"一个真实昼夜"的秒数：昼夜速度是非线性的（白天慢/夜晚快），
   // 所以不能直接用基准 DAY_LENGTH，要用 fullDaySeconds() 折算。函数有 TDZ 风险，兜底一层。
   if (typeof fullDaySeconds === 'function') {
@@ -24373,9 +24384,9 @@ function hospitalPackRespawnSec() {
   }
   return HOSPITAL_PACK_RESPAWN_FALLBACK;
 }
-const hospitalPackSpots = (window.HOSPITAL_PACK_SPOTS || []).map(s => ({ x: s.x, z: s.z, timer: 0 }));
-let _packTick = 0;
-function updateHospitalPacks(dt) {
+;await __cfYieldIfDue();const hospitalPackSpots = (window.HOSPITAL_PACK_SPOTS || []).map(s => ({ x: s.x, z: s.z, timer: 0 }));
+;await __cfYieldIfDue();let _packTick = 0;
+;await __cfYieldIfDue();function updateHospitalPacks(dt) {
   if (!hospitalPackSpots.length) return;
   _packTick += dt;
   if (_packTick < 0.5) return;      // 每 0.5 秒检查一次就够（省 CPU）
@@ -24391,7 +24402,7 @@ function updateHospitalPacks(dt) {
     if (p.timer <= 0) { spawnDrop(p.x, p.z, 'boost', 0); p.timer = respawn; }
   }
 }
-function killResident(r, by) {
+;await __cfYieldIfDue();function killResident(r, by) {
   r.alive = false; r.respawn = 6;
   // 【fix611】战损比：外敌死 = 守方 +1；守方死且 4 秒内被外敌打过 = 外敌 +1。
   // _warDefCounted 防止同一次死亡被重复结算（击杀配额 invasionKilled 也用同样的去重思路）。
@@ -24436,7 +24447,7 @@ function killResident(r, by) {
     o.hate = _tgt; o.armed = true; o.attackCd = Math.min(o.attackCd, 0.3);
   }
 }
-function killCop(c, by) {
+;await __cfYieldIfDue();function killCop(c, by) {
   c.alive = false; c.respawn = 6; c.group.rotation.x = Math.PI / 2;
   // 【fix611】战损比：城管/支援警察被外敌打死也算守方阵亡。
   if (invasionActive && invWarKilledByFoe(c)) { INV_WAR_SCORE.foe++; c._invKiller = null; }
@@ -24456,7 +24467,7 @@ function killCop(c, by) {
 // 【2026-10-13】警察还击 NPC 时传 fromNpc = 警察对象，by 传 'npc'：
 //   · 被打的人仇恨**警察**，而不是莫名其妙仇恨玩家；
 //   · by='npc' 让 addKillBounty 直接 return —— 警察打死人不该给玩家加星。
-function damageResident(r, dmg, by, fromNpc) {
+;await __cfYieldIfDue();function damageResident(r, dmg, by, fromNpc) {
   if (!r.alive) return;
   // 【fix575】入侵期间玩家打友军无效（外敌照常受伤）
   if (invPlayerImmune(r, by, fromNpc)) return;
@@ -24503,7 +24514,7 @@ function damageResident(r, dmg, by, fromNpc) {
   spawnBurst(r.x, r.z, 0xffdd55, 6);
   if (r.hp <= 0) killResident(r, by);
 }
-function hitCop(c, dmg, by) {
+;await __cfYieldIfDue();function hitCop(c, dmg, by) {
   if (!c.alive) return;
   // 【fix575】入侵期间玩家打警察/城管无效
   if (invPlayerImmune(c, by)) return;
@@ -24527,7 +24538,7 @@ function hitCop(c, dmg, by) {
   if (c.hp <= 0) killCop(c, by);
 }
 // 撞倒：倒地 + 掉血 + 起身后仇恨攻击者；同色路人同仇；血量归零则直接击杀
-function knockDownResident(r, who, dmg, by) {
+;await __cfYieldIfDue();function knockDownResident(r, who, dmg, by) {
   if (!r.alive || r.down) return;
   // 【fix575】入侵期间玩家撞/打友军无效（who 为玩家时）
   if (invPlayerImmune(r, by || (who === 'player' ? 'gun' : 'npc'))) return;
@@ -24549,7 +24560,7 @@ function knockDownResident(r, who, dmg, by) {
   if (r.hp <= 0) { killResident(r, by); return; }
   r.down = true; r.downT = 2.2; r.group.rotation.x = Math.PI / 2;
 }
-function knockDownCop(c, dmg, by) {
+;await __cfYieldIfDue();function knockDownCop(c, dmg, by) {
   if (!c.alive || c.down) return;
   // 【fix575】入侵期间玩家撞/打警察无效
   if (invPlayerImmune(c, by)) return;
@@ -24561,7 +24572,7 @@ function knockDownCop(c, dmg, by) {
   c.down = true; c.downT = 2.2; c.group.rotation.x = Math.PI / 2;
 }
 // 车辆撞击：站立时扣血+倒地（保1血），第2次站立撞击才死（runOverResident / runOverCop 都有 vehicleHits>=2 判定）
-function runOverResident(r, isMotorcycle, by) {
+;await __cfYieldIfDue();function runOverResident(r, isMotorcycle, by) {
   // 【fix575】入侵期间玩家车辆撞友军无效（外敌照撞）；先判断再走下面的倒地分支
   if (invPlayerImmune(r, by)) return;
   if (r.down) {
@@ -24602,7 +24613,7 @@ function runOverResident(r, isMotorcycle, by) {
     if (sameClan(o, r) && Math.hypot(o.x - r.x, o.z - r.z) < 120) { o.hate = 'player'; o.armed = true; o.flee = false; }
   }
 }
-function runOverCop(c, by) {
+;await __cfYieldIfDue();function runOverCop(c, by) {
   // 【fix575】入侵期间玩家车辆撞警察无效
   if (invPlayerImmune(c, by)) return;
   if (c.down) {
@@ -24626,12 +24637,12 @@ function runOverCop(c, by) {
 }
 
 // ========== 踢飞（靠近目标才可踢：人一脚踢死，车/摩托踢飞掉耐久） ==========
-const flying = [];   // 正在空中飞的物体
-function launchFly(o, vx, vy, vz, lieDown) {
+;await __cfYieldIfDue();const flying = [];   // 正在空中飞的物体
+;await __cfYieldIfDue();function launchFly(o, vx, vy, vz, lieDown) {
   o.fly = { vx, vy, vz, spin: (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 8), lieDown };
   flying.push(o);
 }
-function updateFlying(dt) {
+;await __cfYieldIfDue();function updateFlying(dt) {
   for (let i = flying.length - 1; i >= 0; i--) {
     const o = flying[i];
     if (!o || !o.fly || !o.group) { flying.splice(i, 1); continue; }
@@ -24674,8 +24685,8 @@ function updateFlying(dt) {
 }
 
 // ========== 布娃娃物理（死亡/倒地布娃娃） ==========
-const ragdolls = [];
-function makeRagdoll(r) {
+;await __cfYieldIfDue();const ragdolls = [];
+;await __cfYieldIfDue();function makeRagdoll(r) {
   const u = r.group.userData;
   if (!u) return;
   // 记录当前骨骼状态
@@ -24739,9 +24750,9 @@ function makeRagdoll(r) {
 // 完全不动。存档里 hqGuards 就是按下标存的（ seeing serialize/deserialize），
 // 一旦 push 新对象，下标会错位成别人的血量/生死。
 // ============================================================
-var GANG_HQ_REFRESH_DAYS = 2;      // 隔几个昼夜补一轮
-var gangHqLastRefreshDay = -1;     // -1 = 还没初始化（首次记录当天，不立刻补）
-function reviveHqGuard(r) {
+;await __cfYieldIfDue();var GANG_HQ_REFRESH_DAYS = 2;      // 隔几个昼夜补一轮
+;await __cfYieldIfDue();var gangHqLastRefreshDay = -1;     // -1 = 还没初始化（首次记录当天，不立刻补）
+;await __cfYieldIfDue();function reviveHqGuard(r) {
   if (!r || r.alive) return false;
   try { fadeFigure(r.group, 1); } catch (e) {}   // 尸体淡出时透明度被改过，复活要恢复
   r.group.visible = true;
@@ -24756,10 +24767,10 @@ function reviveHqGuard(r) {
   r.group.rotation.y = r.angle;
   return true;
 }
-function gangHqQuest() {
+;await __cfYieldIfDue();function gangHqQuest() {
   try { return QUESTS.find(q => q.id === 'gangHq'); } catch (e) { return null; }
 }
-function updateGangHqRefresh() {
+;await __cfYieldIfDue();function updateGangHqRefresh() {
   if (typeof worldDay !== 'number') return;
   if (gangHqLastRefreshDay < 0) { gangHqLastRefreshDay = worldDay; return; }   // 首次只记日子
   if (worldDay - gangHqLastRefreshDay < GANG_HQ_REFRESH_DAYS) return;
@@ -24774,7 +24785,7 @@ function updateGangHqRefresh() {
   if (n > 0) floatText('大本营又来了 ' + n + ' 个黑衣人', '#ff8a8a');
 }
 
-function updateRagdolls(dt) {
+;await __cfYieldIfDue();function updateRagdolls(dt) {
   for (let i = ragdolls.length - 1; i >= 0; i--) {
     const rd = ragdolls[i];
     rd.time += dt;
@@ -24818,7 +24829,7 @@ function updateRagdolls(dt) {
     }
   }
 }
-function nearestKickable() {
+;await __cfYieldIfDue();function nearestKickable() {
   const px = person.position.x, pz = person.position.z;
   // ---- Task #10：踢击必须看高度 ----
   // 原来这里只算平面距离 Math.hypot(o.x-px, o.z-pz)，完全不比 y。
@@ -24841,8 +24852,8 @@ function nearestKickable() {
   for (const tc of trashCans) if (!tc.fly) test(tc, 'trash');
   return best;
 }
-let kickCooldown = 0;
-function kickTarget() {
+;await __cfYieldIfDue();let kickCooldown = 0;
+;await __cfYieldIfDue();function kickTarget() {
   if (kickCooldown > 0) return;
   if (gamePaused() || state !== 'walk' || grapple) return;
   const KICK_COST = 40;   // 踢飞消耗体力（2026-11-22 用户：3.5 倍太耗，改成原来的 2 倍 = 40）
@@ -24927,18 +24938,18 @@ function kickTarget() {
 }
 
 // ========== 攻击 ==========
-let atkCd = 0;
+;await __cfYieldIfDue();let atkCd = 0;
 // 【2026-10-13 攻击手感】"没子弹/正在换弹"这类提示原本是**每帧**都 setHint 一次：
 // 按住加特林打空后手还没松，那行字就一直在刷 DOM（手机上连带掉帧）。
 // 这里做 1.2 秒节流：同样的话 1.2 秒内只说一遍，手感顺、开销也小。
-var _atkHintKey = '', _atkHintT = 0;
-function atkHintOnce(msg) {
+;await __cfYieldIfDue();var _atkHintKey = '', _atkHintT = 0;
+;await __cfYieldIfDue();function atkHintOnce(msg) {
   const now = performance.now();
   if (msg === _atkHintKey && now - _atkHintT < 1200) return;
   _atkHintKey = msg; _atkHintT = now;
   setHint(msg);
 }
-function attack() {
+;await __cfYieldIfDue();function attack() {
   // 【足球】比赛进行中：攻击键不再挥拳/开枪，改由 updateSoccer 接管「踢球」，
   // 否则在球场上按攻击键会一边开枪一边踢球，既破坏比赛也容易误伤刚召来的队友。
   if (typeof SOC !== 'undefined' && SOC && SOC.active) return;
@@ -25026,9 +25037,9 @@ function attack() {
   }
 }
 // 【fix149】基地告警：一声枪响 / 有人动了直升机坦克 → 全部守卫一起追打那个人
-var _baseAlarmUntil = 0;   // 【fix490】上一轮警报的到期时间
-function inMilitaryBase(x, z) { return x > -330 && x < -230 && z > 75 && z < 175; }
-function alertBaseGuards(sec) {
+;await __cfYieldIfDue();var _baseAlarmUntil = 0;   // 【fix490】上一轮警报的到期时间
+;await __cfYieldIfDue();function inMilitaryBase(x, z) { return x > -330 && x < -230 && z > 75 && z < 175; }
+;await __cfYieldIfDue();function alertBaseGuards(sec) {
   // 【fix490】同一轮警报只提示一次：用户在基地里每开一枪都弹"基地警报"，太吵。
   // 只要上一轮还没过期，就只在后台续时间，不再刷提示。
   // 【fix490】同一轮警报只响一次
@@ -25047,14 +25058,14 @@ function alertBaseGuards(sec) {
   if (n > 0 && _baseAlarmFresh) { setHint('⚡ 军事基地警报：警卫全员出动！'); floatText('基地警报！', '#ff6b6b'); }
   return n;
 }
-window.alertBaseGuards = alertBaseGuards;
+;await __cfYieldIfDue();window.alertBaseGuards = alertBaseGuards;
 // 【fix551·2026-11-21·用户："怎么在军事基地有城管进来开枪了，基地的守卫还无济于事"】
 // 原来的"基地开枪"只认**玩家**（shoot() 里判 inMilitaryBase），警察/帮派在院子里对射，
 // 警卫完全不管。这里补一个"谁在基地里开枪就盯谁"的入口：
 //   · 开枪的是警察 → 警卫 hate='cop'（复用 updateResident 里现成的追打警察分支）
 //   · 开枪的是帮派/路人 → 警卫 hate=那个人（复用对象仇恨分支）
 // 已经在打玩家的警卫不会被抢走目标（玩家优先级更高）。
-function alertBaseGuardsVs(who, sec) {
+;await __cfYieldIfDue();function alertBaseGuardsVs(who, sec) {
   if (!who || !who.alive) return 0;
   // 【fix619】刚从警车下来、还在免仇恨期的城管不触发基地警报（fix551 仍然管正常交火的城管）。
   if (who._baseTruceUntil && performance.now() < who._baseTruceUntil) return 0;
@@ -25074,12 +25085,12 @@ function alertBaseGuardsVs(who, sec) {
   }
   return n;
 }
-window.alertBaseGuardsVs = alertBaseGuardsVs;
-window.inMilitaryBase = inMilitaryBase;
+;await __cfYieldIfDue();window.alertBaseGuardsVs = alertBaseGuardsVs;
+;await __cfYieldIfDue();window.inMilitaryBase = inMilitaryBase;
 // 调试/自测钩子（只在浏览器控制台用，不影响玩法）
-window.__fxRock = function (x, z, y) { try { rocketImpact(WEAPONS.rpg4, null, x, z, typeof y === 'number' ? y : terrainHeight(x, z) + 0.9); return 'ok'; } catch (e) { return String(e); } };
+;await __cfYieldIfDue();window.__fxRock = function (x, z, y) { try { rocketImpact(WEAPONS.rpg4, null, x, z, typeof y === 'number' ? y : terrainHeight(x, z) + 0.9); return 'ok'; } catch (e) { return String(e); } };
 // 碰撞盒统计（调试用）：看有多少盒子是"从地面一直实到很高"的幽灵柱
-window.__colStats = function () {
+;await __cfYieldIfDue();window.__colStats = function () {
   let ground = 0, tallGround = 0, floating = 0, maxTop = 0;
   for (const b of buildings) {
     const bot = (b.minY !== undefined) ? b.minY : 0;
@@ -25088,14 +25099,14 @@ window.__colStats = function () {
   }
   return { total: buildings.length, ground: ground, tallGround: tallGround, floating: floating, maxTop: Math.round(maxTop) };
 };
-window.__fxCar = function () { try { const c = cars.find(v => !v.exploded); if (!c) return 'no car'; explodeCar(c); return 'ok @' + Math.round(c.x) + ',' + Math.round(c.z); } catch (e) { return String(e); } };
+;await __cfYieldIfDue();window.__fxCar = function () { try { const c = cars.find(v => !v.exploded); if (!c) return 'no car'; explodeCar(c); return 'ok @' + Math.round(c.x) + ',' + Math.round(c.z); } catch (e) { return String(e); } };
 // 【2026-11-30·fix599·用户："万花筒打在敌方坦克上怎么不显示掉耐久，它真的有那些子弹的真实伤害么；
 //   战争结束后试了背包里的，打守卫没有伤害"】
 // 根因：fix588 的万花筒只扫描 INVADERS 并只调用 damageResident，所以：
 //   · 敌方坦克/飞碟在 cars 里，永远不在命中列表 → 不掉耐久；
 //   · 战争结束后 INVADERS 已清空 → 打守卫/警察/路人完全没伤害。
 // 修复：抽出统一命中扫描 + 范围结算，覆盖 residents/cops/cars/traffic/policeCars。
-function inv588MagicDmgMul() {
+;await __cfYieldIfDue();function inv588MagicDmgMul() {
   // 【2026-12-02·fix611·用户："取消这个万花筒对异族士兵 1.8 倍的伤害"】
   // fix605 为了 battlefield 手感加了 invasionActive ? 1.8 : 1；现在按用户要求回退成 1，
   // 战场上万花筒和城市里打人用同一套伤害。命中链路（fix606 的枪口→瞄准点斜率）保留不变。
@@ -25107,7 +25118,7 @@ function inv588MagicDmgMul() {
 // fireCd 0.09（约 11 次/秒），等于每秒 4 万多次全量扫描，手机 CPU 直接被打爆。
 // 修复：一次齐射先预筛一次射程内候选目标，13 条弹道共用同一份列表，扫描量降到 1/13。
 // 候选只按距离粗筛，命中判定/高度容差/遮挡检测全部保持原样，手感与伤害不变。
-function inv588MagicCandidates(px, pz, range) {
+;await __cfYieldIfDue();function inv588MagicCandidates(px, pz, range) {
   const out = [];
   const add = (o, k, w, cy, air) => {
     if (!o) return;
@@ -25145,7 +25156,7 @@ function inv588MagicCandidates(px, pz, range) {
   }
   return out;
 }
-function inv588MagicHitScan(px, pz, dx, dz, range, muzzleY, slope, cand) {
+;await __cfYieldIfDue();function inv588MagicHitScan(px, pz, dx, dz, range, muzzleY, slope, cand) {
   const my = (typeof muzzleY === 'number') ? muzzleY : 1.35;
   const sl = (typeof slope === 'number') ? slope : 0;
   let best = null, bd = range;
@@ -25178,7 +25189,7 @@ function inv588MagicHitScan(px, pz, dx, dz, range, muzzleY, slope, cand) {
   }
   return best;
 }
-function inv588MagicBlast(tx, tz, R, dmg, rocket, ty) {
+;await __cfYieldIfDue();function inv588MagicBlast(tx, tz, R, dmg, rocket, ty) {
   const apply = (o, k, dist) => {
     if (!o) return;
     // 【fix634】衰减 R*1.6 → R*2.0；【fix635】再放到 R*2.4，擦边也能打出有效伤害
@@ -25239,7 +25250,7 @@ function inv588MagicBlast(tx, tz, R, dmg, rocket, ty) {
 // 【fix588】奇袭万花筒：一次按下同时喷多种弹道（步枪/霰弹/加特林/火箭），
 // 不穿墙（hasLineOfSight 兜底）、不打友军（damageResident 内部 invPlayerImmune 兜底）。
 // 【fix595】限时战场版不耗弹药；925 碎片合成的永久版按 1 秒 1 发消耗背包子弹。
-function inv588MagicVolley(w) {
+;await __cfYieldIfDue();function inv588MagicVolley(w) {
   if (CF595_MAGIC.owned && !(INV588_BUFF.magicT > 0)) {
     const nowMs = performance.now();
     // 【2026-12-02·fix606·用户："每次好像发射了两次，按一次只发一次就行"】
@@ -25369,7 +25380,7 @@ function inv588MagicVolley(w) {
   }
 }
 
-function shoot(w, count) {
+;await __cfYieldIfDue();function shoot(w, count) {
   // 【fix588】限时神奇武器不耗弹药，一次按键喷出多口径混合弹幕，走独立结算，
   // 后面的普通弹道逻辑原样保留给其他武器，避免把已调好的爆头/穿墙规则改坏。
   if (w && w.magic) { inv588MagicVolley(w); return; }
@@ -25735,7 +25746,7 @@ function shoot(w, count) {
     else spawnBurst(hx, hz, mcol, 4, hy);
   }
 }
-function rocketImpact(w, shotBest, hx, hz, hy) {
+;await __cfYieldIfDue();function rocketImpact(w, shotBest, hx, hz, hy) {
   {
     const px = person.position.x, pz = person.position.z;
     if (shotBest && shotBest.k === 'gas') { explodeGasBarrel(shotBest.o); return; }
@@ -25806,7 +25817,7 @@ spawnShockRing(hx, ey, hz, 1.2, 12, 0.5, 0xffc45a);
 }
 
 // ========== 载具射击（直升机/坦克） ==========
-function vehicleShoot() {
+;await __cfYieldIfDue();function vehicleShoot() {
   if (!currentCar || (!currentCar.isHelicopter && !currentCar.isTank)) return;
   const v = currentCar;
   const now = performance.now() / 1000;
@@ -26022,7 +26033,7 @@ if ((v.shootCd || 0) > 0) return;
 }
 
 // 子弹打车：有几率穿透车身打到车内的人
-function hitCarPassenger(v, dmg) {
+;await __cfYieldIfDue();function hitCarPassenger(v, dmg) {
   if (!v || v.exploded || isBicycle(v)) return;
   // 30% 几率打到车内乘客
   if (Math.random() > 0.30) return;
@@ -26047,7 +26058,7 @@ function hitCarPassenger(v, dmg) {
 }
 
 // ========== NPC 更新 ==========
-function nearestCop(x, z) {
+;await __cfYieldIfDue();function nearestCop(x, z) {
   let best = null, bd = 1e9;
   for (const c of cops) {
     if (!c.alive || c.down) continue;
@@ -26069,9 +26080,9 @@ function nearestCop(x, z) {
 // 现在：警察记住"谁打的我"（residentHitCop 里的 c.foe / c.foeT），
 // 在不追玩家的空档里主动打回去 —— 近身用警棍、中距离用手枪。
 // 优先级低于追玩家（通缉中永远先抓玩家），避免破坏原有追捕手感。
-const COP_FOE_MEMORY = 12;      // 记仇时长（秒）：超过 12 秒没交手就忘掉
-const COP_FOE_SEARCH = 30;      // 找仇人的半径（米）：超出就认为跑了
-function copFightNpc(c, dt) {
+;await __cfYieldIfDue();const COP_FOE_MEMORY = 12;      // 记仇时长（秒）：超过 12 秒没交手就忘掉
+;await __cfYieldIfDue();const COP_FOE_SEARCH = 30;      // 找仇人的半径（米）：超出就认为跑了
+;await __cfYieldIfDue();function copFightNpc(c, dt) {
   const f = c.foe;
   // 【fix574b】入侵期间警察不与军方护卫/支援/市民义勇互殴
   if (f && invasionActive && (f.isBaseGuard || f.isInvSupport || f.isInvPolice || f._invTarget)) { c.foe = null; return false; }
@@ -26116,7 +26127,7 @@ function copFightNpc(c, dt) {
   animateHuman(c.group, c.phase || 0, c.punchAnim || 0, (d <= 3 ? 'baton' : 'run'), true, c.punchHand || 0, 0);
   return true;
 }
-function residentHitCop(c, dmg, fromNpc) {
+;await __cfYieldIfDue();function residentHitCop(c, dmg, fromNpc) {
   if (!c.alive || c.down) return;
   // 【fix574b】入侵期间军方护卫/支援警察/市民义勇全部是友军，互相打到的流弹一律不计
   if (invasionActive && fromNpc && (fromNpc.isBaseGuard || fromNpc.isInvSupport || fromNpc.isInvPolice || fromNpc._invTarget)) return;
@@ -26128,7 +26139,7 @@ function residentHitCop(c, dmg, fromNpc) {
 }
 // 【perf18】NPC 朝玩家开枪时，如果枪线中间有警察，子弹会先打到警察，
 // 并立刻让这名 NPC 仇恨警察。实现"帮派和玩家打架时误伤警察 → 警匪冲突"。
-function npcShotCopCheck(r, tx, tz, ignoreVeh) {
+;await __cfYieldIfDue();function npcShotCopCheck(r, tx, tz, ignoreVeh) {
   const dx = tx - r.x, dz = tz - r.z, d = Math.hypot(dx, dz);
   if (d < 0.01 || cops.length === 0) return false;
   const ux = dx / d, uz = dz / d;
@@ -26155,7 +26166,7 @@ function npcShotCopCheck(r, tx, tz, ignoreVeh) {
   return true;
 }
 // NPC开枪：射击方向的拖尾 + 音效
-function fireNpcShot(r, dx, dz) {
+;await __cfYieldIfDue();function fireNpcShot(r, dx, dz) {
   // 【fix551】帮派在军事基地里开枪 → 警卫把这个开枪的人当入侵者（原来只有玩家开枪才算）
   try { if (inMilitaryBase(r.x, r.z)) alertBaseGuardsVs(r, 30); } catch (e) {}
   // 【fix72】补上伤害判定 —— 原来这个函数**只有视觉效果**（音效 + 曳光弹 + 火花），
@@ -26214,7 +26225,7 @@ function fireNpcShot(r, dx, dz) {
 // 【fix545·2026-11-21】线段 vs 矩形（XZ 平面）精确求交，slab 法。
 // 原来 hasLineOfSight 是按 0.5m 步长逐点采样，0.3~0.4m 厚的薄墙、铁栅栏、道闸杆会被
 // 整段跨过去 —— 表现就是"隔着墙照样打中玩家"。改成解析求交后多薄的墙都漏不掉。
-function _segHitsBox2D(x1, z1, dx, dz, b) {
+;await __cfYieldIfDue();function _segHitsBox2D(x1, z1, dx, dz, b) {
   let tmin = 0, tmax = 1;
   if (Math.abs(dx) < 1e-9) {
     if (x1 < b.minX || x1 > b.maxX) return false;
@@ -26241,7 +26252,7 @@ function _segHitsBox2D(x1, z1, dx, dz, b) {
 // 根因：直升机开火用的是 2D 的 hasLineOfSight —— 只要平面连线上压着任何一栋楼（哪怕楼顶只有 3 米）
 // 就判定"没有视线"，于是悬在 25 米高空俯射的直升机经常被地面的矮墙/护栏/门楼"挡枪"。
 // 这里补一个真正的 3D 线段-AABB 求交：只有当楼体确实穿过弹道（高度也算）时才算被挡。
-function hasLineOfSight3D(x1, z1, y1, x2, z2, y2) {
+;await __cfYieldIfDue();function hasLineOfSight3D(x1, z1, y1, x2, z2, y2) {
   const dx = x2 - x1, dz = z2 - z1, dy = y2 - y1;
   const d = Math.hypot(dx, dz);
   if (d < 0.01) return true;
@@ -26280,7 +26291,7 @@ function hasLineOfSight3D(x1, z1, y1, x2, z2, y2) {
   }
   return true;
 }
-function hasLineOfSight(x1, z1, x2, z2, ignoreVeh) {
+;await __cfYieldIfDue();function hasLineOfSight(x1, z1, x2, z2, ignoreVeh) {
   const dx = x2 - x1, dz = z2 - z1, d = Math.hypot(dx, dz);
   if (d < 0.01) return true;
   // 预筛选：只检查射线包围盒内的建筑/树/车（避免每步遍历全部实体）
@@ -26329,7 +26340,7 @@ function hasLineOfSight(x1, z1, x2, z2, ignoreVeh) {
 // Task #10：统一的"脚底高度"取值。
 // NPC / 车的高度都存在 group.position.y 上（生成时按 terrainHeight 落位），
 // 个别对象（直升机/坦克）直接挂在 .y 上；都取不到就退回 0，保证永远有个可用高度。
-function entityFootY(o) {
+;await __cfYieldIfDue();function entityFootY(o) {
   if (!o) return 0;
   if (o.group && o.group && o.group.position) return o.group.position.y;
   if (typeof o.y === 'number') return o.y;
@@ -26337,7 +26348,7 @@ function entityFootY(o) {
 }
 // 够不着的判定阈值：高度差超过它就是"一个在楼顶、一个在地面"，近战够不着、只能对射
 // 用 var：本项目硬性约定，顶层 const 被"更早定义、运行时才调用"的函数引用会踩 TDZ 白屏
-var NPC_REACH_DY = 2.5;
+;await __cfYieldIfDue();var NPC_REACH_DY = 2.5;
 
 // ============================================================
 // 【2026-10-13 用户要求】不同颜色的 NPC 之间也能互相攻击：
@@ -26346,7 +26357,7 @@ var NPC_REACH_DY = 2.5;
 // 枪线/近战范围内只要挡着**不同阵营**的人，就可能误伤他，被误伤者会记恨开枪者并还击，
 // 两伙人当场火拼。同阵营（自己人）永远不误伤。
 // ============================================================
-function firstFriendlyFireTarget(shooter, tx, tz, maxDist) {
+;await __cfYieldIfDue();function firstFriendlyFireTarget(shooter, tx, tz, maxDist) {
   const dx = tx - shooter.x, dz = tz - shooter.z;
   const d = Math.hypot(dx, dz);
   if (d < 0.6) return null;
@@ -26371,7 +26382,7 @@ function firstFriendlyFireTarget(shooter, tx, tz, maxDist) {
   return best;
 }
 // 误伤结算：掉血 + 记恨开枪者（hate 存的是**对象**，updateResident 里有对应的追杀分支）
-function npcFriendlyFire(shooter, victim) {
+;await __cfYieldIfDue();function npcFriendlyFire(shooter, victim) {
   const dmg = 7 + Math.random() * 5;
   victim.hp -= dmg;
   victim.hate = shooter;
@@ -26389,7 +26400,7 @@ function npcFriendlyFire(shooter, victim) {
 //   · 看不见（中间隔了楼/墙）→ 主要沿墙侧移、只带一点点前进，贴着墙绕到能看见为止；
 //   · 侧移也走不动（0.6 秒内位移不足 0.25m）→ 换另一边绕。
 // 视线每 0.25 秒复查一次：几十个 NPC 每帧都去扫建筑太浪费，0.25s 的迟滞完全看不出来。
-function npcMoveDir(r, tx, tz, dt, ignoreVeh) {
+;await __cfYieldIfDue();function npcMoveDir(r, tx, tz, dt, ignoreVeh) {
   const dx = tx - r.x, dz = tz - r.z, d = Math.hypot(dx, dz) || 1;
   const ux = dx / d, uz = dz / d;
   if (d < 2.4) return { x: ux, z: uz, los: true };   // 已经贴脸了，别再绕
@@ -26411,7 +26422,7 @@ function npcMoveDir(r, tx, tz, dt, ignoreVeh) {
 }
 // 【fix571】民愤名额内的 NPC 缓存绕墙方向：hasLineOfSight 每 0.25 秒要扫一遍全城建筑，
 // 手机上即便只有 12 个名额也偏重。每 3 帧才重算一次方向，中间帧复用，移动观感几乎不变。
-function npcMoveDirCached(r, tx, tz, dt, ignoreVeh) {
+;await __cfYieldIfDue();function npcMoveDirCached(r, tx, tz, dt, ignoreVeh) {
   if (!(isMobile && civilRage && r._rageSlot)) return npcMoveDir(r, tx, tz, dt, ignoreVeh);
   r._mvTick = (r._mvTick || 0) + 1;
   if (r._mvCache && r._mvTick % 3 !== 0) return r._mvCache;
@@ -26419,7 +26430,7 @@ function npcMoveDirCached(r, tx, tz, dt, ignoreVeh) {
   r._mvCache = v;
   return v;
 }
-function chaseAndAttack(r, dt, tx, tz, onHit, ignoreVeh, ty) {
+;await __cfYieldIfDue();function chaseAndAttack(r, dt, tx, tz, onHit, ignoreVeh, ty) {
   const dx = tx - r.x, dz = tz - r.z, d = Math.hypot(dx, dz);
   // 【fix523】警报中的基地守卫：连发步枪 + 90m 追击半径。普通 NPC 完全不受影响。
   const _baseAlert = !!(r.isBaseGuard && r.baseAlertUntil && performance.now() < r.baseAlertUntil);
@@ -26548,7 +26559,7 @@ function chaseAndAttack(r, dt, tx, tz, onHit, ignoreVeh, ty) {
   return true;
 }
 // 尸体淡出：整体降低不透明度，让尸体「停留几秒后淡出消失」，而不是瞬间消失/原地站起。
-function fadeFigure(group, opacity) {
+;await __cfYieldIfDue();function fadeFigure(group, opacity) {
   if (!group) return;
   const solid = opacity >= 0.99;
   group.traverse(o => {
@@ -26589,29 +26600,29 @@ function fadeFigure(group, opacity) {
 //   ③ 解堵兜底：被顶住超过 PED_STUCK_SEC 强制侧移，再堵就掉头换到另一条道。
 //   ④ 车流借道：前车堵住 TRAFFIC_BLOCK_SEC 且侧向车道安全 → 平移绕过去，通畅后回正。
 // 注意：顶层一律 var / function（本项目禁用顶层 const，运行时才调用会 TDZ 白屏）。
-var PED_SCAN_R      = 2.9;    // 前方探测半径（米）
-var PED_CORRIDOR    = 1.05;   // 判定"和我在同一条窄道上"的横向宽度
-var PED_LAT_SPEED   = 1.9;    // 侧向绕行速度（米/秒）
-var PED_SLOW_NEAR   = 0.30;   // 前方 0.95m 内有人：几乎停下等（不再硬顶）
-var PED_SLOW_MID    = 0.72;   // 前方 0.95~2.2m 有人：减速跟随
-var SIDEWALK_IN     = 4.95;   // 避让时允许的最内侧（车道边 4.5 + 人身 0.45）
-var SIDEWALK_OUT    = 6.90;   // 避让时允许的最外侧（路灯杆在 ±7.0）
-var PED_STUCK_SEC   = 1.1;    // 顶住多久判定为"堵死"
-var PED_DODGE_R     = 7.0;    // 车辆逼近探测半径
-var _gridCellsPed   = [];
+;await __cfYieldIfDue();var PED_SCAN_R      = 2.9;    // 前方探测半径（米）
+;await __cfYieldIfDue();var PED_CORRIDOR    = 1.05;   // 判定"和我在同一条窄道上"的横向宽度
+;await __cfYieldIfDue();var PED_LAT_SPEED   = 1.9;    // 侧向绕行速度（米/秒）
+;await __cfYieldIfDue();var PED_SLOW_NEAR   = 0.30;   // 前方 0.95m 内有人：几乎停下等（不再硬顶）
+;await __cfYieldIfDue();var PED_SLOW_MID    = 0.72;   // 前方 0.95~2.2m 有人：减速跟随
+;await __cfYieldIfDue();var SIDEWALK_IN     = 4.95;   // 避让时允许的最内侧（车道边 4.5 + 人身 0.45）
+;await __cfYieldIfDue();var SIDEWALK_OUT    = 6.90;   // 避让时允许的最外侧（路灯杆在 ±7.0）
+;await __cfYieldIfDue();var PED_STUCK_SEC   = 1.1;    // 顶住多久判定为"堵死"
+;await __cfYieldIfDue();var PED_DODGE_R     = 7.0;    // 车辆逼近探测半径
+;await __cfYieldIfDue();var _gridCellsPed   = [];
 // 人行道"靠右行走"的静态车道：迎面的人天然分在两条道上，永远不会正面相遇。
 // 推导：side*walkSign > 0 时右手边指向内侧（靠马路），否则指向外侧。
-function sidewalkLanePref(r) {
+;await __cfYieldIfDue();function sidewalkLanePref(r) {
   return (r.side * (r.walkSign || 1) > 0) ? SIDEWALK_LANE_IN : SIDEWALK_LANE_OUT;
 }
 // 挡路那人站在人行道的哪一条横向位置上（只有在同一条人行道、同一轴向时才有意义）
-function pedLatOff(r, o) {
+;await __cfYieldIfDue();function pedLatOff(r, o) {
   if (!r.sidewalk || !o.sidewalk || o.roadC !== r.roadC || o.axis !== r.axis) return null;
   return Math.abs((r.axis === 'v' ? o.x : o.z) - o.roadC);
 }
 // 每 0.2s 重算一次避让决策（中间帧复用缓存），结果写进 r._avLat / r._avSlow / r._avActive
 // r._avLat：沿"我的右手边"的侧向速度（米/秒，负=往左）；r._avSlow：速度系数；r._avActive：是否正在避让
-function pedAvoidance(r, fx, fz, dt) {
+;await __cfYieldIfDue();function pedAvoidance(r, fx, fz, dt) {
   if (r._avLat === undefined) { r._avLat = 0; r._avSlow = 1; r._avActive = false; r._avCd = Math.random() * 0.2; }
   r._avCd -= dt;
   if (r._avCd > 0) return;
@@ -26687,7 +26698,7 @@ function pedAvoidance(r, fx, fz, dt) {
   r._avLatTarget = want; r._avSlow = slow; r._avActive = active;
   if (r._avLat === undefined) r._avLat = want;
 }
-function updateResident(r, dt) {
+;await __cfYieldIfDue();function updateResident(r, dt) {
   // 【fix574b·2026-11-25·用户："钩爪勾路上的行人，有时候卡卡的才能到身前"】
   // 根因：updateGrapple 每帧把被勾住的人插值到玩家脚边（见 16672 pull 分支），
   // 但同一帧后面 27708 的居民循环又调用 updateResident —— 这个人的 AI（逃跑/追击/绕墙）
@@ -27049,7 +27060,7 @@ function updateResident(r, dt) {
     animateIdle(r.group, r.idleType, r.idlePhase);   // 待机动作：叉腰/抱臂/东张西望
   }
 }
-function respawnResident(r) {
+;await __cfYieldIfDue();function respawnResident(r) {
   // 大本营站岗成员：不补员。打死就是打死，保证"人数固定"和任务可完成。
   if (r.noRespawn) { r.alive = false; r.group.visible = false; return; }
   fadeFigure(r.group, 1);   // 复活后恢复不透明（尸体淡出后重置）
@@ -27108,15 +27119,15 @@ function respawnResident(r) {
 //   · 只有"背对玩家/侧后方"的人才搬（视野正前方搬会露馅，一眼就看到凭空出现）；
 //   · 落点按 1/r² 加权采样，保证 30m 和 130m 上的落点面密度一致，人都堆在近处；
 //   · 一次最多搬 6 个，避免某一帧突然集中做几十次 terrainHeight。
-const PED_RECYCLE_DIST = isMobile ? 150 : 230;   // 超过这个距离就回收
+;await __cfYieldIfDue();const PED_RECYCLE_DIST = isMobile ? 150 : 230;   // 超过这个距离就回收
 // 落点环带：近到能看清，远到不会"凭空出现"。
 // 【2026-10-21·fix35 用户反馈】"一堆一堆的都是不同颜色的人在一块生成"——
 // 16m 太近了：人就在你眼前 16m 处凭空冒出来，一眼就能看见。抬到 26m，配合下面的去重与降权，
 // 就不会再出现"几个人同时糊在你旁边"的画面。
-const PED_RECYCLE_NEAR = 26, PED_RECYCLE_FAR = 110;
-let _pedRecycleT = 0;
-const _pedFwd = new THREE.Vector3();
-function recyclePedestrians(dt) {
+;await __cfYieldIfDue();const PED_RECYCLE_NEAR = 26, PED_RECYCLE_FAR = 110;
+;await __cfYieldIfDue();let _pedRecycleT = 0;
+;await __cfYieldIfDue();const _pedFwd = new THREE.Vector3();
+;await __cfYieldIfDue();function recyclePedestrians(dt) {
   _pedRecycleT += dt;
   if (_pedRecycleT < 0.8) return;      // 0.8 秒一次就够，别每帧遍历
   _pedRecycleT = 0;
@@ -27203,7 +27214,7 @@ function recyclePedestrians(dt) {
   }
 }
 
-function updateCop(c, dt) {
+;await __cfYieldIfDue();function updateCop(c, dt) {
   if (c.safeT > 0) c.safeT -= dt;   // 刚下车无敌期：这段时间内玩家车辆碾不到他（放最前面，保证一定会走完）
   if (!c.alive) { c.respawn -= dt; if (c.respawn <= 0) c.remove = true; else if (c.respawn < 1.5) fadeFigure(c.group, Math.max(0, c.respawn / 1.5)); return; }   // 尸体时间到就移除（不再原地复活，由增援补充）
   if (c.down) { c.downT -= dt; if (c.downT <= 0) { c.down = false; if (c.alive) c.group.rotation.x = 0; } return; }   // 倒地后起身
@@ -27364,7 +27375,7 @@ function updateCop(c, dt) {
   }
   animateHuman(c.group, c.phase || 0, c.punchAnim || 0, copAtkStyle, (c.phase || 0) > 0.01);
 }
-function respawnCop(c) {
+;await __cfYieldIfDue();function respawnCop(c) {
   c.alive = true; c.hp = 80; c.down = false; c.downT = 0; c.group.rotation.x = 0;
   // 【2026-10-13 警察攻击 NPC】复活要清掉"记恨的 NPC 仇人"，否则上一世结的仇会跨复活追杀；
   // 弹药也要补满，不然打空一次就再也不会开枪还击了。
@@ -27375,9 +27386,9 @@ function respawnCop(c) {
 }
 
 // 警车前方最近车辆间距（同道），用于跟车刹车，杜绝贴脸互撞；结果写入 _copAheadDist/_copAheadPlayer
-const _gridCellsCopAhead = [];
-let _copAheadDist = Infinity, _copAheadPlayer = false;
-function copGapAhead(pc) {
+;await __cfYieldIfDue();const _gridCellsCopAhead = [];
+;await __cfYieldIfDue();let _copAheadDist = Infinity, _copAheadPlayer = false;
+;await __cfYieldIfDue();function copGapAhead(pc) {
   const fx = Math.sin(pc.angle), fz = Math.cos(pc.angle);
   const range = 18 + pc.radius;
   _gridAround(pc.x, pc.z, range + GRID_CELL, _gridCellsCopAhead);
@@ -27404,7 +27415,7 @@ function copGapAhead(pc) {
 // 所以 AI 必须读 _shove（上一帧被推开多远）并立刻刹停+脱困。
 // 否则被侧向挪开的警车仍保持原速度原方向继续冲，多辆就撞成一团。
 // 兜底：直接量一次与同僚的实际重叠（处理同一帧内两车对冲、分离逻辑没来得及处理的情况）
-function copOverlapAmount(pc) {
+;await __cfYieldIfDue();function copOverlapAmount(pc) {
   _gridAround(pc.x, pc.z, pc.radius * 2 + GRID_CELL, _gridCellsCopAhead);
   let worst = 0;
   for (const ci of _gridCellsCopAhead) {
@@ -27416,7 +27427,7 @@ function copOverlapAmount(pc) {
   }
   return worst;
 }
-function updatePoliceCar(pc, dt) {
+;await __cfYieldIfDue();function updatePoliceCar(pc, dt) {
   if (pc.fly) return;   // 被踢飞时暂停 AI，由 updateFlying 接管
   pc._isCop = true;
   // 警车 AI 巡航上限。原为 6.2 —— 而玩家最慢的轿车 topSpeed 都有 30，
@@ -27708,10 +27719,10 @@ function updatePoliceCar(pc, dt) {
 // ========== 交通信号 / 来往车辆 ==========
 // 两相位信号：南北（road:'v'）绿 → 黄 → 东西（road:'h'）绿 → 黄，循环。
 // 每个路口独立相位（棋盘错相），但同一时刻每个路口只放行一个轴 → 路口内不会交叉相撞。
-let signalTimer = 0;
-const SIG_GREEN = 6.5, SIG_YELLOW = 1.2, SIG_HALF = SIG_GREEN + SIG_YELLOW, SIG_CYCLE = SIG_HALF * 2;
-const SIG_OFFSET = (i, j) => (((i + j) & 1) * SIG_HALF);   // 相邻路口红绿相反，仍保持"单轴放行"
-function axisPhaseOf(i, j) {
+;await __cfYieldIfDue();let signalTimer = 0;
+;await __cfYieldIfDue();const SIG_GREEN = 6.5, SIG_YELLOW = 1.2, SIG_HALF = SIG_GREEN + SIG_YELLOW, SIG_CYCLE = SIG_HALF * 2;
+;await __cfYieldIfDue();const SIG_OFFSET = (i, j) => (((i + j) & 1) * SIG_HALF);   // 相邻路口红绿相反，仍保持"单轴放行"
+;await __cfYieldIfDue();function axisPhaseOf(i, j) {
   const t = (signalTimer + SIG_OFFSET(i, j)) % SIG_CYCLE;
   if (t < SIG_GREEN) return { v: 'green', h: 'red' };
   if (t < SIG_HALF) return { v: 'yellow', h: 'red' };
@@ -27719,12 +27730,12 @@ function axisPhaseOf(i, j) {
   return { v: 'red', h: 'yellow' };
 }
 // 路口表：roads 网格 11×11，每格记录占用者与两轴等待队列
-const INTERSECTIONS = [];
-for (let i = 0; i < roads.length; i++) {
+;await __cfYieldIfDue();const INTERSECTIONS = [];
+;await __cfYieldIfDue();for (let i = 0; i < roads.length; i++) {
   INTERSECTIONS[i] = [];
   for (let j = 0; j < roads.length; j++) INTERSECTIONS[i][j] = { i, j, x: roads[i], z: roads[j], occ: null, enterAxis: 0, enterAt: 0, qV: [], qH: [] };
 }
-function updateTrafficLights() {
+;await __cfYieldIfDue();function updateTrafficLights() {
   // 【2026-10-20·fix28】121 个灯泡现在是 1 个 InstancedMesh，改为逐实例写 instanceColor
   // （颜色只在真的变了的时候写，避免每帧无谓地上传整张 instanceColor buffer）
   const inst = lights[0];
@@ -27743,13 +27754,13 @@ function updateTrafficLights() {
   if (dirty && inst.instanceColor) inst.instanceColor.needsUpdate = true;
 }
 // 本轴前方最近路口（含索引）
-function nextCrossing(t) {
+;await __cfYieldIfDue();function nextCrossing(t) {
   const val = t.road === 'v' ? t.z : t.x;
   let bd = Infinity, bi = -1;
   for (let k = 0; k < roads.length; k++) { const d = (roads[k] - val) * t.dir; if (d > 0 && d < bd) { bd = d; bi = k; } }
   return { dist: bd, idx: bi };
 }
-function interFor(t) {
+;await __cfYieldIfDue();function interFor(t) {
   if (t.road === 'outer' || t.roadIdx === undefined) return null;
   const nx = nextCrossing(t);
   if (nx.idx < 0 || nx.dist > 22) return null;
@@ -27759,7 +27770,7 @@ function interFor(t) {
   return inter ? { inter, axis: t.road, dist: nx.dist } : null;
 }
 // 路口中央是否真的没有车（含玩家车/警车/停放车/残骸）——掉队或玩家堵路口时的兜底
-function interClear(inter, self) {
+;await __cfYieldIfDue();function interClear(inter, self) {
   const h = ROAD / 2;
   _gridAround(inter.x, inter.z, ROAD + GRID_CELL, _gridCellsInter);
   for (const ci of _gridCellsInter) for (const v of _gridCar[ci]) {
@@ -27770,14 +27781,14 @@ function interClear(inter, self) {
   return true;
 }
 // 维护"接近路口 → 进入该轴等待队列"（入队顺序即先到先得顺序）
-function updateQueue(t, info) {
+;await __cfYieldIfDue();function updateQueue(t, info) {
   const key = info ? (info.axis + info.inter.i + '_' + info.inter.j) : null;
   if (t._qKey === key) return;
   if (t._qRef) { const arr = t._qRef[t._qAxis]; const k = arr.indexOf(t); if (k >= 0) arr.splice(k, 1); }
   t._qKey = key; t._qRef = null;
   if (info) { const a = info.axis === 'v' ? info.inter.qV : info.inter.qH; a.push(t); t._qRef = info.inter; t._qAxis = info.axis === 'v' ? 'qV' : 'qH'; }
 }
-function releaseClaims(nowT) {
+;await __cfYieldIfDue();function releaseClaims(nowT) {
   const step = t => {
     const c = t._claimed; if (!c) return;
     const pass = t.road === 'v' ? (t.z - c.z) * t.dir > ROAD / 2 : (t.x - c.x) * t.dir > ROAD / 2;
@@ -27790,7 +27801,7 @@ function releaseClaims(nowT) {
   for (const t of policeCars) step(t);
 }
 // 前方同走廊最近障碍（车流/警车/玩家车/停放车/残骸）→ 可行驶间距
-function obstacleGap(t) {
+;await __cfYieldIfDue();function obstacleGap(t) {
   const fx = Math.sin(t.angle), fz = Math.cos(t.angle);
   let best = 16;
   const test = o => {
@@ -27809,7 +27820,7 @@ function obstacleGap(t) {
   return Math.max(0, best);
 }
 // 前方行人距离（玩家/居民/警察）
-function personGap(t) {
+;await __cfYieldIfDue();function personGap(t) {
   const fx = Math.sin(t.angle), fz = Math.cos(t.angle);
   let best = 8;
   const test = (x, z) => {
@@ -27824,10 +27835,10 @@ function personGap(t) {
   return best;
 }
 // 由间距换算安全车速上限（按刹车距离 v²=2·a·s）
-const TRAFFIC_DECEL = 25;
-function capFromGap(gap, d0) { return Math.sqrt(2 * TRAFFIC_DECEL * Math.max(0, gap - d0)); }
+;await __cfYieldIfDue();const TRAFFIC_DECEL = 25;
+;await __cfYieldIfDue();function capFromGap(gap, d0) { return Math.sqrt(2 * TRAFFIC_DECEL * Math.max(0, gap - d0)); }
 // 掉头前：对向车道前方 8m 内必须有空隙（礼让对向车）
-function uturnClear(t, nx, nz) {
+;await __cfYieldIfDue();function uturnClear(t, nx, nz) {
   const nd = -t.dir;
   const fx = t.road === 'v' ? 0 : nd, fz = t.road === 'v' ? nd : 0;
   _gridAround(nx, nz, 10 + GRID_CELL, _gridCellsGap);
@@ -27845,12 +27856,12 @@ function uturnClear(t, nx, nz) {
 // 根因：城市南北向车流的道路网一直伸到 z≈-370，民用 SUV/卡车沿路开进入侵战场阵地，
 // 玩家看到普通民用车在战场里横冲直撞，以为是"敌方载具车"。实际它是 city traffic。
 // 修复：车流生成和每帧更新都不允许进入 INV_FIELD（带缓冲），压到战场北缘就掉头回城。
-function cf592InBattlefield(x, z, pad) {
+;await __cfYieldIfDue();function cf592InBattlefield(x, z, pad) {
   const p = (typeof pad === 'number') ? pad : 0;
   return x > INV_FIELD.x0 - p && x < INV_FIELD.x1 + p &&
          z > INV_FIELD.z0 - p && z < INV_FIELD.z1 + p;
 }
-function trafficSpawnFree(x, z, r) {
+;await __cfYieldIfDue();function trafficSpawnFree(x, z, r) {
   if (cf592InBattlefield(x, z, 8)) return false;   // 【fix592】战场内不放民用车流
   const near = (c) => !c.exploded && Math.hypot(c.x - x, c.z - z) < r + (c.radius || 1.5) + 1.2;
   for (const c of cars) if (near(c)) return false;
@@ -27863,10 +27874,10 @@ function trafficSpawnFree(x, z, r) {
 // 现在：堵住超过 TRAFFIC_BLOCK_SEC 且侧向车道确实空 → 平移挪过去绕行，前方通畅后再回正。
 // 两条车道相隔 2*TRAFFIC_LANE = 3.6m，要借对向道就必须整整挪一个车道宽，
 // 挪少了只是卡在两条道中间（既挡同向又挡对向），所以这里直接用 2*TRAFFIC_LANE。
-var TRAFFIC_DETOUR    = 2 * TRAFFIC_LANE;
-var TRAFFIC_BLOCK_SEC = 2.0;    // 前车堵住多久开始找机会绕
+;await __cfYieldIfDue();var TRAFFIC_DETOUR    = 2 * TRAFFIC_LANE;
+;await __cfYieldIfDue();var TRAFFIC_BLOCK_SEC = 2.0;    // 前车堵住多久开始找机会绕
 // 目标车道上前后是否真的空（含对向来车，对向要多留刹车距离）
-function trafficLaneClear(t, nx, nz, back, fwd) {
+;await __cfYieldIfDue();function trafficLaneClear(t, nx, nz, back, fwd) {
   const fx = Math.sin(t.angle), fz = Math.cos(t.angle);
   _gridAround(nx, nz, Math.max(back, fwd) + GRID_CELL, _gridCellsGap);
   // 横向判定必须比"两车半径之和"更严格：借道时挪过去的正好是一个车道宽（3.6m），
@@ -27887,7 +27898,7 @@ function trafficLaneClear(t, nx, nz, back, fwd) {
   return true;
 }
 // 选一个能绕过去的横向：优先对向车道（现实里的借道），其次路外侧；都必须还在路面内
-function trafficDetourSide(t) {
+;await __cfYieldIfDue();function trafficDetourSide(t) {
   if (t.road !== 'v' && t.road !== 'h') return 0;
   const axisV = (t.road === 'v');
   const roadC = roads[t.roadIdx];
@@ -27906,7 +27917,7 @@ function trafficDetourSide(t) {
   }
   return 0;
 }
-function updateTraffic(t, dt) {
+;await __cfYieldIfDue();function updateTraffic(t, dt) {
   if (t.fly || t.grappled) return;   // 被踢飞/被钩爪拉住时暂停 AI 驾驶
   // 无骑手的摩托车不行驶
   if (t.hasRider === false && t.maxSpeed === 0) { t.speed = 0; return; }
@@ -28084,16 +28095,16 @@ function updateTraffic(t, dt) {
 }
 
 // ========== 车辆实体（车与车/摩托互不穿透）+ 车门动画 ==========
-let vehiclePairSeq = 0;
-const _carHitAt = new Map();
-function carHitCooldown(v, gap) {
+;await __cfYieldIfDue();let vehiclePairSeq = 0;
+;await __cfYieldIfDue();const _carHitAt = new Map();
+;await __cfYieldIfDue();function carHitCooldown(v, gap) {
   const now = performance.now() / 1000;
   const last = _carHitAt.get(v);
   if (last !== undefined && now - last < gap) return false;
   _carHitAt.set(v, now);
   return true;
 }
-function resolveVehicleCollisions() {
+;await __cfYieldIfDue();function resolveVehicleCollisions() {
   // 本帧被"推开"的位移量：警车 AI 用它判断自己是不是被撞了（位置被推 ≠ 速度被改，
   // 不告诉 AI 的话警车会被侧向挪开后仍保持原速度原方向继续冲，造成互撞）
   for (const v of cars) v._shove = 0;
@@ -28150,7 +28161,7 @@ function resolveVehicleCollisions() {
   for (const v of traffic) { check(v); checkGas(v); }
   for (const v of policeCars) { check(v); checkGas(v); }
 }
-function updateVehicleDoors(dt) {
+;await __cfYieldIfDue();function updateVehicleDoors(dt) {
   const step = v => {
     if (!v || v.doorT === undefined || v.doorT <= 0) return;
     v.doorT -= dt;
@@ -28166,7 +28177,7 @@ function updateVehicleDoors(dt) {
 }
 
 // ========== 车辆悬挂物理 ==========
-function updateVehicleSuspension(dt) {
+;await __cfYieldIfDue();function updateVehicleSuspension(dt) {
   function applySuspension(v) {
     const wheels = v.wheels || v.group?.userData?.wheels;
     if (!wheels) return;
@@ -28232,24 +28243,24 @@ function updateVehicleSuspension(dt) {
 }
 
 // ========== 相机 ==========
-var camDistSmooth = 0, _camCand = [];   // 【fix155】镜头距离平滑 + 候选遮挡盒
-const camPos = new THREE.Vector3(0, 6, -10), camLook = new THREE.Vector3(0, 1, 0);
+;await __cfYieldIfDue();var camDistSmooth = 0, _camCand = [];   // 【fix155】镜头距离平滑 + 候选遮挡盒
+;await __cfYieldIfDue();const camPos = new THREE.Vector3(0, 6, -10), camLook = new THREE.Vector3(0, 1, 0);
 // 【fix517】第一人称视图模型：独立挂在相机前方的双手 + 武器。
 // 不能用 person 自身的手臂：person.visible=false 后它整棵子树都消失，且手臂长在角色胯部，
 // 相机放到眼睛高度时它们还在脚下，怎么转都进不了画面。这里单独造一套只给第一人称看的模型。
-var fpViewRig = null, fpViewArmR = null, fpViewArmL = null;
-var fpViewWeaponKey = null, fpViewWeapon = null;
+;await __cfYieldIfDue();var fpViewRig = null, fpViewArmR = null, fpViewArmL = null;
+;await __cfYieldIfDue();var fpViewWeaponKey = null, fpViewWeapon = null;
 // 【fix525】复用的临时向量：每帧把右手手腕世界坐标转到 rig 本地，供左手贴腕用，避免每帧 new Vector3。
-var fpViewHandWorld = null, fpViewHandLocal = null;
-const _camTmp = new THREE.Vector3(), _camLookA = new THREE.Vector3();
-const _camForward = new THREE.Vector3(), _camRight = new THREE.Vector3();
-function cameraForward() { camera.getWorldDirection(_camForward); _camForward.y = 0; _camForward.normalize(); return _camForward; }
+;await __cfYieldIfDue();var fpViewHandWorld = null, fpViewHandLocal = null;
+;await __cfYieldIfDue();const _camTmp = new THREE.Vector3(), _camLookA = new THREE.Vector3();
+;await __cfYieldIfDue();const _camForward = new THREE.Vector3(), _camRight = new THREE.Vector3();
+;await __cfYieldIfDue();function cameraForward() { camera.getWorldDirection(_camForward); _camForward.y = 0; _camForward.normalize(); return _camForward; }
 // 鼠标瞄准：准心跟随鼠标，射线与地面求交得到目标点（手机端无鼠标则用相机前方）
-const raycaster = new THREE.Raycaster();
-const mouseNDC = new THREE.Vector2();
-const _centerNDC = new THREE.Vector2(0, 0);
-let mouseActive = false;
-addEventListener('mousemove', e => {
+;await __cfYieldIfDue();const raycaster = new THREE.Raycaster();
+;await __cfYieldIfDue();const mouseNDC = new THREE.Vector2();
+;await __cfYieldIfDue();const _centerNDC = new THREE.Vector2(0, 0);
+;await __cfYieldIfDue();let mouseActive = false;
+;await __cfYieldIfDue();addEventListener('mousemove', e => {
   if (isMobile) return;   // 手机用右手滑动调视角，忽略可能触发的合成鼠标事件
   mouseActive = true;
   mouseNDC.x = (e.clientX / innerWidth) * 2 - 1;
@@ -28259,7 +28270,7 @@ addEventListener('mousemove', e => {
   aimCurX = e.clientX - innerWidth * 0.5;
   aimCurY = e.clientY - innerHeight * 0.5;
 });
-function aimDirection() {
+;await __cfYieldIfDue();function aimDirection() {
   if (mouseActive) {
     raycaster.setFromCamera(mouseNDC, camera);
     const r = raycaster.ray;
@@ -28301,14 +28312,14 @@ function aimDirection() {
 // 于是玩家觉得"好多地方准星达不到"。现在把真正的瞄准点投影到屏幕上，
 // 准星就会跟着视角小幅移动，并且永远指向子弹真正飞去的位置。
 // ===========================================================
-var CROSSHAIR_AIM_DIST = 26;                       // 准星代表前方多远的瞄准点（米）
-var CROSSHAIR_MAX_OFF = 0.42;   // 【fix183】准星活动范围 0.28 → 0.42（用户："直升机的准星范围太小"）
-var _chV3 = new THREE.Vector3(), _chCam = new THREE.Vector3();
-var _chX = 0, _chY = 0, _chReady = false, _chLastX = 1e9, _chLastY = 1e9;
+;await __cfYieldIfDue();var CROSSHAIR_AIM_DIST = 26;                       // 准星代表前方多远的瞄准点（米）
+;await __cfYieldIfDue();var CROSSHAIR_MAX_OFF = 0.42;   // 【fix183】准星活动范围 0.28 → 0.42（用户："直升机的准星范围太小"）
+;await __cfYieldIfDue();var _chV3 = new THREE.Vector3(), _chCam = new THREE.Vector3();
+;await __cfYieldIfDue();var _chX = 0, _chY = 0, _chReady = false, _chLastX = 1e9, _chLastY = 1e9;
 // 注：原来的 getBulletDir()（"把相机中心射线当弹道方向再投影"）已删除 ——
 // 它在转视角时必然失效（相机与瞄准点刚性同步旋转），且现在 aimDirection()
 // 直接反投影准星光标就能拿到弹道方向，多一份实现只会让人误改。
-function updateCrosshair(dt) {
+;await __cfYieldIfDue();function updateCrosshair(dt) {
   const el = crosshairEl;
   if (!el) return;
   // 隐藏（比如开车）时复位，下次显出来从屏幕中心开始，不要从上次的旧位置飞回来
@@ -28405,7 +28416,7 @@ const maxOff = Math.min(innerWidth, innerHeight) * (inVeh ? 0.62 : CROSSHAIR_MAX
 }
 
 // 载具瞄准方向：从载具位置指向鼠标准星在地面上的落点
-function vehicleAimDir(vx, vz) {
+;await __cfYieldIfDue();function vehicleAimDir(vx, vz) {
   if (mouseActive) {
     raycaster.setFromCamera(mouseNDC, camera);
     const r = raycaster.ray;
@@ -28423,14 +28434,14 @@ function vehicleAimDir(vx, vz) {
 }
 
 // ========== 主循环 ==========
-const clock = new THREE.Clock();
-function normAngle(d) {   // 角度归一化到 [-π,π]；非有限值直接返回 0，避免 while 死循环（防“开车卡住→被杀进程”）
+;await __cfYieldIfDue();const clock = new THREE.Clock();
+;await __cfYieldIfDue();function normAngle(d) {   // 角度归一化到 [-π,π]；非有限值直接返回 0，避免 while 死循环（防“开车卡住→被杀进程”）
   if (!isFinite(d)) return 0;
   while (d > Math.PI) d -= Math.PI * 2;
   while (d < -Math.PI) d += Math.PI * 2;
   return d;
 }
-function approachAngle(a, b, maxDelta) {   // 角度平滑逼近（转向不过灵敏）
+;await __cfYieldIfDue();function approachAngle(a, b, maxDelta) {   // 角度平滑逼近（转向不过灵敏）
   if (!isFinite(a) || !isFinite(b) || !isFinite(maxDelta)) return isFinite(b) ? b : 0;   // 防冻结
   const d = normAngle(b - a);
   if (Math.abs(d) <= maxDelta) return b;
@@ -28438,11 +28449,11 @@ function approachAngle(a, b, maxDelta) {   // 角度平滑逼近（转向不过�
 }
 
 // 小地图（左上角）：仇恨者红点、通缉警察红点、警车红绿闪烁
-const minimap = document.getElementById('minimap');
-const mctx = minimap.getContext('2d');
-const minimapGradient = mctx.createRadialGradient(minimap.width / 2, minimap.height / 2, 0, minimap.width / 2, minimap.height / 2, minimap.width / 2);
-minimapGradient.addColorStop(0, 'rgba(15,18,28,0.75)'); minimapGradient.addColorStop(1, 'rgba(5,8,14,0.9)');
-const minimapZones = [
+;await __cfYieldIfDue();const minimap = document.getElementById('minimap');
+;await __cfYieldIfDue();const mctx = minimap.getContext('2d');
+;await __cfYieldIfDue();const minimapGradient = mctx.createRadialGradient(minimap.width / 2, minimap.height / 2, 0, minimap.width / 2, minimap.height / 2, minimap.width / 2);
+;await __cfYieldIfDue();minimapGradient.addColorStop(0, 'rgba(15,18,28,0.75)'); ;await __cfYieldIfDue();minimapGradient.addColorStop(1, 'rgba(5,8,14,0.9)');
+;await __cfYieldIfDue();const minimapZones = [
   // 【2026-10-22·fix39】加 name：小地图直接显示区域名（之前只有灰块没字，找机场/找基地都费劲）。
   { x: 280, z: 200, r: 70, color: 'rgba(240,208,128,0.15)', name: '体育场' },
   { x: -280, z: 200, r: 50, color: 'rgba(45,138,45,0.15)', name: '军事基地' },
@@ -28461,7 +28472,7 @@ const minimapZones = [
 // 顶部也只有一行"下一个检查点 x, z（距离m）"的坐标文字 ——
 // 开长途车根本不知道该往哪拐。现在把黄色点标到小地图和全屏地图上，
 // 下一个目标高亮并写上实时距离（米）。
-function drawRaceCheckpointMarkers(c, X, Z, limit) {
+;await __cfYieldIfDue();function drawRaceCheckpointMarkers(c, X, Z, limit) {
   if (typeof QUESTS === 'undefined') return;
   const refX = (state === 'drive' && currentCar) ? currentCar.x : person.position.x;
   const refZ = (state === 'drive' && currentCar) ? currentCar.z : person.position.z;
@@ -28534,7 +28545,7 @@ function drawRaceCheckpointMarkers(c, X, Z, limit) {
   }
 }
 // ========== 重要地点图标（小地图 + 全屏地图共用） ==========
-const LANDMARKS = [
+;await __cfYieldIfDue();const LANDMARKS = [
   { x: -104, z: -68, icon: '\uD83C\uDFE0', name: '家', color: '#9fe6b0' },
   { x: -90, z: -70, icon: '\uD83D\uDE97', name: '车库', color: '#9fd0ff' },
   { x: 120, z: -120, icon: '\uD83C\uDFD7', name: '工地', color: '#ffd24a' },
@@ -28550,7 +28561,7 @@ const LANDMARKS = [
   { x: POLICE_STATION.x, z: POLICE_STATION.z, icon: '\uD83D\uDC6E', name: '城管局', color: '#7fb8ff' },
   { x: HOSPITAL.x, z: HOSPITAL.z, icon: '\uD83C\uDFE5', name: '医院', color: '#ff9a9a' }
 ];
-function drawLandmarks(c, X, Z, limit) {
+;await __cfYieldIfDue();function drawLandmarks(c, X, Z, limit) {
   c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const L of LANDMARKS) {
     if (limit) {
@@ -28571,7 +28582,7 @@ function drawLandmarks(c, X, Z, limit) {
   }
 }
 // 任务地点标记：小地图/全屏地图上都画出来（可接=黄、可领奖=绿、进行中=蓝）
-function drawQuestMarkers(c, X, Z, limit, px, pz) {
+;await __cfYieldIfDue();function drawQuestMarkers(c, X, Z, limit, px, pz) {
   c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const q of QUESTS) {
     if (!q || q.state === 'completed' || typeof q.x !== 'number') continue;
@@ -28596,7 +28607,7 @@ function drawQuestMarkers(c, X, Z, limit, px, pz) {
 // 画焦土范围、四条战壕、四座碉堡、铁丝网（含三处缺口）、两面旗，
 // 开战期间再叠一层外敌红点 —— 原来外敌不 hate 玩家，小地图上一个红点都没有，
 // 打防守战根本不知道该往哪边堵。
-function drawBattlefieldMap(c, X, Z, limit) {
+;await __cfYieldIfDue();function drawBattlefieldMap(c, X, Z, limit) {
   const B = { x0: -150, x1: 150, z0: -460, z1: -305 };
   if (limit) {
     const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2;
@@ -28688,7 +28699,7 @@ function drawBattlefieldMap(c, X, Z, limit) {
     }
   }
 }
-function drawMinimap() {
+;await __cfYieldIfDue();function drawMinimap() {
   const px = (state === 'drive' && currentCar) ? currentCar.x : person.position.x;
   const pz = (state === 'drive' && currentCar) ? currentCar.z : person.position.z;
   const S = minimap.width, R = 300, s = (S / 2) / R;
@@ -28878,15 +28889,15 @@ function drawMinimap() {
   mctx.strokeRect(1, 1, S - 1, S - 1);
 }
 // 【2026-10-21·fix38】大地图拖动平移（像素）。打开时归零；拖动由下面的指针事件更新。
-var mapPanX = 0, mapPanY = 0;
+;await __cfYieldIfDue();var mapPanX = 0, mapPanY = 0;
 // 【2026-10-22·fix39】大地图缩放系数（1=全景；双指捏合放大 >1，最大 5 倍）。打开时归 1。
-var mapZoom = 1;
-const MAP_ZOOM_MAX = 5;
-function mapClampZoom(z) { return Math.max(1, Math.min(MAP_ZOOM_MAX, z)); }
+;await __cfYieldIfDue();var mapZoom = 1;
+;await __cfYieldIfDue();const MAP_ZOOM_MAX = 5;
+;await __cfYieldIfDue();function mapClampZoom(z) { return Math.max(1, Math.min(MAP_ZOOM_MAX, z)); }
 // 大地图缩放系数（cover：铺满宽度，裁上下）。drawFullMap 和钳制逻辑共用，抽成函数避免两处算错。
 // 【fix273】用户要求：不要两座城一起显示 —— 人在这座城就只显示这座城。
 // x > 700 判定为荷芷市（新城）；否则为老城。
-function mapBounds() {
+;await __cfYieldIfDue();function mapBounds() {
   const px = (typeof person !== 'undefined' && person) ? person.position.x : 0;
   return px > 700
     ? { x0: 1020, x1: 2260, z0: -830, z1: 400, isNew: true }
@@ -28894,7 +28905,7 @@ function mapBounds() {
 }
 // 【fix274】用户："放大到最小还是很大，没有纵观全局的感觉" —— 改成 contain（整城装进屏幕），
 // 缩放 1 = 全城可见，往上放大才看细节。
-function mapScale(W, H) { const b = mapBounds(); return Math.min(W / (b.x1 - b.x0), H / (b.z1 - b.z0)); }
+;await __cfYieldIfDue();function mapScale(W, H) { const b = mapBounds(); return Math.min(W / (b.x1 - b.x0), H / (b.z1 - b.z0)); }
 // 【fix40 性能】大地图重绘调度器。
 // 问题：拖动时每个 pointermove / touchmove 都同步调一次 drawFullMap()，而它会遍历
 //       全部建筑（数千个 fillRect）+ 全部车流/NPC/掉落物重画一遍。120Hz 触屏上单指拖动
@@ -28902,13 +28913,13 @@ function mapScale(W, H) { const b = mapBounds(); return Math.min(W / (b.x1 - b.x
 // 修法：把同一帧内的多次请求合并成一次，用 rAF 对齐到浏览器刷新节奏。
 //       —— 重绘次数只减不增：原来 N 次/帧，现在最多 1 次/帧；拖动跟手性不变（仍在同一帧内出画面）。
 // 注意：静默重绘（不开面板时）不做延迟合并，直接同步执行，避免"关掉面板后地图还停一帧旧的"。
-let _mapDrawPending = false;
-function requestMapRedraw() {
+;await __cfYieldIfDue();let _mapDrawPending = false;
+;await __cfYieldIfDue();function requestMapRedraw() {
   if (_mapDrawPending) return;          // 本帧已排过队：再点多少次都只画一次
   _mapDrawPending = true;
   requestAnimationFrame(() => { _mapDrawPending = false; drawFullMap(); });
 }
-function drawFullMap() {
+;await __cfYieldIfDue();function drawFullMap() {
   const cv = document.getElementById('mapCanvas');
   const W = cv.width, H = cv.height;
   const ctx = cv.getContext('2d');
@@ -29259,10 +29270,10 @@ function drawFullMap() {
   drawRaceCheckpointMarkers(ctx, X, Y, null);
 }
 // 人物头像（画在地图左上角，按已装备的服装变色）
-const AVA_TOP = { armor: '#5d6b4a', vest: '#4c5a3c', hoodie: '#3f5f8f', jacket: '#7a5230' };
-const AVA_LEG = { pants: '#2f3a4a', skirt: '#5a3550' };
-const AVA_HEAD = { helmet: '#2b323c', bandana: '#b03a2e', mask: '#2b323c', glasses: '#1b1b1b', glasses2: '#1b1b1b' };
-function drawAvatar() {
+;await __cfYieldIfDue();const AVA_TOP = { armor: '#5d6b4a', vest: '#4c5a3c', hoodie: '#3f5f8f', jacket: '#7a5230' };
+;await __cfYieldIfDue();const AVA_LEG = { pants: '#2f3a4a', skirt: '#5a3550' };
+;await __cfYieldIfDue();const AVA_HEAD = { helmet: '#2b323c', bandana: '#b03a2e', mask: '#2b323c', glasses: '#1b1b1b', glasses2: '#1b1b1b' };
+;await __cfYieldIfDue();function drawAvatar() {
   const cv = document.getElementById('avaCanvas'); if (!cv) return;
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
   const has = k => equippedClothes.indexOf(k) >= 0;   // 头像按穿戴中画，不是背包里有什么
@@ -29302,7 +29313,7 @@ function drawAvatar() {
   const pts = document.getElementById('avaPts');
   if (pts) { pts.style.display = player.skillPoints > 0 ? 'block' : 'none'; pts.textContent = player.skillPoints; }
 }
-function renderStats() {
+;await __cfYieldIfDue();function renderStats() {
   const xpEl = document.getElementById('statsXp'), list = document.getElementById('statsList');
   if (!xpEl || !list) return;
   // 【fix632】开发者模式不再在属性面板上做任何特殊标记，和普通模式完全一致
@@ -29382,7 +29393,7 @@ function renderStats() {
   });
   drawAvatar();
 }
-function buySkill(key) {
+;await __cfYieldIfDue();function buySkill(key) {
   const sk = SKILLS.find(s => s.key === key); if (!sk) return;
   // 【fix632】开发者模式与普通模式同一套加点规则：技能自身上限、检查并扣技能点
   const cap = sk.max;
@@ -29410,7 +29421,7 @@ function buySkill(key) {
 // CSS 的 width:100%/height:auto 再按这个比例一算 → 超出可用高度，被 flex 压成"中间一条"。
 // 修法：打开地图时把画布分辨率**对齐容器真实可用空间**，绘制代码本来就是按 cv.width/height
 // 自适应的（drawFullMap 里的 s = min(W/宽, H/高)），分辨率一对齐就自然铺满且不变形。
-function syncMapCanvasSize() {
+;await __cfYieldIfDue();function syncMapCanvasSize() {
   const cv = document.getElementById('mapCanvas');
   const panel = document.getElementById('mapPanel');
   if (!cv || !panel) return;
@@ -29419,7 +29430,7 @@ function syncMapCanvasSize() {
   const h = Math.max(200, Math.round(panel.clientHeight || innerHeight));
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
 }
-function openFullMap() {
+;await __cfYieldIfDue();function openFullMap() {
   mapPanX = 0; mapPanY = 0;   // 每次打开都从全景开始，避免上次拖到一半的位置让人迷路
   mapZoom = 1;                // 【2026-10-22·fix39】缩放也归 1，和全景一致
   document.getElementById('mapPanel').style.display = 'flex';
@@ -29427,9 +29438,9 @@ function openFullMap() {
   drawFullMap();
   drawAvatar();
 }
-document.getElementById('minimap').addEventListener('click', openFullMap);
-document.getElementById('minimap').addEventListener('touchstart', e => { e.preventDefault(); openFullMap(); });
-document.getElementById('mapClose').addEventListener('click', () => { document.getElementById('mapPanel').style.display = 'none'; });
+;await __cfYieldIfDue();document.getElementById('minimap').addEventListener('click', openFullMap);
+;await __cfYieldIfDue();document.getElementById('minimap').addEventListener('touchstart', e => { e.preventDefault(); openFullMap(); });
+;await __cfYieldIfDue();document.getElementById('mapClose').addEventListener('click', () => { document.getElementById('mapPanel').style.display = 'none'; });
 // 【2026-10-21·fix38 用户要求】"放大版的地图弄成可以用手移动的"。
 // 手指/鼠标在地图画布上拖动 → 改 mapPanX/Y 并重画。用 Pointer Events（一套代码同时覆盖
 // 触摸和鼠标）；老浏览器没有 PointerEvent 时退回 touch + mouse 两套。
@@ -29440,7 +29451,7 @@ document.getElementById('mapClose').addEventListener('click', () => { document.g
 // 单指仍是平移。桌面端再加滚轮缩放。捏合用两指"距离比"相对第二指落下瞬间的基准距离换算。
 // ⚠️ 这里**不能** preventDefault 触摸：地图面板本身已在 isUiTouch 排除列表里（不会穿透到
 // 摇杆/视角），preventDefault 反而会连带掐死 click 事件（点头像进属性、点关闭就失灵）。
-(function initMapPan() {
+;await __cfYieldIfDue();(function initMapPan() {
   const cv = document.getElementById('mapCanvas');
   if (!cv) return;
   const isOpen = () => { const p = document.getElementById('mapPanel'); return p && p.style.display === 'flex'; };
@@ -29517,15 +29528,15 @@ document.getElementById('mapClose').addEventListener('click', () => { document.g
     cv.addEventListener('wheel', e => { if (!isOpen()) return; e.preventDefault(); mapZoom = mapClampZoom(mapZoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)); requestMapRedraw(); }, { passive: false });
   }
 })();
-function openStats() { document.getElementById('statsPanel').style.display = 'block'; renderStats(); }
-document.getElementById('mapAvatar').addEventListener('click', openStats);
-document.getElementById('mapAvatar').addEventListener('touchstart', e => { e.preventDefault(); openStats(); });
-document.getElementById('statsBtn').addEventListener('click', openStats);
-document.getElementById('statsClose').addEventListener('click', () => { document.getElementById('statsPanel').style.display = 'none'; });
+;await __cfYieldIfDue();function openStats() { document.getElementById('statsPanel').style.display = 'block'; renderStats(); }
+;await __cfYieldIfDue();document.getElementById('mapAvatar').addEventListener('click', openStats);
+;await __cfYieldIfDue();document.getElementById('mapAvatar').addEventListener('touchstart', e => { e.preventDefault(); openStats(); });
+;await __cfYieldIfDue();document.getElementById('statsBtn').addEventListener('click', openStats);
+;await __cfYieldIfDue();document.getElementById('statsClose').addEventListener('click', () => { document.getElementById('statsPanel').style.display = 'none'; });
 // 【fix507】成就按钮 / 关闭：成就面板打开时也让位，避免误触世界
-document.getElementById('achvBtn').addEventListener('click', () => { try { document.getElementById('mapPanel').style.display = 'none'; } catch (e) {} openAchievements(); });
-document.getElementById('achvClose').addEventListener('click', () => { document.getElementById('achvPanel').style.display = 'none'; });
-function syncPersonGround(unit) {
+;await __cfYieldIfDue();document.getElementById('achvBtn').addEventListener('click', () => { try { document.getElementById('mapPanel').style.display = 'none'; } catch (e) {} openAchievements(); });
+;await __cfYieldIfDue();document.getElementById('achvClose').addEventListener('click', () => { document.getElementById('achvPanel').style.display = 'none'; });
+;await __cfYieldIfDue();function syncPersonGround(unit) {
   if (unit.fly) return;
   // 【2026-10-21·fix30 移植】被钩爪拽到高处的人/车，钉在放置高度上，不被地形压平。
   // 没有这一段时：updateGrapple 刚把 y 拉到房顶，syncPersonGround 下一帧就用
@@ -29551,7 +29562,7 @@ function syncPersonGround(unit) {
 // 无人驾驶的直升机必须降落。
 // 以前 flyHeight 只在玩家驾驶时更新，而且还会被存进存档：一旦开着飞机升空后
 // 存档／退出，飞机就会永远冻在半空。现在没人开时自动降落，落地后停稳。
-function updateIdleHelicopters(dt) {
+;await __cfYieldIfDue();function updateIdleHelicopters(dt) {
   for (const c of cars) {
     if (!c || !c.isHelicopter || c === currentCar || c.exploded) continue;
     const h = c.flyHeight || 0;
@@ -29567,15 +29578,15 @@ function updateIdleHelicopters(dt) {
   }
 }
 // ========== 车辆灯光 / 尾气 / 昼夜循环 ==========
-let _exhaustCd = 0;
-function updateVehicleLights() {
+;await __cfYieldIfDue();let _exhaustCd = 0;
+;await __cfYieldIfDue();function updateVehicleLights() {
   if (state === 'drive' && currentCar && currentCar.userData && currentCar.userData.brakeMat) {
     const braking = !!(keys['s'] || keys['arrowdown']) || (currentCar.speed < -0.15);
     currentCar.userData.brakeMat.color.setHex(braking ? 0xff2020 : 0xb31616);
     if (currentCar.userData.reverseMat) currentCar.userData.reverseMat.color.setHex((currentCar.speed < -0.3) ? 0xffffff : 0x555049);
   }
 }
-function updateCarExhaust(dt) {
+;await __cfYieldIfDue();function updateCarExhaust(dt) {
   if (state !== 'drive' || !currentCar || currentCar.isBicycle || currentCar.isMotorcycle) { _exhaustCd = 0; return; }
   const v = currentCar;
   const spd = Math.abs(v.speed || 0);
@@ -29589,8 +29600,8 @@ function updateCarExhaust(dt) {
   const back = (v.isTruck || v.isCrane) ? 4.2 : 2.1;
   emitSmoke(v.x - Math.sin(v.angle) * back, 0.45, v.z - Math.cos(v.angle) * back, false);
 }
-let worldTime = 0.30;             // 0=午夜 0.25=日出 0.5=正午 0.75=日落
-const DAY_LENGTH = 780;           // 一个昼夜循环的基准秒数（原 360 → 648，现在再拉长到 780）
+;await __cfYieldIfDue();let worldTime = 0.30;             // 0=午夜 0.25=日出 0.5=正午 0.75=日落
+;await __cfYieldIfDue();const DAY_LENGTH = 780;           // 一个昼夜循环的基准秒数（原 360 → 648，现在再拉长到 780）
 // 【白天比夜晚长】worldTime 的推进速度不是恒定的：白天走得慢、夜晚走得快。
 // 这样同一个 DAY_LENGTH 里，白天占的时间明显更多（用户要求"延长白天，白天要比晚上长"）：
 //   白天 = 0.5×780/0.62 ≈ 629 秒（10.5 分钟）
@@ -29598,27 +29609,27 @@ const DAY_LENGTH = 780;           // 一个昼夜循环的基准秒数（原 360
 //   一天合计约 863 秒，白天:夜晚 ≈ 2.7 : 1（改前是 324 : 324 = 1 : 1）
 // 【黑夜再缩短到原来的 0.9 倍】用户嫌夜里太久：夜晚时长 × 0.9，等价于把夜晚推进速度 ÷ 0.9，
 //   即 1.5 / 0.9 ≈ 1.667。原来的 260 秒 → 现在 234 秒，白天那一段完全不受影响。
-const DAY_SPEED_DAY = 0.62, DAY_SPEED_NIGHT = 1.667;
+;await __cfYieldIfDue();const DAY_SPEED_DAY = 0.62, DAY_SPEED_NIGHT = 1.667;
 // 一个"真实"昼夜的秒数（把上面的非线性速度折算回去）。强化包补货之类的"一昼夜"用它。
-function fullDaySeconds() {
+;await __cfYieldIfDue();function fullDaySeconds() {
   return DAY_LENGTH * (0.5 / DAY_SPEED_DAY + 0.5 / DAY_SPEED_NIGHT);
 }
 // worldTime 是 0..1 循环的，判断「过了一整个昼夜」需要一个单调递增的昼夜计数：
 // 每次 worldTime 从接近 1 回绕到 0 就 +1。用它给可重复任务做冷却。
-let prevWorldTime = worldTime;   // 上一帧的 worldTime，用来判断 1->0 的回绕
-let worldDay = 0;
+;await __cfYieldIfDue();let prevWorldTime = worldTime;   // 上一帧的 worldTime，用来判断 1->0 的回绕
+;await __cfYieldIfDue();let worldDay = 0;
 // 可重复任务冷却：一个完整昼夜（DAY_LENGTH 秒游戏内时间）
-const QUEST_COOLDOWN_DAYS = 1;
-const _skyDay = new THREE.Color(0x87ceeb), _skyNight = new THREE.Color(0x09101f), _skyDusk = new THREE.Color(0xef8a4a);
-const _sunHi = new THREE.Color(0xfff2d8), _sunLo = new THREE.Color(0xff8a44);
-const _skyTmp = new THREE.Color(), _sunTmp = new THREE.Color();
+;await __cfYieldIfDue();const QUEST_COOLDOWN_DAYS = 1;
+;await __cfYieldIfDue();const _skyDay = new THREE.Color(0x87ceeb), _skyNight = new THREE.Color(0x09101f), _skyDusk = new THREE.Color(0xef8a4a);
+;await __cfYieldIfDue();const _sunHi = new THREE.Color(0xfff2d8), _sunLo = new THREE.Color(0xff8a44);
+;await __cfYieldIfDue();const _skyTmp = new THREE.Color(), _sunTmp = new THREE.Color();
 // 夜晚路灯：只给玩家附近最近的几盏分配真实点光源，
 // 这样既有"灯下很亮、稍微走远就暗"的衰减感，又不会因为上百盏灯而卡帧。
 // ========== 车前灯（夜里照亮前方一小段路的扇形） ==========
 // 用地面贴片而不是 SpotLight：这个游戏大量用 MeshBasicMaterial 自发光，
 // 真实光照在那些材质上基本看不出效果；贴片直接叠加混合、不受光照影响，
 // 亮度/长度/角度都能精确控制，而且不增加光照计算开销。
-function makeHeadlightTexture() {
+;await __cfYieldIfDue();function makeHeadlightTexture() {
   const cv = document.createElement('canvas');
   cv.width = 128; cv.height = 128;
   const c = cv.getContext('2d');
@@ -29647,16 +29658,16 @@ function makeHeadlightTexture() {
   tex.needsUpdate = true;
   return tex;
 }
-const HEADLIGHT_LEN = 9.5;      // 照亮前方多远（米）
-const HEADLIGHT_HALF = 0.58;    // 扇形半角（弧度，约 33°）
-const HEADLIGHT_POOL = 8;       // 同时最多显示几辆车灯
-let headlightTex = null;
+;await __cfYieldIfDue();const HEADLIGHT_LEN = 9.5;      // 照亮前方多远（米）
+;await __cfYieldIfDue();const HEADLIGHT_HALF = 0.58;    // 扇形半角（弧度，约 33°）
+;await __cfYieldIfDue();const HEADLIGHT_POOL = 8;       // 同时最多显示几辆车灯
+;await __cfYieldIfDue();let headlightTex = null;
 // 玩家车的真实照明：一盏 SpotLight 照向前方路面。
 // 贴片（headlightPool）只是地面上的亮斑，不产生光照，所以看着像"没用的贴图"。
 // 只给玩家车挂 1 盏：夜里多灯叠加既看不清路面又掉帧。
-let headSpot = null;
-const headlightPool = [];
-function initHeadlightPool() {
+;await __cfYieldIfDue();let headSpot = null;
+;await __cfYieldIfDue();const headlightPool = [];
+;await __cfYieldIfDue();function initHeadlightPool() {
   if (!headlightTex) headlightTex = makeHeadlightTexture();
   for (let i = 0; i < HEADLIGHT_POOL; i++) {
     const g = new THREE.PlaneGeometry(HEADLIGHT_LEN * 2 * HEADLIGHT_HALF, HEADLIGHT_LEN);
@@ -29677,7 +29688,7 @@ function initHeadlightPool() {
 }
 // 车前的小灯罩（发亮点，白天也能看见车有前灯）
 
-function initStreetLightPool() {
+;await __cfYieldIfDue();function initStreetLightPool() {
   for (let i = 0; i < 4; i++) {   // 6 -> 10 -> 4：点光源是夜里最贵的一项，只留最近 4 盏
     const pl = new THREE.PointLight(0xffdca8, 0, 34, 2);
     pl.visible = false;
@@ -29687,20 +29698,20 @@ function initStreetLightPool() {
     streetLightPool.push(pl);
   }
 }
-const _lampNear = [];
-var _streetLightLastT = 0;
+;await __cfYieldIfDue();const _lampNear = [];
+;await __cfYieldIfDue();var _streetLightLastT = 0;
 // 注：LAMP_DRAW_RADIUS 原先用来剔除远处灯罩/光斑，已按需求改为整夜常亮，故不再使用。
-const LAMP_LIT_RADIUS  = 46;   // 真正点亮的 PointLight 距离
-const LAMP_HALO_RADIUS = 160;  // 灯罩/地面光斑的绘制半径（与雾的 near=160 对齐，边界会被雾盖住，看不出突然消失）
+;await __cfYieldIfDue();const LAMP_LIT_RADIUS  = 46;   // 真正点亮的 PointLight 距离
+;await __cfYieldIfDue();const LAMP_HALO_RADIUS = 160;  // 灯罩/地面光斑的绘制半径（与雾的 near=160 对齐，边界会被雾盖住，看不出突然消失）
 // 【fix612·2026-12-02·用户："新城市的路灯总是一直闪烁明暗"】
 // 新城路灯每 48m 一盏、两侧都有，而全城只有 4 盏可复用 PointLight。
 // 原来每 2 帧就按"最近 4 盏"重新排序分配，玩家一走路光源就在灯杆间瞬移、
 // 强度还按距离突变，看起来就是不停闪烁。现在：换灯要近 8m 以上才触发（迟滞），
 // 旧灯超过 56m 才强制释放；换灯时先 0.22s 淡出、挪位、再 0.22s 淡入。
-const LAMP_SWAP_MARGIN = 8;
-const LAMP_RELEASE_R = 56;
-const LAMP_FADE_SEC = 0.22;
-function updateStreetLights() {
+;await __cfYieldIfDue();const LAMP_SWAP_MARGIN = 8;
+;await __cfYieldIfDue();const LAMP_RELEASE_R = 56;
+;await __cfYieldIfDue();const LAMP_FADE_SEC = 0.22;
+;await __cfYieldIfDue();function updateStreetLights() {
 
   const nightF = Math.max(0, Math.min(1, 1 - dayLightF * 1.7));
   if (lampPoolMat) lampPoolMat.opacity = 0.032 * nightF;     // 地面光斑：压暗（原 0.05）
@@ -29846,7 +29857,7 @@ function updateStreetLights() {
   }
 }
 
-function updateHeadlights() {
+;await __cfYieldIfDue();function updateHeadlights() {
   const nightF = Math.max(0, Math.min(1, 1 - dayLightF * 1.7));
   if (!headlightPool.length) initHeadlightPool();
   // 先全部隐藏，再按优先级分配给玩家车 + 附近的车
@@ -29907,7 +29918,7 @@ function updateHeadlights() {
   if (!playerLit) headSpot.intensity = 0;
 }
 // 【fix117】新城区塔楼夜里点灯：竖挺灯带 + 零星办公室灯火，随夜色渐亮
-function updateTowerGlow(f) {
+;await __cfYieldIfDue();function updateTowerGlow(f) {
   if (!towerGlowMats || !towerGlowMats.length) return;
   const v = Math.max(0, Math.min(1.15, f * 1.05));
   if (Math.abs(v - towerGlowMats[0].emissiveIntensity) < 0.02) return;
@@ -29915,7 +29926,7 @@ function updateTowerGlow(f) {
   if (towerPoolMat) towerPoolMat.opacity = v * 0.55;
 }
 // 【fix119】一键切白天/夜晚 —— 只是把时间拨过去，不影响任何玩法
-function toggleDayNight() {
+;await __cfYieldIfDue();function toggleDayNight() {
   const isNight = (worldTime >= 0.75 || worldTime < 0.25);
   worldTime = isNight ? 0.42 : 0.97;
   prevWorldTime = worldTime;
@@ -29923,7 +29934,7 @@ function toggleDayNight() {
   if (b) b.textContent = isNight ? '🌙 切到夜晚' : '☀ 切到白天';
   try { setHint(isNight ? '已切到白天' : '已切到夜晚 —— 去看新城区的楼'); } catch (e) {}
 }
-function updateDayNight(dt) {
+;await __cfYieldIfDue();function updateDayNight(dt) {
   // 白天（0.25~0.75）推进慢、夜晚推进快 —— 让白天占据更长的时间，见 DAY_SPEED_DAY/NIGHT 的说明
   const isDayPhase = (worldTime >= 0.25 && worldTime < 0.75);
   worldTime = (worldTime + dt * (isDayPhase ? DAY_SPEED_DAY : DAY_SPEED_NIGHT) / DAY_LENGTH) % 1;
@@ -29994,10 +30005,10 @@ function updateDayNight(dt) {
 //   ② engaged（已到位、已开火）→ 恢复正常倒计时，10 秒掉一星
 // 一旦 engaged 就不再退回 incoming，否则玩家一直跑、直升机一直追不上，
 // 星级就永远掉不下来（比"跑 10 秒就掉星"更难受）。
-var milHeli = null;
+;await __cfYieldIfDue();var milHeli = null;
 // 【fix640】六星增援：主直升机/坦克之外还能有僚机僚车（目标场上一共 2 架 + 2 辆）。
 // 复用现有单实例 AI：更新时临时把全局指针指向僚机，跑完再换回来，避免把 100+ 行 AI 全部重写。
-var milHeliEscorts = [];
+;await __cfYieldIfDue();var milHeliEscorts = [];
 // 【fix544·2026-11-21·用户："军方出动的直升飞机怎么还能穿墙？？还有螺旋桨都不转，
 //   而且刚看见就没了就4星了，大大延长5星到4星的衰减时间"】
 // 三个根因，逐个修：
@@ -30009,12 +30020,12 @@ var milHeliEscorts = [];
 //      但 updateMilHeli 只累加了 rotor 变量，从没写回 rotation。
 //   ③ 刚看见就没了 —— 5→4 只给 10 秒，而且一掉星就 clearMilHeli() 直接 scene.remove。
 //      现在 5→4 给 100 秒，掉星后直升机改成拉升返航，飞远了才移除。
-var HELI_HULL_R = 3.0;    // 机身半径（含短翼挂架），水平避让用
-var HELI_ROTOR_R = 7.6;   // 主旋翼半径 7.2m + 余量，垂直净空用
+;await __cfYieldIfDue();var HELI_HULL_R = 3.0;    // 机身半径（含短翼挂架），水平避让用
+;await __cfYieldIfDue();var HELI_ROTOR_R = 7.6;   // 主旋翼半径 7.2m + 余量，垂直净空用
 // 返回 (x,z) 处半径 r 的圆内最高的建筑顶面；附近没有建筑返回 -1e9。
 // 直接线性扫 buildings（LH_BLD 就是同一个数组）：只在五星时每帧调 3 次，开销可忽略。
 // 不用 _gridBld 是因为新城区(x>900)在网格里是空槽、且会被钳到边缘格子误读成主城边缘的楼。
-function heliBldTop(x, z, r) {
+;await __cfYieldIfDue();function heliBldTop(x, z, r) {
   let top = -1e9;
   for (let i = 0; i < buildings.length; i++) {
     const b = buildings[i];
@@ -30023,7 +30034,7 @@ function heliBldTop(x, z, r) {
   }
   return top;
 }
-function milHeliPlayerPos() {
+;await __cfYieldIfDue();function milHeliPlayerPos() {
   // 【fix575·2026-11-25·用户："军方也可以出动直升机和坦克来围剿这些外族"】
   // 军方载具 AI（updateMilHeli / updateMilTank）的目标都写死走这个函数。
   // 入侵期间改成优先锁最近的外敌：一处改动，直升机盘旋扫射、坦克火箭弹全部转火外敌，
@@ -30055,7 +30066,7 @@ function milHeliPlayerPos() {
   const py = person.position.y;
   return { x: person.position.x, y: (typeof py === 'number' && isFinite(py)) ? py : 0, z: person.position.z };
 }
-function spawnMilHeli(extra) {
+;await __cfYieldIfDue();function spawnMilHeli(extra) {
   if (typeof window.__buildHeliModel !== 'function') return null;
   // 【fix544】停机坪坐标由军事基地那段 IIFE 写到 window 上；万一世界生成时那段没跑到，
   // 就退化成"从玩家西北方向 420m 的空中飞来"，保证五星一定能叫出直升机。
@@ -30080,13 +30091,13 @@ function spawnMilHeli(extra) {
   try { sfx('siren'); } catch (e) {}
   return milHeli;
 }
-function clearMilHeli() {
+;await __cfYieldIfDue();function clearMilHeli() {
   if (!milHeli) return;
   try { scene.remove(milHeli.group); } catch (e) {}
   milHeli = null;
 }
 // 调试用：控制台输入 __milHeliInfo() 可看直升机状态与当前星级（只读，不改任何状态）
-window.__milHeliInfo = function () {
+;await __cfYieldIfDue();window.__milHeliInfo = function () {
   if (!milHeli) return { heli: null, wanted: wanted, wantedDecay: Math.round(wantedDecay * 10) / 10, bld: buildings.length };
   const _top = heliBldTop(milHeli.x, milHeli.z, HELI_HULL_R);
   return {
@@ -30104,14 +30115,14 @@ window.__milHeliInfo = function () {
 // 直升机拿一架飞在空中的直升机没办法，军方改成地面装甲：一辆从基地坦克区开出来的
 // 敌方坦克，压到 55m 内用主炮点名（炮弹按玩家速度预判落点，走位可以躲）。
 // 它被 push 进 cars，所以玩家的枪 / 火箭筒走普通载具伤害就能把它打爆。
-var milTank = null;
-var milTankEscorts = [];   // 【fix640】六星僚车（和 milHeliEscorts 同理）
-var milTankCd = 0;   // 被打爆后的补给冷却：否则一炸就原地刷一辆新的，玩家永远打不完
-function playerInHeliNow() {
+;await __cfYieldIfDue();var milTank = null;
+;await __cfYieldIfDue();var milTankEscorts = [];   // 【fix640】六星僚车（和 milHeliEscorts 同理）
+;await __cfYieldIfDue();var milTankCd = 0;   // 被打爆后的补给冷却：否则一炸就原地刷一辆新的，玩家永远打不完
+;await __cfYieldIfDue();function playerInHeliNow() {
   return state === 'drive' && currentCar && !currentCar.exploded && currentCar.isHelicopter;
 }
 // 【fix558·2026-11-22】五星军方坦克插一面蓝旗（和玩家那辆军用坦克区分开）
-function addTankBlueFlag(g) {
+;await __cfYieldIfDue();function addTankBlueFlag(g) {
   try {
     // 【fix641·2026-12-04·用户："坦克上面的蓝色的旗子加大加高加亮"】
     // 旗杆 1.7→3.0、旗面 0.95×0.58→1.8×1.1，布料改成自发光更亮的蓝，
@@ -30133,12 +30144,12 @@ function addTankBlueFlag(g) {
     T.add(knob);
   } catch (e) {}
 }
-var milTankSpawnOverride = null;   // 【fix576d】入侵期间把坦克直接放到战场边上
+;await __cfYieldIfDue();var milTankSpawnOverride = null;   // 【fix576d】入侵期间把坦克直接放到战场边上
 // 【fix589·2026-11-28·用户："飞机正常，但坦克老是来不了，直接让坦克生成在离玩家不远的地方，
 //   直接开过来攻击玩家"】原来的旧路径（基地南门 / 战场南侧）对普通五星追捕仍然太远，
 // 坦克要从 700m 外一路绕墙过来，玩家早就转移了。这里在玩家周围 40~62m 的圆周上挑一个
 // 落在车道上、无建筑、离自己足够近的落点，坦克一出生就在视野边缘，几秒就能压上来。
-function milTankNearPlayerSpot() {
+;await __cfYieldIfDue();function milTankNearPlayerSpot() {
   const px = playerWorldX ? playerWorldX() : person.position.x;
   const pz = playerWorldZ ? playerWorldZ() : person.position.z;
   const lim = (typeof HALF === 'number' ? HALF : 485) - 12;
@@ -30167,7 +30178,7 @@ function milTankNearPlayerSpot() {
   best.y = terrainHeight(best.x, best.z);
   return best;
 }
-function spawnMilTank(extra) {
+;await __cfYieldIfDue();function spawnMilTank(extra) {
   if (typeof window.__buildTankModel !== 'function') return null;
   const pad = window.MIL_TANKPAD || { x: -255, y: 2.5, z: 140 };
   // 【fix560】入侵期间仍按原来的战场边界集结；普通五星追捕走下面 fix589 的"玩家附近"落点。
@@ -30201,7 +30212,7 @@ function spawnMilTank(extra) {
   try { sfx('siren'); } catch (e) {}
   return milTank;
 }
-function clearMilTank(keepWreck) {
+;await __cfYieldIfDue();function clearMilTank(keepWreck) {
   if (!milTank) return;
   // 【2026-11-30·fix602·用户："军方的坦克打完的残骸是一个小车"】
   // 根因：updateMilTank 看到 exploded 后立刻 clearMilTank()，把 explodeCar 刚推进 wrecks 的
@@ -30216,8 +30227,8 @@ function clearMilTank(keepWreck) {
 // 做法：五星期间把停机坪上停着的直升机 / 坦克"派出去" —— 隐藏 + 从 cars 摘掉（不能再上车），
 // 玩家跑到军事基地看就是空的；星级掉回 4 星再把它们放回原位。
 // 玩家正驾驶的那一辆不动（那是他自己抢的，不算"在基地等着"）。
-var _baseSortie = false;
-function syncBaseVehicleSortie() {
+;await __cfYieldIfDue();var _baseSortie = false;
+;await __cfYieldIfDue();function syncBaseVehicleSortie() {
   const inFive = wanted >= 5 - 1e-6;
   const h = window.militaryHelicopter, t = window.militaryTank;
   if (inFive && !_baseSortie) {
@@ -30245,7 +30256,7 @@ function syncBaseVehicleSortie() {
     }
   }
 }
-function _updateMilTankMain(dt) {
+;await __cfYieldIfDue();function _updateMilTankMain(dt) {
   if (milTankCd > 0) milTankCd = Math.max(0, milTankCd - dt);
   // 【fix552】五星就派坦克，不再要求"玩家正坐在直升机里"（飞机坦克一起出）
   if (!milTank) {
@@ -30370,7 +30381,7 @@ function _updateMilTankMain(dt) {
 // 于是玩家不上车就永远停在原地，玩家下车后又被通用载具逻辑当成"停好的车"冻住。
 // 现在给它们独立的 AI：只要没被玩家驾驶，就自动找目标（玩家/市民/警察/军方）推进开火。
 // 【fix640】六星僚车：和直升机同理，临时换指针复用整套坦克 AI
-function updateMilTank(dt) {
+;await __cfYieldIfDue();function updateMilTank(dt) {
   _updateMilTankMain(dt);
   for (let i = milTankEscorts.length - 1; i >= 0; i--) {
     const t = milTankEscorts[i];
@@ -30382,7 +30393,7 @@ function updateMilTank(dt) {
     milTank = _saved;
   }
 }
-function updateAlienVehicles(dt) {
+;await __cfYieldIfDue();function updateAlienVehicles(dt) {
   if (!invasionActive || !ALIEN_VEHICLES || !ALIEN_VEHICLES.length) return;
   for (const c of ALIEN_VEHICLES) {
     if (!c || c.exploded) continue;
@@ -30526,15 +30537,15 @@ function updateAlienVehicles(dt) {
 // 根因：`milHeli` 是一个**完全独立**的对象，既不在 cars / traffic 里，也不在 residents 里，
 // 所以玩家的子弹（ray/rayPierce 只扫那几个数组）和钩爪（grappleTarget 只勾车/人）都摸不到它。
 // 这里给它补三件事：① 独立血量 + 3D 命中判定；② 钩爪可以勾住并强行拽落；③ 打爆后 90 秒补给冷却。
-var MIL_HELI_HP = 260;
-var milHeliCd = 0;   // 被击落后的补给冷却
+;await __cfYieldIfDue();var MIL_HELI_HP = 260;
+;await __cfYieldIfDue();var milHeliCd = 0;   // 被击落后的补给冷却
 // 【fix552·2026-11-21】五星军方双载具 + 民愤
 // 用户要求：五星时**同时**派出直升机与坦克（不论玩家占用哪个），两个都被打爆后
 // 触发"激起民愤"——周围所有 NPC 一起打玩家，直到掉到 4 星；并解锁成就「城市公敌」。
-var milHeliKilled = false, milTankKilled = false;
-var civilRage = false, _civilRageTick = 0;
+;await __cfYieldIfDue();var milHeliKilled = false, milTankKilled = false;
+;await __cfYieldIfDue();var civilRage = false, _civilRageTick = 0;
 // 圆形坦克 vs 建筑 AABB 的精确重叠判定：新城 x>900 不在主城网格里，collideBuildingsFast 会漏
-function tankHitsBuilding(x, z, r) {
+;await __cfYieldIfDue();function tankHitsBuilding(x, z, r) {
   for (let i = 0; i < buildings.length; i++) {
     const b = buildings[i];
     if (b.maxX < x - r || b.minX > x + r || b.maxZ < z - r || b.minZ > z + r) continue;
@@ -30544,7 +30555,7 @@ function tankHitsBuilding(x, z, r) {
   }
   return false;
 }
-function milHeliPose(dt) {
+;await __cfYieldIfDue();function milHeliPose(dt) {
   if (!milHeli) return;
   milHeli.group.position.set(milHeli.x, milHeli.y, milHeli.z);
   milHeli.group.rotation.y = milHeli.angle;
@@ -30555,7 +30566,7 @@ function milHeliPose(dt) {
   if (milHeli.group.userData.mainRotorDisc) milHeli.group.userData.mainRotorDisc.visible = true;
   if (milHeli.group.userData.tailRotorDisc) milHeli.group.userData.tailRotorDisc.visible = true;
 }
-function damageMilHeli(n, h) {
+;await __cfYieldIfDue();function damageMilHeli(n, h) {
   const _h = h || milHeli;
   if (!_h) return;
   if (invFriendlyVehicle(_h)) { invFriendlyHitHint(); return; }   // 【fix640】AOE/万花筒等旁路也不能打爆友军飞机
@@ -30565,7 +30576,7 @@ function damageMilHeli(n, h) {
   try { sfxNear('hit', _h.x, _h.z, 90); } catch (e) {}
   if (_h.hp <= 0) crashMilHeli(_h);
 }
-function crashMilHeli(h) {
+;await __cfYieldIfDue();function crashMilHeli(h) {
   const _h = h || milHeli;
   if (!_h) return;
   const x = _h.x, y = _h.y, z = _h.z;
@@ -30585,8 +30596,8 @@ function crashMilHeli(h) {
   milHeliKilled = true;   // 【fix552】双载具都被打爆 → 激起民愤
 }
 // 【fix608】坠机残骸：保留原机身（外形一致），材质统一换成深灰近黑
-var heliWrecks = [];
-function spawnHeliWreck(g, x, y, z, ang) {
+;await __cfYieldIfDue();var heliWrecks = [];
+;await __cfYieldIfDue();function spawnHeliWreck(g, x, y, z, ang) {
   if (!g) return;
   try {
     g.traverse(o => {
@@ -30612,7 +30623,7 @@ function spawnHeliWreck(g, x, y, z, ang) {
     ground: terrainHeight(x, z)
   });
 }
-function updateHeliWrecks(dt) {
+;await __cfYieldIfDue();function updateHeliWrecks(dt) {
   for (let i = heliWrecks.length - 1; i >= 0; i--) {
     const w = heliWrecks[i];
     w.t += dt;
@@ -30665,7 +30676,7 @@ function updateHeliWrecks(dt) {
 }
 // 【fix549】军方直升机机腹链炮的单发：带散布、粗曳光、枪口火花
 // 【fix552】连发：单发伤害 2→1、命中率下调，总 DPS 与原来持平（约 3.5/秒），但打起来是连续的
-function fireMilHeliGun(pp, d) {
+;await __cfYieldIfDue();function fireMilHeliGun(pp, d) {
   if (!milHeli) return;
   const fy = milHeli.y - 1.25;                 // 机腹链炮位置
   const ty = pp.y + 1.0;
@@ -30687,7 +30698,7 @@ function fireMilHeliGun(pp, d) {
 // 做法：抢车/上机的一瞬间在载具旁边生成一个"火箭筒士兵"NPC —— 军绿制服 + 军帽（和基地守卫同款），
 // 左臂加一圈红丝带，右手挂单筒火箭筒模型。血量 300（普通路人 60~100 的 3 倍左右），
 // 火箭筒单发中心伤害约 139，所以正中两发打不死、第三发才倒。
-function spawnRpgSoldier(x, z, angle) {
+;await __cfYieldIfDue();function spawnRpgSoldier(x, z, angle) {
   const UNI = 0x4a5a3a;   // 和基地守卫同款军绿制服
   const g = makeHuman(UNI, false, { uniformColor: UNI, militaryCap: true });
   addWeaponMesh(g, 'rpg');
@@ -30725,7 +30736,7 @@ function spawnRpgSoldier(x, z, angle) {
 // 【fix580】抢异族坦克/飞行器时下来的是异族士兵，不是军方火箭筒兵。
 // 复用 spawnInvaderAt：尖角红眼、暗红褐制服、带斧头+RPG，并交给 updateInvasion 驱动，
 // 不会像"顶着 isInvader 却不进 INVADERS"那样站在原地发呆。
-function maybeSpawnAlienDriver(car) {
+;await __cfYieldIfDue();function maybeSpawnAlienDriver(car) {
   if (!car || car._rpgSpawned) return null;
   car._rpgSpawned = true;
   const sx = car.x + Math.cos(car.angle || 0) * 4.6;
@@ -30740,7 +30751,7 @@ function maybeSpawnAlienDriver(car) {
   return u;
 }
 // 抢军方载具时调用：在载具侧面放一个火箭筒士兵（每辆车只来一次）
-function maybeSpawnRpgSoldier(car) {
+;await __cfYieldIfDue();function maybeSpawnRpgSoldier(car) {
   if (!car || car._rpgSpawned) return null;
   // 【fix580】异族载具上面原本也挂着 isEnemyTank（复用军方坦克判定），
   // 结果会走军绿制服那条分支 —— 用户看到的"军方人员"就是这个。先拦下来。
@@ -30753,7 +30764,7 @@ function maybeSpawnRpgSoldier(car) {
   const ang = Math.atan2(person.position.x - sx, person.position.z - sz);
   return spawnRpgSoldier(sx, sz, ang);
 }
-function _updateMilHeliMain(dt) {
+;await __cfYieldIfDue();function _updateMilHeliMain(dt) {
   if (milHeliCd > 0) milHeliCd = Math.max(0, milHeliCd - dt);
   // 【fix552·2026-11-21·用户："如果玩家5星了就直接派出飞机坦克，不论是否占用其中一个"】
   // 现在不再因为"玩家坐在直升机里"就把它召回：五星就是两架一起派（坦克见 updateMilTank）。
@@ -30886,7 +30897,7 @@ function _updateMilHeliMain(dt) {
 }
 // 【fix640】六星增援：场上一共 2 架军方直升机 + 2 辆军方坦克。
 // 主实例由原五星逻辑维护；这里只补僚机/僚车（被击落时用僚机顶上），并压住主逻辑的重复刷兵。
-function ensureSixStarSupport() {
+;await __cfYieldIfDue();function ensureSixStarSupport() {
   const heliNow = (milHeli && !milHeli.exploded ? 1 : 0) + milHeliEscorts.length;
   const tankNow = (milTank && !milTank.exploded ? 1 : 0) + milTankEscorts.length;
   if (heliNow < 2) {
@@ -30899,7 +30910,7 @@ function ensureSixStarSupport() {
   }
   try { floatText('六星增援 · 2 架直升机 + 2 辆坦克', '#ff5566'); } catch (e) {}
 }
-function clearSixStarSupport() {
+;await __cfYieldIfDue();function clearSixStarSupport() {
   for (const h of milHeliEscorts) { try { scene.remove(h.group); } catch (e) {} }
   milHeliEscorts.length = 0;
   for (const t of milTankEscorts) {
@@ -30909,7 +30920,7 @@ function clearSixStarSupport() {
   milTankEscorts.length = 0;
 }
 // 【fix640】六星僚机：临时把全局指针指向僚机，直接复用上面整套直升机 AI，不重写 140 行逻辑。
-function updateMilHeli(dt) {
+;await __cfYieldIfDue();function updateMilHeli(dt) {
   _updateMilHeliMain(dt);
   for (let i = milHeliEscorts.length - 1; i >= 0; i--) {
     const h = milHeliEscorts[i];
@@ -30921,7 +30932,7 @@ function updateMilHeli(dt) {
     milHeli = _saved;
   }
 }
-function update(dt) {
+;await __cfYieldIfDue();function update(dt) {
   // 【fix563·2026-11-22·用户："给玩家操控的人物死亡之后定格1秒的那个从下到上的第三视角的视图，
   //   让玩家看清人物死亡时的状态"】
   // 死亡瞬间冻结整个世界（NPC/车流/计时全停），镜头从贴地仰视一路抬到约 4.5 米的第三人称俯视，
@@ -32507,20 +32518,20 @@ hudStyle(stFillEl, 'stWidth', 'width', (isDevOn() ? 100 : (player.stamina / play
   } catch(e) { console.error('[HUD update error]', e); }
 }
 
-const SAVE_KEY = 'cityFreeMan.save.v1';
-const SAVE_VERSION = 1;
+;await __cfYieldIfDue();const SAVE_KEY = 'cityFreeMan.save.v1';
+;await __cfYieldIfDue();const SAVE_VERSION = 1;
 // 【fix40 修复】原来用 Number(value) 判断，而 Number(null) === 0、Number('') === 0、
 // Number([]) === 0 —— 这些都不是 NaN，会被当成"合法值 0"从而**绕过 fallback**。
 // 影响面：凡是 fallback ≠ min 的字段（例如 gold，fallback 是当前金币、min 是 0），
 // 存档里该字段一旦是 null/空串，读档就会把金币静默清成 0，而不是保留原值。
 // 现在显式要求"必须是数字或非空数字字符串"，其余一律走 fallback。
-function saveNumber(value, fallback, min, max) {
+;await __cfYieldIfDue();function saveNumber(value, fallback, min, max) {
   if (value === null || value === undefined || value === '') return fallback;
   if (typeof value === 'boolean' || Array.isArray(value)) return fallback;
   const n = Number(value);
   return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
 }
-function rebuildVehicleModel(v, kind, color) {
+;await __cfYieldIfDue();function rebuildVehicleModel(v, kind, color) {
   const sh = CAR_SHAPES[kind];
   if (!sh || !v || !v.group) return v;
   scene.remove(v.group);
@@ -32541,7 +32552,7 @@ function rebuildVehicleModel(v, kind, color) {
   v.wheels = null;
   return v;
 }
-function vehicleSaveData(v) {
+;await __cfYieldIfDue();function vehicleSaveData(v) {
   const kind = v.saveKind || (v.isHelicopter ? 'helicopter' : v.isTank ? 'tank' : v.carKey === 'bike' ? 'bicycle' : v.radius < 1.2 ? 'motorcycle' : 'sedan');
   return {
     id: v.saveId, kind, color: v.saveColor || 0xffffff,
@@ -32557,7 +32568,7 @@ function vehicleSaveData(v) {
     fixed: !!v.fixed, carKey: v.carKey || null, owned: !!v.owned
   };
 }
-function saveGame() {
+;await __cfYieldIfDue();function saveGame() {
   const vehicles = cars.filter(v => !v.exploded && !v.noSave).map(vehicleSaveData);
   if (state === 'drive' && currentCar && !vehicles.some(v => v.id === currentCar.saveId)) vehicles.push(vehicleSaveData(currentCar));
   const data = {
@@ -32596,7 +32607,7 @@ function saveGame() {
   };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); return true; } catch (e) { return false; }
 }
-function applyVehicleState(v, data) {
+;await __cfYieldIfDue();function applyVehicleState(v, data) {
   const p = { x: saveNumber(data.x, v.x, -SAVE_LIMIT_X, SAVE_LIMIT_X), z: saveNumber(data.z, v.z, SAVE_LIMIT_Z_MIN, SAVE_LIMIT_Z_MAX) };
   v.x = p.x; v.z = p.z; v.angle = saveNumber(data.angle, 0, -Math.PI * 4, Math.PI * 4);
   v.radius = saveNumber(data.radius, v.radius, 0.3, 5); v.topSpeed = saveNumber(data.topSpeed, v.topSpeed, 1, 200); v.accel = saveNumber(data.accel, v.accel, 1, 100);
@@ -32615,7 +32626,7 @@ function applyVehicleState(v, data) {
   const y = terrainHeight(v.x, v.z) + (v.isHelicopter ? v.flyHeight + 1.8 : v.isTank ? 0.6 : v.air || 0);
   v.group.position.set(v.x, y, v.z);
 }
-function makeSavedVehicle(data) {
+;await __cfYieldIfDue();function makeSavedVehicle(data) {
   const kind = typeof data.kind === 'string' ? data.kind : 'sedan';
   if (kind === 'helicopter' || kind === 'tank') return null;
   const color = Number.isFinite(Number(data.color)) ? Number(data.color) : 0xffffff;
@@ -32650,7 +32661,7 @@ function makeSavedVehicle(data) {
   if (v.isCrane) { v.carKey = v.carKey || 'crane'; decorateCrane(group); initCraneLoad(v); }
   return v;
 }
-function restoreSaveGame() {
+;await __cfYieldIfDue();function restoreSaveGame() {
   let data;
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -32821,9 +32832,9 @@ function restoreSaveGame() {
   if (driving) { person.position.set(driving.x - Math.cos(driving.angle) * 2.2, personGroundY(driving.x, driving.z) + 0.1, driving.z + Math.sin(driving.angle) * 2.2); person.visible = true; }
   return true;
 }
-let saveTimer = 0;
+;await __cfYieldIfDue();let saveTimer = 0;
 
-function batchStaticScene() {
+;await __cfYieldIfDue();async function batchStaticScene() {
   const dynamicRoots = [
     person, ropeLine, ropeCyl, garageDoor.mesh,
     ...cars.map(v => v && v.group), ...traffic.map(v => v && v.group), ...policeCars.map(v => v && v.group),
@@ -32941,14 +32952,14 @@ function batchStaticScene() {
     }
     batch.meshes.push(object);
   });
-  for (const batch of batches.values()) {
+  for (const batch of batches.values()) {await __cfYieldIfDue();
     if (batch.meshes.length < 2) continue;
     const mergeNames = batch.vc ? ['position', 'normal', 'color'] : batch.names;
     const geometries = [];
     let totalVertices = 0;
     let valid = true;
     try {
-      for (const object of batch.meshes) {
+      for (const object of batch.meshes) {await __cfYieldIfDue();
         const geometry = batch.vc
           ? prepGeoWithColor(object.geometry, object.material.color || VC_WHITE)
           : (object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone());
@@ -32956,7 +32967,7 @@ function batchStaticScene() {
         if (batch.vc) {
           if (!geometry.attributes.color) valid = false;
         } else {
-          for (const name of mergeNames) {
+          for (const name of mergeNames) {await __cfYieldIfDue();
             const source = batch.meshes[0].geometry.attributes[name];
             const target = geometry.attributes[name];
             if (!target || !source || target.itemSize !== source.itemSize) valid = false;
@@ -32970,11 +32981,11 @@ function batchStaticScene() {
         continue;
       }
       const merged = new THREE.BufferGeometry();
-      for (const name of mergeNames) {
+      for (const name of mergeNames) {await __cfYieldIfDue();
         const itemSize = geometries[0].attributes[name].itemSize;
         const values = new Float32Array(totalVertices * itemSize);
         let offset = 0;
-        for (const geometry of geometries) {
+        for (const geometry of geometries) {await __cfYieldIfDue();
           values.set(geometry.attributes[name].array, offset);
           offset += geometry.attributes[name].array.length;
         }
@@ -32990,7 +33001,7 @@ function batchStaticScene() {
       mesh.updateMatrix();
       mesh.userData.staticBatch = true;   // 【fix597】供 updateDynamicVisibility 做整格距离剔除
       scene.add(mesh);
-      for (const object of batch.meshes) {
+      for (const object of batch.meshes) {await __cfYieldIfDue();
         if (object.parent) object.parent.remove(object);
         const geometryId = object.geometry.uuid;
         const remainingUses = (geometryUse.get(geometryId) || 1) - 1;
@@ -33017,16 +33028,16 @@ function batchStaticScene() {
 // 人和车的模型成本差一个量级（人 22 个 mesh，车 1 个盒子），阈值必须分开：
 //   行人：靠 LOD 把远处的人压成 1 个 mesh，可见半径给到 300m（比旧版 200 更远，人更不容易凭空消失）
 //   车辆：模型便宜，400m 足够看清整条街
-const CULL_DISTANCE = isMobile ? 130 : 320;            // 【fix596】手机可见半径：300→180→130，真机 180m 内仍有 58 个行人、700+ draw call
-const CULL_DISTANCE_CAR = isMobile ? 170 : 550;        // 【fix596】车辆 400→240→170
-const CULL_HYSTERESIS = 40;                            // 可见性迟滞：已可见的要多跑 40m 才隐藏，防止边界反复横跳闪烁
-const CULL_HYSTERESIS_CAR = 50;
+;await __cfYieldIfDue();const CULL_DISTANCE = isMobile ? 130 : 320;            // 【fix596】手机可见半径：300→180→130，真机 180m 内仍有 58 个行人、700+ draw call
+;await __cfYieldIfDue();const CULL_DISTANCE_CAR = isMobile ? 170 : 550;        // 【fix596】车辆 400→240→170
+;await __cfYieldIfDue();const CULL_HYSTERESIS = 40;                            // 可见性迟滞：已可见的要多跑 40m 才隐藏，防止边界反复横跳闪烁
+;await __cfYieldIfDue();const CULL_HYSTERESIS_CAR = 50;
 // 【fix570】画面清晰度提高后，原来的低模切换太早：45m 外的人已经能看清轮廓，
 // 却还是廉价骨架，看着像"人走近才加载"。手机端各放宽约 20%（低画质档仍走 isLowGfx 的 24m/28m，不增加负担）。
-const LOD_CAR_DISTANCE = isMobile ? 80 : 110;          // 超过此距离的车换成"车形低模"（轮廓一致，不再是方块）
-const LOD_PERSON_DISTANCE = isMobile ? 30 : 80;        // 【fix596】更早换廉价骨架
-const LOD_ARM_DISTANCE = isMobile ? 40 : 100;          // 【fix596】更早省掉远景胳膊
-const LOD_FAR_RIG_DISTANCE = isMobile ? 55 : 200;      // 【fix597】超过此距离整人合成 1 个网格（腿不再摆动）
+;await __cfYieldIfDue();const LOD_CAR_DISTANCE = isMobile ? 80 : 110;          // 超过此距离的车换成"车形低模"（轮廓一致，不再是方块）
+;await __cfYieldIfDue();const LOD_PERSON_DISTANCE = isMobile ? 30 : 80;        // 【fix596】更早换廉价骨架
+;await __cfYieldIfDue();const LOD_ARM_DISTANCE = isMobile ? 40 : 100;          // 【fix596】更早省掉远景胳膊
+;await __cfYieldIfDue();const LOD_FAR_RIG_DISTANCE = isMobile ? 55 : 200;      // 【fix597】超过此距离整人合成 1 个网格（腿不再摆动）
                                                        // 70m 外的人在手机屏上只有二十几个像素高，完整模型和方块看不出区别，但 draw call 差 22 倍
 // 远距 LOD：把完整模型（车身/轮子/司机/骑手，或行人关节…）塞进 detail 子组，
 // 超过阈值时只显示一个低模盒子（1 个 draw call），近距再切回完整模型。
@@ -33041,13 +33052,13 @@ const LOD_FAR_RIG_DISTANCE = isMobile ? 55 : 200;      // 【fix597】超过此�
 // 一辆车由 39 个独立 Mesh 拼成，54 辆车 = 2000 多次调用；开车时视野里十几辆就顶到上千次
 // —— 这就是"一开车就卡死"的根因。下面把同材质的零件在几何层面合并成几个 Mesh：
 // 顶点位置一个不动、外观零变化，但绘制调用直接降一个数量级。
-function prepGeo(g) {
+;await __cfYieldIfDue();function prepGeo(g) {
   const ng = g.index ? g.toNonIndexed() : g.clone();
   if (!ng.attributes.normal) ng.computeVertexNormals();
   return ng;
 }
 // 只合并 position/normal（以及可选的 color）：本游戏材质都是纯色，UV 对画面没有任何影响。
-function mergeGeos(list, names) {
+;await __cfYieldIfDue();function mergeGeos(list, names) {
   const useNames = names || ['position', 'normal'];
   let total = 0;
   for (let i = 0; i < list.length; i++) total += list[i].attributes.position.count;
@@ -33066,7 +33077,7 @@ function mergeGeos(list, names) {
   return out;
 }
 // 把 root 下所有静态子 Mesh 按材质合并；keepRoots 里的子树（车轮/车门/警灯等要独立动的）原样保留。
-function mergeStaticChildren(root, keepRoots) {
+;await __cfYieldIfDue();function mergeStaticChildren(root, keepRoots) {
   if (!root) return 0;
   root.updateMatrixWorld(true);
   const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -33108,7 +33119,7 @@ function mergeStaticChildren(root, keepRoots) {
 // 解法：把每个零件的颜色写进顶点的 color 属性，再用一份共享的 vertexColors 材质渲染 ——
 // 颜色随几何体走、材质本身不再区分颜色，于是整车的不透明零件能融成 1 个网格。
 // 外观与原来逐像素一致（顶点位置一个没动、颜色一个没改），但每辆车只剩 4 个网格。
-function prepGeoWithColor(g, color) {
+;await __cfYieldIfDue();function prepGeoWithColor(g, color) {
   const ng = g.index ? g.toNonIndexed() : g.clone();
   if (!ng.attributes.normal) ng.computeVertexNormals();
   const n = ng.attributes.position.count;
@@ -33131,10 +33142,10 @@ function prepGeoWithColor(g, color) {
   if (src && src.array && src.array !== col) { /* 旧属性随几何体一起释放 */ }
   return ng;
 }
-var _vcMatCache = null;
+;await __cfYieldIfDue();var _vcMatCache = null;
 // fresh=true：不复用缓存，返回一份独占材质。行人 NPC 必须用独占材质 ——
 // fadeFigure(尸体淡出) 是直接改材质 opacity/transparent 的，共用材质会让一个人淡出时全城一起变透明。
-function vertexColorMaterial(src, fresh) {
+;await __cfYieldIfDue();function vertexColorMaterial(src, fresh) {
   const isBasic = !!src.isMeshBasicMaterial;
   const emi = (src.emissive && src.emissive.getHex()) || 0;
   const opts = { vertexColors: true, color: 0xffffff, transparent: !!src.transparent, opacity: src.opacity, blending: src.blending, side: src.side, depthWrite: src.depthWrite !== false };
@@ -33152,7 +33163,7 @@ function vertexColorMaterial(src, fresh) {
 // 把 root 下所有静态零件按"渲染方式"（Lambert/Basic、透明、混合、朝向、写深度、自发光）分组，
 // 组内用顶点色融成 1 个网格。keepRoots 里的子树（车轮/车门/警灯/司机）原样保留。
 // ownMats=true 时每个分组新建独占材质（行人 NPC 用，避免 fadeFigure 淡出时串到全城）。
-function mergeVehicleByVertexColor(root, keepRoots, ignoreJoints, ownMats) {
+;await __cfYieldIfDue();function mergeVehicleByVertexColor(root, keepRoots, ignoreJoints, ownMats) {
   if (!root) return 0;
   root.updateMatrixWorld(true);
   const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -33192,8 +33203,8 @@ function mergeVehicleByVertexColor(root, keepRoots, ignoreJoints, ownMats) {
 }
 // 远处车辆 LOD 用的"车形"低模：真实车身轮廓 + 座舱 + 四轮，合成为 1 个几何体。
 // 关键：用 CAR_SHAPES 的原始轮廓，所以远处依然能看出是轿车/SUV/卡车，而不是一个彩色方块。
-var _lodCarGeoCache = null;
-function lodCarGeometry(kind) {
+;await __cfYieldIfDue();var _lodCarGeoCache = null;
+;await __cfYieldIfDue();function lodCarGeometry(kind) {
   if (!_lodCarGeoCache) _lodCarGeoCache = new Map();
   const key = kind || 'sedan';
   let geo = _lodCarGeoCache.get(key);
@@ -33256,8 +33267,8 @@ function lodCarGeometry(kind) {
 // 关节位置和 makeHuman 完全一致（髋 0.85、肩 ±0.16/0.55、大腿根 ±0.08/0），换上去严丝合缝。
 // 代价是 5 个绘制调用（旧的刚体是 1 个），换来"全城的人都会走路"，这笔账很划算；
 // 70m 以外的胳膊在手机上只有一两个像素，会在 updateDynamicVisibility 里被直接关掉，只剩 3 个。
-var _cheapHumanGeo = null;
-function cheapHumanGeo(kind) {
+;await __cfYieldIfDue();var _cheapHumanGeo = null;
+;await __cfYieldIfDue();function cheapHumanGeo(kind) {
   if (!_cheapHumanGeo) _cheapHumanGeo = {};
   if (_cheapHumanGeo[kind]) return _cheapHumanGeo[kind];
   let g;
@@ -33286,7 +33297,7 @@ function cheapHumanGeo(kind) {
   _cheapHumanGeo[kind] = g;
   return g;
 }
-function makeCheapHumanRig(clothColor, pantColor) {
+;await __cfYieldIfDue();function makeCheapHumanRig(clothColor, pantColor) {
   const clothM = lodBoxMaterial(clothColor == null ? 0x9a8878 : clothColor);
   const pantM = lodBoxMaterial(pantColor == null ? 0x4a4a4a : pantColor);
   const rig = new THREE.Group();
@@ -33320,7 +33331,7 @@ function makeCheapHumanRig(clothColor, pantColor) {
 }
 // 把真模型的关节旋转同步到廉价骨架（每帧调用，5 次 copy，可忽略不计）
 // 注意：骨架的关节挂在 rig.userData 上（不是 rig 本身），真模型的关节挂在 g.userData 上。
-function syncLodRig(u) {
+;await __cfYieldIfDue();function syncLodRig(u) {
   const r = u.lodRig; if (!r) return;
   const rd = r.userData, ud = u;
   if (rd.hip && ud.hip) rd.hip.rotation.copy(ud.hip.rotation);
@@ -33329,8 +33340,8 @@ function syncLodRig(u) {
   if (rd.legL && ud.legL) rd.legL.rotation.copy(ud.legL.rotation);
   if (rd.legR && ud.legR) rd.legR.rotation.copy(ud.legR.rotation);
 }
-const _lodGeoCache = new Map();
-function lodBoxGeometry(x, y, z) {
+;await __cfYieldIfDue();const _lodGeoCache = new Map();
+;await __cfYieldIfDue();function lodBoxGeometry(x, y, z) {
   // 尺寸量化到 0.25m 一档：同类物体共用同一份几何体，缓存命中率极高
   const qx = Math.max(0.25, Math.round(x * 4) / 4);
   const qy = Math.max(0.25, Math.round(y * 4) / 4);
@@ -33344,8 +33355,8 @@ function lodBoxGeometry(x, y, z) {
   }
   return geo;
 }
-const _lodMatCache = new Map();
-function lodBoxMaterial(color) {
+;await __cfYieldIfDue();const _lodMatCache = new Map();
+;await __cfYieldIfDue();function lodBoxMaterial(color) {
   const c = (color == null) ? 0x4a525a : color;
   let m = _lodMatCache.get(c);
   if (!m) { m = new THREE.MeshLambertMaterial({ color: c }); _lodMatCache.set(c, m); }
@@ -33353,14 +33364,14 @@ function lodBoxMaterial(color) {
 }
 // 行人的低模颜色必须取"本人的衣服色"，否则远处的人全变成同一个灰方块 —— 阵营（黄帮/绿帮/警察/平民）
 // 一眼就分不出来了，玩家会以为"人都消失了/认错人"。makeHuman 把配色存在 userData.colors 里。
-function humanLodColor(item) {
+;await __cfYieldIfDue();function humanLodColor(item) {
   try {
     const c = item && item.group && item.group.userData && item.group.userData.colors;
     if (c && c.cloth != null) return c.cloth;
   } catch (e) {}
   return 0x9a8878;
 }
-function attachLod(item, lodColor, isVehicle) {
+;await __cfYieldIfDue();function attachLod(item, lodColor, isVehicle) {
   const g = item.group;
   if (!g || g.userData.detail || g.userData.lodDone) return;
   // 【fix574b】外敌（恶魔角+红眼+各式武器）和参战的军方支援不能被远景廉价骨架替换：
@@ -33392,7 +33403,7 @@ function attachLod(item, lodColor, isVehicle) {
 }
 // 把场景里已存在的车和人一次性把 LOD 建好。
 // 必须放在游戏主循环开始之前：否则变成"第一次看见才现建"，开车时就成了持续的小卡顿。
-function warmUpLods() {
+;await __cfYieldIfDue();function warmUpLods() {
   for (const list of [cars, traffic, policeCars]) {
     for (const it of list) {
       if (!it || !it.group) continue;
@@ -33409,13 +33420,13 @@ function warmUpLods() {
 // 结果：开车离开下车点 300m 以后，玩家周围的车和行人会被判成"太远"而全部隐藏 ——
 // 这正是玩家反馈的"有时候就是不卡，但看不到人或者车"、"街上的路人太少了"。
 // 这里统一改成"开车时看车、走路时看人"，一处收口，剔除和冻结一并对齐。
-function playerWorldX() { return (state === 'drive' && currentCar) ? currentCar.x : person.position.x; }
-function playerWorldZ() { return (state === 'drive' && currentCar) ? currentCar.z : person.position.z; }
-function playerWorldY() { return (state === 'drive' && currentCar) ? (currentCar.group.position.y + 1.2) : person.position.y; }
+;await __cfYieldIfDue();function playerWorldX() { return (state === 'drive' && currentCar) ? currentCar.x : person.position.x; }
+;await __cfYieldIfDue();function playerWorldZ() { return (state === 'drive' && currentCar) ? currentCar.z : person.position.z; }
+;await __cfYieldIfDue();function playerWorldY() { return (state === 'drive' && currentCar) ? (currentCar.group.position.y + 1.2) : person.position.y; }
 // 【fix601】未合批静态小物件（古建构件/灯笼/摊位/围栏…）的距离剔除表。
 // 只做"远处隐藏"，近处只恢复被我们隐藏过的（mine），不干扰游戏自身的显隐逻辑。
-var _propCullList = null, _propCullX = 1e9, _propCullZ = 1e9;
-function rebuildPropCull() {
+;await __cfYieldIfDue();var _propCullList = null, _propCullX = 1e9, _propCullZ = 1e9;
+;await __cfYieldIfDue();function rebuildPropCull() {
   const dynRoots = [
     person, ropeLine, ropeCyl, garageDoor && garageDoor.mesh,
     ...cars.map(v => v && v.group), ...traffic.map(v => v && v.group), ...policeCars.map(v => v && v.group),
@@ -33451,7 +33462,7 @@ function rebuildPropCull() {
   });
   _propCullList = list;
 }
-function updatePropCull(px, pz) {
+;await __cfYieldIfDue();function updatePropCull(px, pz) {
   // 【fix602】只建一次表。原来"每移动 120m 重建一次"在钩爪/飞行时几乎每 1~2 秒触发一次，
   // 每次都要 scene.updateMatrixWorld(true) + 全场景取世界坐标 → 反而把飞行帧率打到 5~6fps。
   // 静态物件不会移动，建一次就够；万一抛错也置成空表，绝不再每帧重试。
@@ -33468,7 +33479,7 @@ function updatePropCull(px, pz) {
     else if (it.mine) { it.o.visible = true; it.mine = false; }
   }
 }
-function updateDynamicVisibility() {
+;await __cfYieldIfDue();function updateDynamicVisibility() {
   const px = playerWorldX(), py = playerWorldY(), pz = playerWorldZ();
   // 【fix597】静态合批网格按"整格距离"剔除。
   // three.js 只按包围球和视锥求交：200m 一格的合并网格，只要格子擦到视锥边缘就会把
@@ -33615,7 +33626,7 @@ function updateDynamicVisibility() {
   update(cops, false);
   update(residents, false);
 }
-function gamePaused() {
+;await __cfYieldIfDue();function gamePaused() {
   // 商店 / 大地图 / 属性面板 / 任务弹窗打开时暂停整个世界（人物动作、NPC、车流等全部冻结）
   // 任务弹窗必须一起暂停：否则赛车任务的倒计时会在玩家读任务描述时偷偷跑掉。
   // 【2026-10-13 用户要求】"停留在任务画面或者一些弹窗出来，直接暂停整个世界，
@@ -33655,15 +33666,15 @@ function gamePaused() {
   //    一旦它也冻结世界，updateSoccer 就不跑了 —— 玩家走出球场面板不会自动收起，
   //    点「取消」后也失去了自动恢复的路径，表现为"足球玩不了、也取消不了"。
 }
-restoreSaveGame();
+;await __cfYieldIfDue();restoreSaveGame();
 // 【fix576b】读档后按 PROGRESS.invLost 摆旗：上次阵地失守过，就把城市旗收起来、恶魔旗插在己方阵地
-try { if (typeof applyInvFlagState === 'function') applyInvFlagState(); } catch (e) { console.warn('[battleFlags]', e); }
+;await __cfYieldIfDue();try { if (typeof applyInvFlagState === 'function') applyInvFlagState(); } catch (e) { console.warn('[battleFlags]', e); }
 // 【fix567】按存档里的画质档位落地一次（读档在 applyGfx 定义之前执行，这里显式应用）
-try { if (typeof applyGfx === 'function') applyGfx(PROGRESS.gfx || 'auto', true); } catch (e) { console.warn('[gfx]', e); }
-camYaw = personAngle.v; camPitch = 0;   // 视角初始对齐角色朝向
+;await __cfYieldIfDue();try { if (typeof applyGfx === 'function') applyGfx(PROGRESS.gfx || 'auto', true); } catch (e) { console.warn('[gfx]', e); }
+;await __cfYieldIfDue();camYaw = personAngle.v; ;await __cfYieldIfDue();camPitch = 0;   // 视角初始对齐角色朝向
 // 外围路面必须等所有 buildings 登记完再铺，否则随机位置的商业区/工业区/乡村房子会被路穿过。
 // 放在 batchStaticScene() 之前，让路面能被静态合批。
-try { buildOuterRoadMeshes(); } catch (error) { console.error('[Outer road mesh error]', error); }
+;await __cfYieldIfDue();try { await buildOuterRoadMeshes(); } catch (error) { console.error('[Outer road mesh error]', error); }
 // 【fix526·2026-11-17·用户：『中心公园这里有很多木条阻挡，把这些木条去掉』】
 // 中心公园上空出现一组长条棕色木梁（截图里横在坐标轴前方）。它们不是长椅/亭柱/坐标轴本身：
 //   · 长椅最大边只有 2.2m，亭柱是竖直圆柱，坐标轴是红/绿/蓝 MeshBasicMaterial；
@@ -33671,7 +33682,7 @@ try { buildOuterRoadMeshes(); } catch (error) { console.error('[Outer road mesh 
 // 代码里没有单独命名的建造函数（可能是某个局部坐标组直接挂到场景），所以这里在静态合批**之前**
 // 按「中心公园 55m 内 + 长边≥10m + 短边≤0.9m + 高度≤1m + 棕色 + 离地」精确移除，
 // 不碰长椅、花坛、亭柱、喷泉、纪念碑和坐标轴；必须在合批前跑，否则会被并进大网格无法单独删。
-function purgeCentralParkWoodBars() {
+;await __cfYieldIfDue();function purgeCentralParkWoodBars() {
   scene.updateMatrixWorld(true);
   const doomed = [];
   const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), axis = new THREE.Vector3();
@@ -33702,19 +33713,19 @@ function purgeCentralParkWoodBars() {
   for (const o of doomed) if (o.parent) o.parent.remove(o);
   if (doomed.length) console.log('[fix526] central park wood bars removed:', doomed.length);
 }
-try { purgeCentralParkWoodBars(); } catch (e) { console.error('[fix526]', e); }
-try { batchStaticScene(); } catch (error) { console.error('[Static batch error]', error); }
-updateDynamicVisibility();
+;await __cfYieldIfDue();try { purgeCentralParkWoodBars(); } catch (e) { console.error('[fix526]', e); }
+;await __cfYieldIfDue();try { await batchStaticScene(); } catch (error) { console.error('[Static batch error]', error); }
+;await __cfYieldIfDue();updateDynamicVisibility();
 // 出租车场 + 建筑工地（先建场景，再让 buildSpatialGrid 把建筑碰撞管理进去）
-try { buildJobWorld(); } catch (error) { console.error('[Job world error]', error); }
-buildSpatialGrid();
+;await __cfYieldIfDue();try { buildJobWorld(); } catch (error) { console.error('[Job world error]', error); }
+;await __cfYieldIfDue();buildSpatialGrid();
 // 外围环道车流必须在 buildOuterRoadMeshes() 之后刷：路点让开建筑之后才是最终版路。
-try { addOuterTraffic(isMobile ? 3 : 5); } catch (error) { console.error('[Outer traffic error]', error); }
+;await __cfYieldIfDue();try { addOuterTraffic(isMobile ? 3 : 5); } catch (error) { console.error('[Outer traffic error]', error); }
 // 【性能】LOD 预热：必须在主循环开始前，把场景里已有的车和人一次性把低模建好。
 // 放在 addOuterTraffic 之后 —— 外围环道车流是那时才刷出来的。
-try { warmUpLods(); } catch (error) { console.error('[LOD warmup error]', error); }
+;await __cfYieldIfDue();try { warmUpLods(); } catch (error) { console.error('[LOD warmup error]', error); }
 // 【fix592】主循环启动前把碰巧生成在战场内的民用车流一次性弹回城外（随机出生点可能落在 z<-300）。
-for (const _t of traffic) {
+;await __cfYieldIfDue();for (const _t of traffic) {
   if (_t.exploded || !cf592InBattlefield(_t.x, _t.z, 0)) continue;
   _t.uturn = null; _t.speed = 0;
   if (_t.road === 'h') { _t.x = (_t.x < 0 ? INV_FIELD.x0 - 20 : INV_FIELD.x1 + 20); _t.dir = (_t.x < 0 ? 1 : -1); }
@@ -33728,7 +33739,7 @@ for (const _t of traffic) {
 // （少画人/车 = 少 draw call + 少 NPC 动画）。这才是原生游戏动态画质的做法：先降分辨率、再降远景。
 // 【fix569】restoreSaveGame() 之后已经 applyGfx(PROGRESS.gfx) 写过 _cpuEco 了，
 // 这里不能再用 `var _cpuEco = 0` 覆盖掉（否则读档选了"低"却仍按正常远景跑）。
-var _cpuEco = (typeof _cpuEco === 'undefined') ? 0 : _cpuEco;   // 0=正常 / 1=轻降 / 2=自动省电+ / 3=手动低画质
+;await __cfYieldIfDue();var _cpuEco = (typeof _cpuEco === 'undefined') ? 0 : _cpuEco;   // 0=正常 / 1=轻降 / 2=自动省电+ / 3=手动低画质
 // 注意：下面用 (_cpuEco|0) 而不是直接比大小 —— 启动时 updateDynamicVisibility() 会在
 // _cpuEco 赋值之前被调用一次，undefined 直接比较会得到错误的降质档位（项目 TDZ 约定的写法）。
 // 【2026-10-21·fix32】收缩幅度大幅调轻（原 0.82/0.65）：0.65 意味着行人只在 195m 内可见，
@@ -33738,13 +33749,13 @@ var _cpuEco = (typeof _cpuEco === 'undefined') ? 0 : _cpuEco;   // 0=正常 / 1=
 // 之前 0.86 几乎没减少 draw call，玩家自然感觉"降质了还是卡"。
 // 【fix626】战斗高负载判定：入侵战场、3 星以上通缉、或玩家正在开火（attack() 每次续期）。
 // 只在手机上用于收紧可见半径，桌面保持原样，避免影响观感。
-var _combatUntil = 0;
-function combatHeavy() {
+;await __cfYieldIfDue();var _combatUntil = 0;
+;await __cfYieldIfDue();function combatHeavy() {
   if (typeof invasionActive !== 'undefined' && invasionActive) return true;
   if (typeof wanted !== 'undefined' && wanted >= 3) return true;
   return performance.now() < _combatUntil;
 }
-function ecoCullScale() {
+;await __cfYieldIfDue();function ecoCullScale() {
   const e = perfEco();
   const base = e >= 3 ? 0.56 : (e >= 2 ? 0.72 : (e === 1 ? 0.92 : 1));
   // 战斗时再收一档：人 300→234m、车 400→312m（在夜雾里肉眼几乎看不出），draw call 明显下降。
@@ -33757,9 +33768,9 @@ function ecoCullScale() {
 // 而降到那一步时帧率往往并没有真的变好（瓶颈在 draw call / CPU，不在填充率）。
 // 【fix570】再提到 1.0：fix569 后瓶颈已经从 GPU 填充率转到 draw call，继续降分辨率换不到帧率，
 // 只会让画面糊。真要保帧率优先靠 ecoCullScale() 收远景、减 AI，而不是把画面压成马赛克。
-function ecoPixelMin() { const e = (_cpuEco | 0); return Math.max(1.0, PIXEL_RATIO_MIN - e * 0.05); }
-let _qFrames = 0, _qWindowStart = 0, _qBad = 0, _qGood = 0, _qCooldownUntil = 0, _qSharp = 0;
-function updateAutoQuality() {
+;await __cfYieldIfDue();function ecoPixelMin() { const e = (_cpuEco | 0); return Math.max(1.0, PIXEL_RATIO_MIN - e * 0.05); }
+;await __cfYieldIfDue();let _qFrames = 0, _qWindowStart = 0, _qBad = 0, _qGood = 0, _qCooldownUntil = 0, _qSharp = 0;
+;await __cfYieldIfDue();function updateAutoQuality() {
   if (!isMobile) return;
   // 【fix567】玩家手动锁了画质档位 → 系统不再偷偷改
   if (PROGRESS.gfx && PROGRESS.gfx !== 'auto') return;
@@ -33836,8 +33847,8 @@ function updateAutoQuality() {
     }
   } else { _qBad = 0; _qGood = 0; _qSharp = 0; }
 }
-let _lastFrameMs = 0;
-let _wasPaused = false;   // 上一帧是否处于"弹窗暂停"状态（用于在刚暂停那一帧清一次输入）
+;await __cfYieldIfDue();let _lastFrameMs = 0;
+;await __cfYieldIfDue();let _wasPaused = false;   // 上一帧是否处于"弹窗暂停"状态（用于在刚暂停那一帧清一次输入）
 // ==================== 【fix48】临海市：河流 + 西岸 CBD + 东岸中式古建 ====================
 // 用户需求：一条宽阔河流从城市中心穿过，左岸融合涩谷气质的未来科技 CBD，
 // 右岸精美中式古典古建群，两岸隔河相映。
@@ -33854,15 +33865,15 @@ let _wasPaused = false;   // 上一帧是否处于"弹窗暂停"状态（用于�
 // 用户要求"地面别死死的，不一定非要是一块平面，可以设计一些自然的过渡、起伏、转折"。
 // 城区范围刻意保持台地 0 —— 建筑与路网都按水平基准摆的，如果城区也起伏，
 // 每栋楼、每条路都要改成逐点贴地，改动面太大且容易出错。
-var LH_BRIDGES = [];   // 【fix93】石桥桥面。必须定义在 linhaiHeight **之前**：地形生成期就会调用它。
+;await __cfYieldIfDue();var LH_BRIDGES = [];   // 【fix93】石桥桥面。必须定义在 linhaiHeight **之前**：地形生成期就会调用它。
 // 【fix102】远景地面**在这里才铺**：它必须用 terrainHeight（与 personGroundY 同源，
 // 否则玩家走到城外虽看着有地面、实际高度对不上会悬空）；而 terrainHeight → linhaiHeight
 // 依赖 LH 与 LH_BRIDGES，只有执行到这里才都已就绪（之前放在 434 行，直接抛异常）。
-window.addFarGround();   // 【fix104】走 window，不受作用域限制
+;await __cfYieldIfDue();window.addFarGround();   // 【fix104】走 window，不受作用域限制
 // 【fix93】同时把桥面高度直接写进 linhaiHeight —— 原来只有 personGroundY 知道桥，
 // 而地形/碰撞等其它地方仍拿到河床 -2.6，两边每帧打架，
 // 表现就是用户说的『人物走上去一直上下浮动、不能正常行动』。
-function linhaiHeight(x, z) {
+;await __cfYieldIfDue();function linhaiHeight(x, z) {
   if (!window.__LHRDY) return 0.6;   // fix300: LH 未初始化时先给安全高度（读档恢复车辆会提前调用）
   // 【fix164】木栈桥桥面优先（早于河道 -2.6 的判断，否则人会被按进河床）
   if (window.__woodBridge) {
@@ -33901,7 +33912,7 @@ function linhaiHeight(x, z) {
 }
 // 【fix70】荷芷市路牌配色：用户给的 5 套，可在游戏里循环切换并存档
 // 每套 4 个位置：[底色, 主字, 边框, 副字]
-function drawSignFace(ctx, ti) {
+;await __cfYieldIfDue();function drawSignFace(ctx, ti) {
   const T = [
     ['#FFF000', '#7B2CBF', '#7B2CBF', '#7B2CBF'],
     ['#1A1A1D', '#E6397C', '#E6397C', '#E6397C'],
@@ -33925,8 +33936,8 @@ function drawSignFace(ctx, ti) {
     ctx.fillText('HEZHI  ·  河畔新城', ox + qw / 2, H * 0.80);
   }
 }
-const SIGN_THEME_NAMES = ['阳光黄·帝王紫', '黑曜石·甜酷粉', '火苗蓝·湖光绿', '樱桃红·冰薄荷绿', '电光蓝·霓虹赤'];
-function cycleSignTheme() {
+;await __cfYieldIfDue();const SIGN_THEME_NAMES = ['阳光黄·帝王紫', '黑曜石·甜酷粉', '火苗蓝·湖光绿', '樱桃红·冰薄荷绿', '电光蓝·霓虹赤'];
+;await __cfYieldIfDue();function cycleSignTheme() {
   PROGRESS.signTheme = ((PROGRESS.signTheme || 0) + 1) % 5;
   try { if (window.__cfSignApply) window.__cfSignApply(); } catch (e) {}
   try { saveGame(); } catch (e) {}
@@ -33938,7 +33949,7 @@ function cycleSignTheme() {
 // 或者有透明层盖在按钮上方，导致"看得到、点不到"。截图中提示文字出现过一次配色序号，
 // 说明函数本身没坏，坏的是输入命中路径。
 // 修法：在 window 捕获阶段按按钮矩形做命中，命中就直接切换；不依赖 DOM 层级、不依赖 click 合成。
-(function installSignThemeTap() {
+;await __cfYieldIfDue();(function installSignThemeTap() {
   var _last = 0;
   function hitAndRun(e) {
     var b = document.getElementById('signThemeBtn');
@@ -33958,14 +33969,14 @@ function cycleSignTheme() {
   addEventListener('pointerdown', hitAndRun, true);
   addEventListener('mousedown', hitAndRun, true);
 })();
-function updateSignThemeBtnLabel() {
+;await __cfYieldIfDue();function updateSignThemeBtnLabel() {
   var b = document.getElementById('signThemeBtn');
   if (!b) return;
   var lab = '🎨 路牌配色 ' + ((PROGRESS.signTheme || 0) + 1) + '/5';
   if (b.textContent !== lab) b.textContent = lab;
 }
-try { updateSignThemeBtnLabel(); } catch (e) {}
-function buildLinhaiCity(g) {
+;await __cfYieldIfDue();try { updateSignThemeBtnLabel(); } catch (e) {}
+;await __cfYieldIfDue();async function buildLinhaiCity(g) {
   const Z0 = LH.z0, Z1 = LH.z1, ZC = (Z0 + Z1) / 2, ZLEN = Z1 - Z0;
   const add = (m) => { g.add(m); return m; };
   // ===== 【fix49·精细化的前提】细节件共用材质 =====
@@ -33977,7 +33988,7 @@ function buildLinhaiCity(g) {
   // ⚠️ 曾经试过"顶点色 + 只有 2 个材质"的方案（更省），但实测出现大面积纯黑块
   //    （顶点色一旦缺失/不齐就渲染成黑），所以退回按颜色缓存，稳妥优先。
   const _detMats = new Map();
-  function detMat(hex, glow) {
+  async function detMat(hex, glow) {
     const k = (glow ? 'b' : 'l') + hex;
     let m = _detMats.get(k);
     if (!m) {
@@ -33994,7 +34005,7 @@ function buildLinhaiCity(g) {
   }
   // 【fix130】置 true 时 det() 只画不登记碰撞 —— 牌楼这种"门洞必须能走人"的结构用
   let _detNoCol = false;
-  function det(geo, hex, x, y, z, rx, ry, rz, glow, to) {
+  async function det(geo, hex, x, y, z, rx, ry, rz, glow, to) {
     const m = new THREE.Mesh(geo, detMat(hex, glow));
     m.position.set(x, y, z);
     if (rx) m.rotation.x = rx;
@@ -34039,7 +34050,7 @@ function buildLinhaiCity(g) {
   const tPos = tGeo.attributes.position;
   const tCol = new Float32Array(tPos.count * 3);
   const _gc = new THREE.Color(), _gc2 = new THREE.Color();
-  for (let i = 0; i < tPos.count; i++) {
+  for (let i = 0; i < tPos.count; i++) {await __cfYieldIfDue();
     const wx = tPos.getX(i) + DEST.x, wz = tPos.getZ(i) + DEST.z;
     // 【fix91】x<900 必须用 terrainHeight，与主城地形**完全同源**！
     // 之前这里一律用 linhaiHeight，而主城地形用的是 terrainHeight —— 接缝处高度并不相等；
@@ -34065,12 +34076,12 @@ function buildLinhaiCity(g) {
   const gcv = document.createElement('canvas'); gcv.width = gcv.height = 256;
   const gcx = gcv.getContext('2d');
   gcx.fillStyle = '#ffffff'; gcx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 3000; i++) {                       // 细颗粒
+  for (let i = 0; i < 3000; i++) {await __cfYieldIfDue();                       // 细颗粒
     const g = Math.round(198 + Math.random() * 57);
     gcx.fillStyle = 'rgb(' + g + ',' + g + ',' + g + ')';
     gcx.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2);
   }
-  for (let i = 0; i < 80; i++) {                         // 大一点的斑块（石板/草皮块感）
+  for (let i = 0; i < 80; i++) {await __cfYieldIfDue();                         // 大一点的斑块（石板/草皮块感）
     const g = Math.round(186 + Math.random() * 64);
     gcx.fillStyle = 'rgba(' + g + ',' + g + ',' + g + ',0.42)';
     gcx.beginPath(); gcx.arc(Math.random() * 256, Math.random() * 256, 5 + Math.random() * 11, 0, 7); gcx.fill();
@@ -34098,7 +34109,7 @@ const bed = new THREE.Mesh(new THREE.BoxGeometry(rwW, 0.5, ZLEN), new THREE.Mesh
 const wcv = document.createElement('canvas'); wcv.width = wcv.height = 512;
 const wcx = wcv.getContext('2d');
 wcx.fillStyle = 'rgba(255,255,255,0)'; wcx.fillRect(0, 0, 512, 512);
-for (let i = 0; i < 900; i++) {
+for (let i = 0; i < 900; i++) {await __cfYieldIfDue();
   const _x = Math.random() * 512, _y = Math.random() * 512;
   const _ang = Math.random() * Math.PI * 2;
   const _len = 4 + Math.random() * 12;
@@ -34126,7 +34137,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
   // 【fix168】岸边浪花：水与石岸交界处一条浅色带，水才不像"切开的色块"
   {
     const _foamMat = new THREE.MeshBasicMaterial({ color: 0xe6fbff, transparent: true, opacity: 0.5, depthWrite: false });
-    for (const _s of [-1, 1]) {
+    for (const _s of [-1, 1]) {await __cfYieldIfDue();
       const _fm = new THREE.Mesh(new THREE.PlaneGeometry(3.4, ZLEN), _foamMat);
       _fm.rotation.x = -Math.PI / 2;
       _fm.position.set(_s < 0 ? rw0 + 1.7 : rw1 - 1.7, 0.035, ZC);
@@ -34135,7 +34146,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
     // 水面闪点（加法混合的细碎白点，随水流动）
     const _spCv = document.createElement('canvas'); _spCv.width = _spCv.height = 256;
     const _spCtx = _spCv.getContext('2d');
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 90; i++) {await __cfYieldIfDue();
       const _a = 0.25 + Math.random() * 0.6, _r = 0.8 + Math.random() * 1.9;
       _spCtx.fillStyle = 'rgba(255,255,255,' + _a.toFixed(2) + ')';
       _spCtx.beginPath(); _spCtx.arc(Math.random() * 256, Math.random() * 256, _r, 0, 6.2832); _spCtx.fill();
@@ -34151,11 +34162,11 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
   LH_WATER.mesh = wsurf; LH_WATER.tex = wtex;
   // 驳岸：两岸石砌矮墙 + 亲水平台踏步
   const stoneM = new THREE.MeshLambertMaterial({ color: 0x7e8288 });
-  for (const s of [-1, 1]) {
+  for (const s of [-1, 1]) {await __cfYieldIfDue();
     const wx = s < 0 ? rw0 : rw1;
     const wall = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.4, ZLEN), stoneM);
     wall.position.set(wx + s * 2.2, 0.9, ZC); add(wall);
-    for (let z = Z0 + 30; z < Z1 - 30; z += 120) {          // 每隔一段一个下河踏步
+    for (let z = Z0 + 30; z < Z1 - 30; z += 120) {await __cfYieldIfDue();          // 每隔一段一个下河踏步
       const st = new THREE.Mesh(new THREE.BoxGeometry(9, 0.4, 7), stoneM);
       st.position.set(wx + s * 6.5, 0.25, z); add(st);
     }
@@ -34166,13 +34177,13 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
   const cbdW = LH.cdX1 - LH.cdX0;
   // 主干道：沿 Z 三条（含中央大道加宽）、沿 X 每 120m 一条
   const rdXs = [LH.cdX0 + 26, (LH.cdX0 + LH.cdX1) / 2, LH.cdX1 - 26];
-  for (const rx of rdXs) {
+  for (const rx of rdXs) {await __cfYieldIfDue();
     const isMain = Math.abs(rx - (LH.cdX0 + LH.cdX1) / 2) < 1;
     const wdt = isMain ? 22 : 14;
     const r = new THREE.Mesh(new THREE.BoxGeometry(wdt, 0.08, ZLEN - 20), roadM);
     r.position.set(rx, 0.1, ZC); add(r);
     // 车道线：中线双黄 + 两侧白虚线
-    for (let z = Z0 + 20; z < Z1 - 20; z += 14) {
+    for (let z = Z0 + 20; z < Z1 - 20; z += 14) {await __cfYieldIfDue();
       const dl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, isMain ? 8 : 6), lineM);
       dl.position.set(rx + (isMain ? 0 : 0), 0.16, z);
       if (isMain) { dl.position.x = rx - 4.4; add(dl); const dr = dl.clone(); dr.position.x = rx + 4.4; add(dr); }
@@ -34181,17 +34192,17 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
   }
   const rdZs = [];
   for (let rz = Z0 + 70; rz < Z1 - 40; rz += 120) rdZs.push(rz);
-  for (const rz of rdZs) {
+  for (const rz of rdZs) {await __cfYieldIfDue();
     const r = new THREE.Mesh(new THREE.BoxGeometry(cbdW + 30, 0.08, 16), roadM);
     r.position.set((LH.cdX0 + LH.cdX1) / 2, 0.1, rz); add(r);
-    for (let x = LH.cdX0 + 16; x < LH.cdX1 - 10; x += 14) {
+    for (let x = LH.cdX0 + 16; x < LH.cdX1 - 10; x += 14) {await __cfYieldIfDue();
       const dl = new THREE.Mesh(new THREE.BoxGeometry(7, 0.1, 0.5), lineM);
       dl.position.set(x, 0.16, rz); add(dl);
     }
   }
   // 路口斑马线（每个纵横向路口都画）
-  for (const rx of rdXs) for (const rz of rdZs) {
-    for (let k = -3; k <= 3; k++) {
+  for (const rx of rdXs) for (const rz of rdZs) {await __cfYieldIfDue();
+    for (let k = -3; k <= 3; k++) {await __cfYieldIfDue();
       const zb = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 4.2), lineM);
       zb.position.set(rx + k * 1.9, 0.17, rz + 13); add(zb);
       const zb2 = zb.clone(); zb2.position.z = rz - 13; add(zb2);
@@ -34203,8 +34214,8 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
   // 路灯 + 红绿灯（沿主干道）
   const lampPoleM = new THREE.MeshLambertMaterial({ color: 0x4a4f55 });
   const lampHeadM = new THREE.MeshBasicMaterial({ color: 0xfff0bb });
-  for (const rx of rdXs) for (let z = Z0 + 60; z < Z1 - 30; z += 60) {
-    for (const s of [-1, 1]) {
+  for (const rx of rdXs) for (let z = Z0 + 60; z < Z1 - 30; z += 60) {await __cfYieldIfDue();
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
       const px = rx + s * 12;
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 8.5, 6), lampPoleM);
       pole.position.set(px, 4.3, z); add(pole);
@@ -34216,7 +34227,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
   const tlBoxM = new THREE.MeshLambertMaterial({ color: 0x1b1e22 });
   const tlRed = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
   const tlGrn = new THREE.MeshBasicMaterial({ color: 0x3ddc65 });
-  for (const rx of rdXs) for (const rz of rdZs) {
+  for (const rx of rdXs) for (const rz of rdZs) {await __cfYieldIfDue();
     const px = rx + 13, pz = rz + 10;
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 6.2, 6), lampPoleM);
     pole.position.set(px, 3.1, pz); add(pole);
@@ -34230,12 +34241,12 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
   // 超高层 CBD：沿网格铺，尺寸/高度/风格都拉开，避免"一排积木"
   // LED 大屏用的几张 canvas 贴图（复用同一批，控制绘制调用）
   const ledTex = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 4; i++) {await __cfYieldIfDue();
     const c = document.createElement('canvas'); c.width = 128; c.height = 256;
     const x2 = c.getContext('2d');
     const base = ['#0b1b3a', '#2a0b2a', '#06222a', '#220b12'][i];
     x2.fillStyle = base; x2.fillRect(0, 0, 128, 256);
-    for (let k = 0; k < 26; k++) {
+    for (let k = 0; k < 26; k++) {await __cfYieldIfDue();
       x2.fillStyle = ['#ff3fa4', '#3ff0ff', '#ffd24a', '#7cff9a', '#ffffff'][(Math.random() * 5) | 0];
       x2.globalAlpha = 0.35 + Math.random() * 0.6;
       x2.fillRect(Math.random() * 118, Math.random() * 246, 6 + Math.random() * 46, 3 + Math.random() * 9);
@@ -34247,12 +34258,12 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
   const bpals = ['blueglass', 'tower', 'marble', 'brutal', 'glass', 'concrete'];
   const trimM = new THREE.MeshLambertMaterial({ color: 0x8e949b });
   let li = 0;
-  for (let z = Z0 + 52; z < Z1 - 52; z += 62) {
+  for (let z = Z0 + 52; z < Z1 - 52; z += 62) {await __cfYieldIfDue();
     // 避开横向道路（路宽 16）
     let skipZ = false;
     for (const rz of rdZs) if (Math.abs(z - rz) < 26) skipZ = true;
     if (skipZ) continue;
-    for (let x = LH.cdX0 + 30; x < LH.cdX1 - 26; x += 56) {
+    for (let x = LH.cdX0 + 30; x < LH.cdX1 - 26; x += 56) {await __cfYieldIfDue();
       let skipX = false;
       for (const rx of rdXs) if (Math.abs(x - rx) < 24) skipX = true;
       if (skipX) continue;
@@ -34279,33 +34290,33 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
 // 等于把整格填满、街道被堵成窄巷，站在街上只看得到一面大墙）
       const podW = Math.min(w + 5, w * 1.14);
       const podH = 5.5 + Math.random() * 2.5;
-      det(BX(podW, podH, d + 5), 0x9aa1a8, x, podH / 2, z);          // 裙楼（底商基座）
-      det(BX(podW + 1.2, 0.6, d + 6.2), 0xb3bac2, x, podH + 0.3, z);
-      for (let k = -2; k <= 2; k++) {                       // 竖向线条（四个立面）
+      await det(BX(podW, podH, d + 5), 0x9aa1a8, x, podH / 2, z);          // 裙楼（底商基座）
+      await det(BX(podW + 1.2, 0.6, d + 6.2), 0xb3bac2, x, podH + 0.3, z);
+      for (let k = -2; k <= 2; k++) {await __cfYieldIfDue();                       // 竖向线条（四个立面）
         const off = k * (w / 5.4);
-        det(BX(0.65, h * 0.88, 0.65), 0xc4ccd4, x + off, h * 0.46, z + d / 2 + 0.3);
-        det(BX(0.65, h * 0.88, 0.65), 0xc4ccd4, x + off, h * 0.46, z - d / 2 - 0.3);
-        det(BX(0.65, h * 0.88, 0.65), 0xc4ccd4, x + w / 2 + 0.3, h * 0.46, z + off);
-        det(BX(0.65, h * 0.88, 0.65), 0xc4ccd4, x - w / 2 - 0.3, h * 0.46, z + off);
+        await det(BX(0.65, h * 0.88, 0.65), 0xc4ccd4, x + off, h * 0.46, z + d / 2 + 0.3);
+        await det(BX(0.65, h * 0.88, 0.65), 0xc4ccd4, x + off, h * 0.46, z - d / 2 - 0.3);
+        await det(BX(0.65, h * 0.88, 0.65), 0xc4ccd4, x + w / 2 + 0.3, h * 0.46, z + off);
+        await det(BX(0.65, h * 0.88, 0.65), 0xc4ccd4, x - w / 2 - 0.3, h * 0.46, z + off);
       }
-      for (let yy = 12; yy < h - 3; yy += 15) {             // 横向线脚（约每 5 层一道）
-        det(BX(w + 0.7, 0.42, d + 0.7), 0xcfd6dd, x, yy, z);
+      for (let yy = 12; yy < h - 3; yy += 15) {await __cfYieldIfDue();             // 横向线脚（约每 5 层一道）
+        await det(BX(w + 0.7, 0.42, d + 0.7), 0xcfd6dd, x, yy, z);
       }
-      det(BX(1.1, 9 + Math.random() * 7, 1.1), 0xd8dee4, x, h + 5.5, z);    // 顶部桅杆
-      det(BX(w * 0.46, 1.3, d * 0.46), 0x7f868d, x, h + 1.0, z);            // 顶部构架
+      await det(BX(1.1, 9 + Math.random() * 7, 1.1), 0xd8dee4, x, h + 5.5, z);    // 顶部桅杆
+      await det(BX(w * 0.46, 1.3, d * 0.46), 0x7f868d, x, h + 1.0, z);            // 顶部构架
       if (h > 70) {                                          // 高层楼冠（两级斜面顶）
-        det(BX(w * 0.74, h * 0.045, d * 0.74), 0xaab2ba, x, h + 2.2, z);
-        det(BX(w * 0.5, h * 0.04, d * 0.5), 0xaab2ba, x, h + 2.2 + h * 0.043, z);
+        await det(BX(w * 0.74, h * 0.045, d * 0.74), 0xaab2ba, x, h + 2.2, z);
+        await det(BX(w * 0.5, h * 0.04, d * 0.5), 0xaab2ba, x, h + 2.2 + h * 0.043, z);
       }
       if (Math.random() < 0.22) {                            // 空中连廊（连向东侧邻楼）
         const span = 30 + Math.random() * 18, by = h * (0.44 + Math.random() * 0.26);
-        det(BX(span, 3.0, 5.5), 0x9ec6de, x + span / 2 + w / 2, by, z);
-        det(BX(span, 0.47, 5.9), 0x7f868d, x + span / 2 + w / 2, by + 1.65, z);
-        det(BX(span, 0.47, 5.9), 0x7f868d, x + span / 2 + w / 2, by - 1.65, z);
+        await det(BX(span, 3.0, 5.5), 0x9ec6de, x + span / 2 + w / 2, by, z);
+        await det(BX(span, 0.47, 5.9), 0x7f868d, x + span / 2 + w / 2, by + 1.65, z);
+        await det(BX(span, 0.47, 5.9), 0x7f868d, x + span / 2 + w / 2, by - 1.65, z);
       }
       // 侧墙霓虹竖条（发光）
       const nc = neonC[(Math.random() * neonC.length) | 0];
-      for (const s of [-1, 1]) det(BX(0.55, h * 0.8, 0.55), nc, x + s * (w / 2 + 0.55), h * 0.5, z + d / 2 + 0.55, 0, 0, 0, true);
+      for (const s of [-1, 1]) await det(BX(0.55, h * 0.8, 0.55), nc, x + s * (w / 2 + 0.55), h * 0.5, z + d / 2 + 0.55, 0, 0, 0, true);
       // 偶尔挂一块巨型 LED 屏（侧墙）
       if (Math.random() < 0.42) {
         const t = ledTex[(li++) % ledTex.length];
@@ -34315,14 +34326,14 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
       }
       // 街角店铺：底层亮色门面 + 雨篷 + 小招牌
       const shopC = [0xffd9a0, 0xa8e8ff, 0xffb0c8, 0xc0ffd0][(Math.random() * 4) | 0];
-      det(BX(podW * 0.8, 3.4, 0.5), shopC, x, 2.0, z + d / 2 + 5.9, 0, 0, 0, true);
-      det(BX(podW * 0.88, 0.28, 2.0), 0x2b3038, x, 4.2, z + d / 2 + 6.7);
-      det(BX(podW * 0.3, 0.9, 0.35), [0xff3fa4, 0x3ff0ff, 0xffd24a, 0x44ff9a][(Math.random() * 4) | 0], x, 5.4, z + d / 2 + 6.8, 0, 0, 0, true);
+      await det(BX(podW * 0.8, 3.4, 0.5), shopC, x, 2.0, z + d / 2 + 5.9, 0, 0, 0, true);
+      await det(BX(podW * 0.88, 0.28, 2.0), 0x2b3038, x, 4.2, z + d / 2 + 6.7);
+      await det(BX(podW * 0.3, 0.9, 0.35), [0xff3fa4, 0x3ff0ff, 0xffd24a, 0x44ff9a][(Math.random() * 4) | 0], x, 5.4, z + d / 2 + 6.8, 0, 0, 0, true);
     }
   }
   // ---------- 4) 东岸中式古建群 ----------
   // 【fix128】城墙改为"青砖砌筑"：三种 repeat 对应长墙 / 箭垛 / 城楼台基，砖的实际尺寸都约 0.5m×0.33m
-  function _brickMat(rx, ry) {
+  async function _brickMat(rx, ry) {
     const tx = brickTexture().clone(); tx.needsUpdate = true;
     tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
     tx.repeat.set(rx, ry);
@@ -34355,7 +34366,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
     const _zA = _WZ0, _zB = _WZ1;
     const _gates = [Z0 + 120, ZC, Z1 - 120].sort((a, b) => a - b);
     let _cur = _zA;
-    for (const _gz of _gates) {
+    for (const _gz of _gates) {await __cfYieldIfDue();
       const _a = Math.max(_zA, _gz - 15), _b = Math.min(_zB, _gz + 15);
       if (_b <= _cur) continue;
       if (_a > _cur) LH_BLD.push({ minX: wallX - 3.5, maxX: wallX + 3.5, minZ: _cur, maxZ: _a, minY: 0, top: 8.5 });
@@ -34385,7 +34396,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1.4, (_WZ1 - _WZ0) - 4), stoneM);
   plinth.position.set(wallX, 0.7, (_WZ0 + _WZ1) / 2); add(plinth);
   // ===== 【fix205】城墙火把：挂到城墙外侧、向外倾斜，照亮城外 =====
-  (function addWallTorches() {
+  await (async function addWallTorches() {
     const _cv = document.createElement('canvas'); _cv.width = _cv.height = 128;
     const _c2 = _cv.getContext('2d');
     const _grd = _c2.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -34414,7 +34425,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
     for (let x = wallX + 16; x < 2162 - 8; x += 30) _spots.push([x, _WZ0 - 3.4, 0, -1]);
     const _list = [];
     const TILT = 0.55;   // 向外倾斜约 31 度
-    for (let k = 0; k < _spots.length; k++) {
+    for (let k = 0; k < _spots.length; k++) {await __cfYieldIfDue();
       const bx = _spots[k][0], bz = _spots[k][1], nx = _spots[k][2], nz = _spots[k][3];
       const g = new THREE.Group();
       g.position.set(bx, 8.15, bz);
@@ -34458,15 +34469,15 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
     }
     window.__wallTorches = _list;
   })();
-  function updateWallTorches(t) {
+  async function updateWallTorches(t) {
     const arr = window.__wallTorches;
     if (!arr) return;
-    for (let i = 0; i < arr.length; i++) {
+    for (let i = 0; i < arr.length; i++) {await __cfYieldIfDue();
       const o = arr[i];
       // 两条不同频率的波叠加 → 火焰忽高忽低地起伏，不是机械地等幅抖动
       const f = Math.sin(t * 3.1 + o.seed) * 0.6 + Math.sin(t * 8.7 + o.seed * 2.3) * 0.4;
       const g = Math.sin(t * 5.3 + o.seed * 1.7);
-      for (let j = 0; j < o.fl.length; j++) {
+      for (let j = 0; j < o.fl.length; j++) {await __cfYieldIfDue();
         const m = o.fl[j];
         if (!m) continue;
         const amp = 1 - j * 0.22;                                  // 内层动作小一点
@@ -34482,7 +34493,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
       if (o.light) o.light.intensity = 3.0 + f * 0.9;
     }
   }
-  for (let z = _WZ0 + 8; z < _WZ1 - 8; z += 3.6) {                        // 箭垛
+  for (let z = _WZ0 + 8; z < _WZ1 - 8; z += 3.6) {await __cfYieldIfDue();                        // 箭垛
     const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 2.2), merlonM);
     m.position.set(wallX - 3.2, 9.2, z); add(m);
   }
@@ -34494,7 +34505,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
     const _spl = new THREE.Mesh(new THREE.BoxGeometry(_sX1 - _sX0 + 1, 1.4, 9.5), stoneM);
     _spl.position.set((_sX0 + _sX1) / 2, 0.7, _sZ); add(_spl);
     LH_BLD.push({ minX: _sX0, maxX: _sX1, minZ: _sZ - 3.5, maxZ: _sZ + 3.5, minY: 0, top: 8.5 });
-    for (let _x = _sX0 + 6; _x < _sX1 - 6; _x += 3.6) {
+    for (let _x = _sX0 + 6; _x < _sX1 - 6; _x += 3.6) {await __cfYieldIfDue();
       const _m = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 1.5), merlonM);
       _m.position.set(_x, 9.2, _sZ + 3.2); add(_m);
     }
@@ -34508,7 +34519,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
     LH_BLD.push({ minX: _eX - 3.5, maxX: _eX + 3.5, minZ: _eZ0, maxZ: _eZ1, minY: 0, top: 8.5 });
     const _epl = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1.4, _eZ1 - _eZ0), stoneM);
     _epl.position.set(_eX, 0.7, (_eZ0 + _eZ1) / 2); add(_epl);
-    for (let _z = _eZ0 + 6; _z < _eZ1 - 6; _z += 3.6) {
+    for (let _z = _eZ0 + 6; _z < _eZ1 - 6; _z += 3.6) {await __cfYieldIfDue();
       const _m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 2.2), merlonM);
       _m.position.set(_eX - 3.2, 9.2, _z); add(_m);
     }
@@ -34519,13 +34530,13 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
     LH_BLD.push({ minX: _nX0, maxX: _nX1, minZ: _nZ - 3.5, maxZ: _nZ + 3.5, minY: 0, top: 8.5 });
     const _npl = new THREE.Mesh(new THREE.BoxGeometry(_nX1 - _nX0, 1.4, 9.5), stoneM);
     _npl.position.set((_nX0 + _nX1) / 2, 0.7, _nZ); add(_npl);
-    for (let _x = _nX0 + 6; _x < _nX1 - 6; _x += 3.6) {
+    for (let _x = _nX0 + 6; _x < _nX1 - 6; _x += 3.6) {await __cfYieldIfDue();
       const _m = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 1.5), merlonM);
       _m.position.set(_x, 9.2, _nZ + 3.2); add(_m);
     }
   }
   // 城楼 / 门楼（3 座，沿城墙分布）
-  function buildGateTower(cz, h) {
+  async function buildGateTower(cz, h) {
     try {
     const _gx = 15;
     if (window.__folkAddSpot) {
@@ -34546,12 +34557,12 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
     const hole = new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.4, 1.2), new THREE.MeshLambertMaterial({ color: 0x1b1d20 }));
     hole.position.set(0, 2.7, 8.4); bg.add(hole);
     // 二层飞檐楼阁
-    for (let L = 0; L < 2; L++) {
+    for (let L = 0; L < 2; L++) {await __cfYieldIfDue();
       const ly = h + L * 7.2;
       const bw = 22 - L * 3.5, bd = 17 - L * 3;
       const wall2 = new THREE.Mesh(new THREE.BoxGeometry(bw - 4, 5.2, bd - 4), woodM);
       wall2.position.y = ly + 2.6; bg.add(wall2);
-      for (const cx2 of [-1, 1]) for (const cz2 of [-1, 1]) {           // 木柱
+      for (const cx2 of [-1, 1]) for (const cz2 of [-1, 1]) {await __cfYieldIfDue();           // 木柱
         const col = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 5.2, 8), woodD);
         col.position.set(cx2 * (bw - 4) / 2, ly + 2.6, cz2 * (bd - 4) / 2); bg.add(col);
       }
@@ -34560,7 +34571,7 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
       const roof = new THREE.Mesh(new THREE.ConeGeometry(bw * 0.72, 3.6, 4), tileM);
       roof.rotation.y = Math.PI / 4; roof.position.y = ly + 7.6; bg.add(roof);
       // 四角飞檐翘角
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
         const tip = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 2.6), roofR);
         tip.position.set(sx * bw * 0.42, ly + 5.9, sz * bd * 0.42);
         tip.rotation.z = sx * 0.42; tip.rotation.x = -sz * 0.42; bg.add(tip);
@@ -34572,20 +34583,20 @@ wtex.center.set(0.5, 0.5); wtex.rotation = 0;   // 【fix175】流向再转 90 �
     }
     bg.position.set(wallX, 0, cz); add(bg);
     // 灯笼（两串）
-    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {await __cfYieldIfDue();
       const ln = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 8), lantM);
       ln.scale.y = 0.8;
       ln.position.set(s * 5.5, h + 5.2 - k * 1.5, 8.2); bg.add(ln);
     }
     return bg;
   }
-  for (const cz of [Z0 + 120, ZC, Z1 - 120]) buildGateTower(cz, 10.5);
+  for (const cz of [Z0 + 120, ZC, Z1 - 120]) await buildGateTower(cz, 10.5);
 try {
   if (window.__folkAddSpot) window.__folkAddSpot("城墙", wallX + 22, ZC + 70, 0xd9c9a8, 0);
   else (window.__folkPending = window.__folkPending || []).push(["城墙", wallX + 22, ZC + 70, 0xd9c9a8, 0]);
 } catch (e0) {}
   // 飞檐楼阁（多层殿阁，越往里越高）
-  function buildPagoda(px, pz, levels, baseW) {
+  async function buildPagoda(px, pz, levels, baseW) {
   try {
     const _dz = baseW * 0.42 + 5;
     if (window.__folkAddSpot) {
@@ -34602,59 +34613,59 @@ try {
     const pg = new THREE.Group();
     const podium = new THREE.Mesh(new THREE.BoxGeometry(baseW + 6, 1.6, baseW + 6), stoneM);
     podium.position.y = 0.8; pg.add(podium);
-    for (let L = 0; L < levels; L++) {
+    for (let L = 0; L < levels; L++) {await __cfYieldIfDue();
       const bw = baseW * (1 - L * 0.13), bd = bw;
       const y0 = 1.6 + L * 6.4;
       const wall2 = new THREE.Mesh(new THREE.BoxGeometry(bw - 3, 4.8, bd - 3), woodM);
       wall2.position.y = y0 + 2.4; pg.add(wall2);
       // 【fix49】雕花窗棂：窗框 + 窗纸 + 竖棂条 + 横棂条（原来是"一整块亮板"，很粗糙）
-      for (const s of [-1, 1]) {
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
         const wx0 = s * (bw - 3) / 2 - s * 0.14;
-        det(BX(0.2, 2.9, bd * 0.54), 0x5e3220, wx0 + s * 0.08, y0 + 2.6, 0, 0, 0, 0, false, pg);   // 窗框
-        det(BX(0.24, 2.5, bd * 0.44), 0xffd9a0, wx0, y0 + 2.6, 0, 0, 0, 0, true, pg);              // 窗纸（发光）
-        for (let k = -1; k <= 1; k++) {
-          det(BX(0.3, 2.5, 0.07), 0x6b3a22, wx0 - s * 0.1, y0 + 2.6, k * bd * 0.13, 0, 0, 0, false, pg);
+        await det(BX(0.2, 2.9, bd * 0.54), 0x5e3220, wx0 + s * 0.08, y0 + 2.6, 0, 0, 0, 0, false, pg);   // 窗框
+        await det(BX(0.24, 2.5, bd * 0.44), 0xffd9a0, wx0, y0 + 2.6, 0, 0, 0, 0, true, pg);              // 窗纸（发光）
+        for (let k = -1; k <= 1; k++) {await __cfYieldIfDue();
+          await det(BX(0.3, 2.5, 0.07), 0x6b3a22, wx0 - s * 0.1, y0 + 2.6, k * bd * 0.13, 0, 0, 0, false, pg);
         }
-        for (let k = -1; k <= 0; k++) {
-          det(BX(0.3, 0.07, bd * 0.44), 0x6b3a22, wx0 - s * 0.1, y0 + 2.6 + k * 0.9, 0, 0, 0, false, pg);
+        for (let k = -1; k <= 0; k++) {await __cfYieldIfDue();
+          await det(BX(0.3, 0.07, bd * 0.44), 0x6b3a22, wx0 - s * 0.1, y0 + 2.6 + k * 0.9, 0, 0, 0, false, pg);
         }
       }
-      for (const cx2 of [-1, 1]) for (const cz2 of [-1, 1]) {
+      for (const cx2 of [-1, 1]) for (const cz2 of [-1, 1]) {await __cfYieldIfDue();
         const col = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 4.8, 8), woodD);
         col.position.set(cx2 * (bw - 3) / 2, y0 + 2.4, cz2 * (bd - 3) / 2); pg.add(col);
       }
       // 【fix49】双层斗拱带：下昂 + 上斗错开，比原来单层小方块更有木构层次
-      for (let k = -(bw / 2 - 1); k <= bw / 2 - 1; k += 1.4) {
-        for (const s of [-1, 1]) {
-          det(BX(0.85, 0.5, 0.85), 0x8c3428, k, y0 + 4.72, s * (bd / 2), 0, 0, 0, false, pg);
-          det(BX(1.3, 0.42, 1.3), 0x9c4433, k, y0 + 5.02, s * (bd / 2), 0, 0, 0, false, pg);
+      for (let k = -(bw / 2 - 1); k <= bw / 2 - 1; k += 1.4) {await __cfYieldIfDue();
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(0.85, 0.5, 0.85), 0x8c3428, k, y0 + 4.72, s * (bd / 2), 0, 0, 0, false, pg);
+          await det(BX(1.3, 0.42, 1.3), 0x9c4433, k, y0 + 5.02, s * (bd / 2), 0, 0, 0, false, pg);
         }
       }
       const eave = new THREE.Mesh(new THREE.BoxGeometry(bw + 3.6, 0.7, bd + 3.6), roofR);
       eave.position.y = y0 + 5.35; pg.add(eave);
       const roof = new THREE.Mesh(new THREE.ConeGeometry((bw + 3.6) * 0.72, 3.2 + L * 0.3, 4), tileM);
       roof.rotation.y = Math.PI / 4; roof.position.y = y0 + 7.2; pg.add(roof);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
         const tip = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.45, 2.4), roofR);
         tip.position.set(sx * (bw + 3.6) * 0.42, y0 + 5.7, sz * (bd + 3.6) * 0.42);
         tip.rotation.z = sx * 0.45; tip.rotation.x = -sz * 0.45; pg.add(tip);
       }
       // 【fix49】望柱栏杆：立柱 + 上下横栏（原来是"一整条木板"）
-      for (let k = -(bw / 2 + 0.6); k <= bw / 2 + 0.6; k += 2.0) {
-        for (const s of [-1, 1]) {
-          det(BX(0.32, 1.15, 0.32), 0x5e3220, k, y0 + 6.35, s * (bd + 2.2) / 2, 0, 0, 0, false, pg);
+      for (let k = -(bw / 2 + 0.6); k <= bw / 2 + 0.6; k += 2.0) {await __cfYieldIfDue();
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(0.32, 1.15, 0.32), 0x5e3220, k, y0 + 6.35, s * (bd + 2.2) / 2, 0, 0, 0, false, pg);
         }
       }
-      for (const s of [-1, 1]) {
-        det(BX(bw + 2.8, 0.24, 0.24), 0x8a4a2c, 0, y0 + 6.92, s * (bd + 2.2) / 2, 0, 0, 0, false, pg);
-        det(BX(bw + 2.8, 0.18, 0.18), 0x8a4a2c, 0, y0 + 6.05, s * (bd + 2.2) / 2, 0, 0, 0, false, pg);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(bw + 2.8, 0.24, 0.24), 0x8a4a2c, 0, y0 + 6.92, s * (bd + 2.2) / 2, 0, 0, 0, false, pg);
+        await det(BX(bw + 2.8, 0.18, 0.18), 0x8a4a2c, 0, y0 + 6.05, s * (bd + 2.2) / 2, 0, 0, 0, false, pg);
       }
       // 首层檐角挂一对灯笼（中式夜景的点睛）
       if (L === 0) {
-        for (const sx of [-1, 1]) {
-          det(BX(0.09, 1.7, 0.09), 0x3a2015, sx * (bw / 2 + 1.5), y0 + 4.5, (bd / 2 + 1.6), 0, 0, 0, false, pg);
-          det(BX(0.75, 0.95, 0.75), 0xff5a3c, sx * (bw / 2 + 1.5), y0 + 3.2, (bd / 2 + 1.6), 0, 0, 0, true, pg);
-          det(BX(0.3, 0.14, 0.3), 0xffd24a, sx * (bw / 2 + 1.5), y0 + 2.68, (bd / 2 + 1.6), 0, 0, 0, true, pg);
+        for (const sx of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(0.09, 1.7, 0.09), 0x3a2015, sx * (bw / 2 + 1.5), y0 + 4.5, (bd / 2 + 1.6), 0, 0, 0, false, pg);
+          await det(BX(0.75, 0.95, 0.75), 0xff5a3c, sx * (bw / 2 + 1.5), y0 + 3.2, (bd / 2 + 1.6), 0, 0, 0, true, pg);
+          await det(BX(0.3, 0.14, 0.3), 0xffd24a, sx * (bw / 2 + 1.5), y0 + 2.68, (bd / 2 + 1.6), 0, 0, 0, true, pg);
         }
       }
     }
@@ -34664,7 +34675,7 @@ try {
   // 【fix50·用户要求】鼓楼：依照用户给的真实鼓楼照片（绿琉璃瓦 / 朱红城台 /
 // 中央拱门洞 / 雉堞 / 三层楼阁 / 斗拱 / 蓝底金字匾额 / 翘角脊兽 / 宝顶）。
 // 全部用绝对世界坐标 + det() 细节件（共享材质），所以细节再多也不涨 draw call。
-  function buildDrumTower(px, pz) {
+  async function buildDrumTower(px, pz) {
   try { if (window.__folkAddSpot) window.__folkAddSpot('鼓楼', px, pz, 0xffb0b0, -16); else (window.__folkPending = window.__folkPending || []).push(['鼓楼', px, pz, 0xffb0b0, -16]); } catch (e0) {}
   const RED = 0xa8342a, RED_D = 0x872a22, TILE = 0x2f7a4a, TILE_D = 0x235f39;
   const GOLD = 0xe8c45a, BLUE = 0x17356b, WOOD = 0x8a4a2c, WOOD_D = 0x5e3220;
@@ -34674,7 +34685,7 @@ try {
   // 门楣的碰撞盒带 minY=OPEN_H → 只有人在门楣高度以上才会被挡，走洞里不挡。
   const OPEN_W = 11, OPEN_H = 13;
   const pierW = (baseW - OPEN_W) / 2, pierOff = OPEN_W / 2 + pierW / 2;
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
     LH_BLD.push({ minX: px + sx * pierOff - pierW / 2, maxX: px + sx * pierOff + pierW / 2,
                   minZ: pz + sz * pierOff - pierW / 2, maxZ: pz + sz * pierOff + pierW / 2, minY: 0, top: baseH });
   }
@@ -34687,12 +34698,12 @@ try {
   // 把刚打通的十字门洞重新堵死（用户说的"空气墙"就是这么来的）。
   _detNoCol = true;
   // ---- 四个角墩（朱红城台）----
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    det(BX(pierW, baseH, pierW), RED, px + sx * pierOff, baseH / 2, pz + sz * pierOff);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
+    await det(BX(pierW, baseH, pierW), RED, px + sx * pierOff, baseH / 2, pz + sz * pierOff);
   }
   // ---- 门楣（拱顶以上到城台顶）：南北向、东西向各一条，中间叠成十字券顶 ----
-  det(BX(OPEN_W, baseH - OPEN_H, baseW), RED, px, OPEN_H + (baseH - OPEN_H) / 2, pz);
-  det(BX(baseW, baseH - OPEN_H, OPEN_W), RED, px, OPEN_H + (baseH - OPEN_H) / 2, pz);
+  await det(BX(OPEN_W, baseH - OPEN_H, baseW), RED, px, OPEN_H + (baseH - OPEN_H) / 2, pz);
+  await det(BX(baseW, baseH - OPEN_H, OPEN_W), RED, px, OPEN_H + (baseH - OPEN_H) / 2, pz);
   // ---- 上下线脚（收分感）----
   // 【fix142】下沿线脚原来是一整块 50×50 的红台，直接把十字门洞的地面垫高了 1.4 米，
   // 人一走进去半截身子就陷在里面（用户："鼓楼下面人身体都没过了"）。
@@ -34701,44 +34712,44 @@ try {
     // 【fix153】线脚整体往外挪 0.06m：原来它的内侧面和角墩内侧面**正好共面**，
     // 站在券洞里看就是一条不停闪的"下边一圈"（z-fighting）。挪出去之后内侧面藏进角墩里。
     const cw = (baseW + 2.0 - OPEN_W) / 2, co = OPEN_W / 2 + cw / 2 + 0.06;
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      det(BX(cw, 1.4, cw), RED_D, px + sx * co, 0.7, pz + sz * co);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(cw, 1.4, cw), RED_D, px + sx * co, 0.7, pz + sz * co);
     }
   }
-  det(BX(baseW + 1.4, 1.1, baseW + 1.4), RED_D, px, baseH - 0.55, pz);
+  await det(BX(baseW + 1.4, 1.1, baseW + 1.4), RED_D, px, baseH - 0.55, pz);
   // ---- 四面砖砌拱券（四个方向各一圈，券脚落到地面）----
   const spring = OPEN_H - 3.9, rad = 5.4;
-  for (let q = 0; q < 4; q++) {
+  for (let q = 0; q < 4; q++) {await __cfYieldIfDue();
     const rot = q * Math.PI / 2, nx = Math.sin(rot), nz = Math.cos(rot);
     const fx = px + nx * (baseW / 2 + 0.35), fz = pz + nz * (baseW / 2 + 0.35);
     const tx = Math.cos(rot), tz = -Math.sin(rot);
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 9; i++) {await __cfYieldIfDue();
       const a = Math.PI * (i + 0.5) / 9;
-      det(BX(1.75, 1.75, 1.2), RED_D, fx + tx * (Math.cos(a) * rad), spring + Math.sin(a) * 3.9, fz + tz * (Math.cos(a) * rad));
+      await det(BX(1.75, 1.75, 1.2), RED_D, fx + tx * (Math.cos(a) * rad), spring + Math.sin(a) * 3.9, fz + tz * (Math.cos(a) * rad));
     }
-    for (const s of [-1, 1]) {
-      det(BX(1.6, spring, 1.2), RED_D, fx + tx * s * 6.2, spring / 2, fz + tz * s * 6.2);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(1.6, spring, 1.2), RED_D, fx + tx * s * 6.2, spring / 2, fz + tz * s * 6.2);
     }
   }
   // ---- 门洞地面：青石铺地，走进去脚下是石头的 ----
-  det(BX(OPEN_W, 0.1, baseW + 1.0), 0x8d8a80, px, -0.01, pz);
-  det(BX(baseW + 1.0, 0.1, OPEN_W), 0x8d8a80, px, -0.015, pz);    // ---- 城台顶雉堞（垛口）----
-    for (let k = -(baseW / 2 - 1.4); k <= baseW / 2 - 1.4; k += 3.4) {
-      for (const s of [-1, 1]) {
-        det(BX(2.0, 2.0, 1.3), RED, px + k, baseH + 1.0, pz + s * (baseW / 2 - 0.7));
-        det(BX(1.3, 2.0, 2.0), RED, px + s * (baseW / 2 - 0.7), baseH + 1.0, pz + k);
+  await det(BX(OPEN_W, 0.1, baseW + 1.0), 0x8d8a80, px, -0.01, pz);
+  await det(BX(baseW + 1.0, 0.1, OPEN_W), 0x8d8a80, px, -0.015, pz);    // ---- 城台顶雉堞（垛口）----
+    for (let k = -(baseW / 2 - 1.4); k <= baseW / 2 - 1.4; k += 3.4) {await __cfYieldIfDue();
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(2.0, 2.0, 1.3), RED, px + k, baseH + 1.0, pz + s * (baseW / 2 - 0.7));
+        await det(BX(1.3, 2.0, 2.0), RED, px + s * (baseW / 2 - 0.7), baseH + 1.0, pz + k);
       }
     }
     // ---- 城台四面匾额（蓝底 + 金黄楷体匾文）----
     // 【fix136】用户指定：东「护国安民」/ 南「辅元开化」/ 西「览秀西河」/ 北「保障冀北」
     // q=0 → +Z 面（南）；1 → +X（东）；2 → -Z（北）；3 → -X（西）
     const BIAN = ['辅元开化', '护国安民', '保障冀北', '览秀西河'];
-    for (let q = 0; q < 4; q++) {
+    for (let q = 0; q < 4; q++) {await __cfYieldIfDue();
       const rot = q * Math.PI / 2, ox = Math.sin(rot) * (baseW / 2 + 0.5), oz = Math.cos(rot) * (baseW / 2 + 0.5);
-      det(BX(9.6, 3.4, 0.4), GOLD, px + ox, 15.6, pz + oz, 0, rot, 0);
-      det(BX(9.0, 2.9, 0.42), BLUE, px + ox, 15.6, pz + oz, 0, rot, 0);
-      det(BX(9.6, 0.3, 0.5), GOLD, px + ox, 17.2, pz + oz, 0, rot, 0, true);
-      det(BX(9.6, 0.3, 0.5), GOLD, px + ox, 14.0, pz + oz, 0, rot, 0, true);
+      await det(BX(9.6, 3.4, 0.4), GOLD, px + ox, 15.6, pz + oz, 0, rot, 0);
+      await det(BX(9.0, 2.9, 0.42), BLUE, px + ox, 15.6, pz + oz, 0, rot, 0);
+      await det(BX(9.6, 0.3, 0.5), GOLD, px + ox, 17.2, pz + oz, 0, rot, 0, true);
+      await det(BX(9.6, 0.3, 0.5), GOLD, px + ox, 14.0, pz + oz, 0, rot, 0, true);
       const cv = document.createElement('canvas');
       cv.width = 512; cv.height = 168;
       const c2 = cv.getContext('2d');
@@ -34779,94 +34790,94 @@ try {
       add(board);
     }    // ---- 三层楼阁（逐层收分）----
     let y = baseH + 1.2;
-    for (let L = 0; L < 3; L++) {
+    for (let L = 0; L < 3; L++) {await __cfYieldIfDue();
       const bw = baseW * (1 - L * 0.19), wallH = 7.6 - L * 0.9;
-      det(BX(bw + 6.5, 0.8, bw + 6.5), WOOD_D, px, y + 0.4, pz);                   // 回廊台面
-      det(BX(bw, wallH, bw), L === 0 ? RED : WOOD, px, y + wallH / 2, pz);         // 墙身
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {                        // 四角木柱
-        det(BX(1.0, wallH, 1.0), WOOD_D, px + sx * (bw / 2), y + wallH / 2, pz + sz * (bw / 2));
+      await det(BX(bw + 6.5, 0.8, bw + 6.5), WOOD_D, px, y + 0.4, pz);                   // 回廊台面
+      await det(BX(bw, wallH, bw), L === 0 ? RED : WOOD, px, y + wallH / 2, pz);         // 墙身
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();                        // 四角木柱
+        await det(BX(1.0, wallH, 1.0), WOOD_D, px + sx * (bw / 2), y + wallH / 2, pz + sz * (bw / 2));
       }
-      for (let q = 0; q < 4; q++) {                                                // 四面门窗
+      for (let q = 0; q < 4; q++) {await __cfYieldIfDue();                                                // 四面门窗
         const rot = q * Math.PI / 2, ox = Math.sin(rot) * (bw / 2 + 0.25), oz = Math.cos(rot) * (bw / 2 + 0.25);
-        det(BX(bw * 0.56, wallH * 0.6, 0.5), 0x140f0c, px + ox, y + wallH * 0.46, pz + oz, 0, rot, 0);
-        det(BX(bw * 0.46, wallH * 0.48, 0.35), 0xffd9a0, px + ox * 1.06, y + wallH * 0.46, pz + oz * 1.06, 0, rot, 0, true);
+        await det(BX(bw * 0.56, wallH * 0.6, 0.5), 0x140f0c, px + ox, y + wallH * 0.46, pz + oz, 0, rot, 0);
+        await det(BX(bw * 0.46, wallH * 0.48, 0.35), 0xffd9a0, px + ox * 1.06, y + wallH * 0.46, pz + oz * 1.06, 0, rot, 0, true);
       }
       // 斗拱带（两层，四面）
-      for (let q = 0; q < 4; q++) {
+      for (let q = 0; q < 4; q++) {await __cfYieldIfDue();
         const rot = q * Math.PI / 2;
         const nx = Math.sin(rot), nz = Math.cos(rot), tx = Math.cos(rot), tz = -Math.sin(rot);
-        for (let k = -(bw / 2 - 1.3); k <= bw / 2 - 1.3; k += 1.7) {
+        for (let k = -(bw / 2 - 1.3); k <= bw / 2 - 1.3; k += 1.7) {await __cfYieldIfDue();
           const cx2 = px + nx * (bw / 2) + tx * k, cz2 = pz + nz * (bw / 2) + tz * k;
-          det(BX(0.95, 0.6, 0.95), 0xc0632f, cx2, y + wallH + 0.32, cz2, 0, rot, 0);
-          det(BX(1.4, 0.48, 1.4), 0xd4763c, cx2, y + wallH + 0.66, cz2, 0, rot, 0);
+          await det(BX(0.95, 0.6, 0.95), 0xc0632f, cx2, y + wallH + 0.32, cz2, 0, rot, 0);
+          await det(BX(1.4, 0.48, 1.4), 0xd4763c, cx2, y + wallH + 0.66, cz2, 0, rot, 0);
         }
       }
       // 绿琉璃瓦檐（双层 + 四角翘起 + 脊兽）
       const ew = bw + 10;
-      det(BX(ew, 0.55, ew), TILE_D, px, y + wallH + 0.95, pz);
-      det(BX(ew - 1.2, 0.95, ew - 1.2), TILE, px, y + wallH + 1.5, pz);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      await det(BX(ew, 0.55, ew), TILE_D, px, y + wallH + 0.95, pz);
+      await det(BX(ew - 1.2, 0.95, ew - 1.2), TILE, px, y + wallH + 1.5, pz);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
         const tip = det(BX(3.6, 0.7, 3.6), 0xd4763c, px + sx * ew * 0.42, y + wallH + 2.0, pz + sz * ew * 0.42);
         tip.rotation.set(-sz * 0.52, 0, sx * 0.52);
-        det(BX(1.1, 1.7, 1.1), GOLD, px + sx * ew * 0.47, y + wallH + 2.9, pz + sz * ew * 0.47, 0, 0, 0, true);
+        await det(BX(1.1, 1.7, 1.1), GOLD, px + sx * ew * 0.47, y + wallH + 2.9, pz + sz * ew * 0.47, 0, 0, 0, true);
       }
       // 回廊望柱栏杆
-      for (let k = -(bw + 6) / 2; k <= (bw + 6) / 2; k += 2.5) {
-        for (const s of [-1, 1]) det(BX(0.34, 1.15, 0.34), WOOD_D, px + k, y + 1.35, pz + s * (bw + 6.5) / 2);
+      for (let k = -(bw + 6) / 2; k <= (bw + 6) / 2; k += 2.5) {await __cfYieldIfDue();
+        for (const s of [-1, 1]) await det(BX(0.34, 1.15, 0.34), WOOD_D, px + k, y + 1.35, pz + s * (bw + 6.5) / 2);
       }
-      for (const s of [-1, 1]) {
-        det(BX(bw + 6.5, 0.24, 0.24), WOOD, px, y + 1.95, pz + s * (bw + 6.5) / 2);
-        det(BX(bw + 6.5, 0.18, 0.18), WOOD, px, y + 0.95, pz + s * (bw + 6.5) / 2);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(bw + 6.5, 0.24, 0.24), WOOD, px, y + 1.95, pz + s * (bw + 6.5) / 2);
+        await det(BX(bw + 6.5, 0.18, 0.18), WOOD, px, y + 0.95, pz + s * (bw + 6.5) / 2);
       }
       // 每层正面再挂一块匾额
-      det(BX(bw * 0.5, 2.0, 0.4), BLUE, px, y + wallH - 0.5, pz + (bw / 2 + 0.55));
-      det(BX(bw * 0.55, 0.22, 0.5), GOLD, px, y + wallH + 0.6, pz + (bw / 2 + 0.55), 0, 0, 0, true);
+      await det(BX(bw * 0.5, 2.0, 0.4), BLUE, px, y + wallH - 0.5, pz + (bw / 2 + 0.55));
+      await det(BX(bw * 0.55, 0.22, 0.5), GOLD, px, y + wallH + 0.6, pz + (bw / 2 + 0.55), 0, 0, 0, true);
       y += wallH + 1.7;
     }
     // ---- 顶部：四角攒尖顶 + 双层宝顶 + 屋脊走兽 ----
     const tw = baseW * 0.42;
-    det(BX(tw + 4, 0.9, tw + 4), TILE_D, px, y + 0.45, pz);
-    det(new THREE.ConeGeometry(tw * 0.92, 9.5, 4), TILE, px, y + 5.2, pz, 0, Math.PI / 4, 0);
-    det(new THREE.ConeGeometry(tw * 0.66, 4.6, 4), TILE_D, px, y + 10.4, pz, 0, Math.PI / 4, 0);
-    det(new THREE.SphereGeometry(1.1, 10, 8), GOLD, px, y + 13.4, pz, 0, 0, 0, true);
-    det(BX(0.4, 3.6, 0.4), GOLD, px, y + 15.6, pz, 0, 0, 0, true);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {                    // 四条垂脊上的走兽
-      for (let k = 1; k <= 3; k++) {
-        det(BX(0.8, 1.1, 0.8), GOLD, px + sx * (tw * 0.9 / 2 + k * 1.3), y + 5.2 - k * 1.15, pz + sz * (tw * 0.9 / 2 + k * 1.3), 0, 0, 0, true);
+    await det(BX(tw + 4, 0.9, tw + 4), TILE_D, px, y + 0.45, pz);
+    await det(new THREE.ConeGeometry(tw * 0.92, 9.5, 4), TILE, px, y + 5.2, pz, 0, Math.PI / 4, 0);
+    await det(new THREE.ConeGeometry(tw * 0.66, 4.6, 4), TILE_D, px, y + 10.4, pz, 0, Math.PI / 4, 0);
+    await det(new THREE.SphereGeometry(1.1, 10, 8), GOLD, px, y + 13.4, pz, 0, 0, 0, true);
+    await det(BX(0.4, 3.6, 0.4), GOLD, px, y + 15.6, pz, 0, 0, 0, true);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();                    // 四条垂脊上的走兽
+      for (let k = 1; k <= 3; k++) {await __cfYieldIfDue();
+        await det(BX(0.8, 1.1, 0.8), GOLD, px + sx * (tw * 0.9 / 2 + k * 1.3), y + 5.2 - k * 1.15, pz + sz * (tw * 0.9 / 2 + k * 1.3), 0, 0, 0, true);
       }
     }
     _detNoCol = false;   // 栏杆/石狮恢复自动登记（它们是真实障碍）
     // ---- 台基石栏 + 门前石狮 ----
-    for (let k = -(baseW / 2 + 9); k <= baseW / 2 + 9; k += 3.0) {
-      for (const s of [-1, 1]) {
-        det(BX(0.55, 1.5, 0.55), 0xc8c4b8, px + k, 0.75, pz + s * (baseW / 2 + 9));
-        det(BX(0.55, 1.5, 0.55), 0xc8c4b8, px + s * (baseW / 2 + 9), 0.75, pz + k);
+    for (let k = -(baseW / 2 + 9); k <= baseW / 2 + 9; k += 3.0) {await __cfYieldIfDue();
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.55, 1.5, 0.55), 0xc8c4b8, px + k, 0.75, pz + s * (baseW / 2 + 9));
+        await det(BX(0.55, 1.5, 0.55), 0xc8c4b8, px + s * (baseW / 2 + 9), 0.75, pz + k);
       }
     }
-    for (const s of [-1, 1]) {
-      det(BX(baseW + 19, 0.4, 0.5), 0xc8c4b8, px, 1.45, pz + s * (baseW / 2 + 9));
-      det(BX(0.5, 0.4, baseW + 19), 0xc8c4b8, px + s * (baseW / 2 + 9), 1.45, pz);
-      det(BX(2.4, 1.8, 2.4), 0xb8b4a8, px + s * (baseW / 2 + 5), 0.9, pz + baseW / 2 + 11.5);   // 石狮座
-      det(new THREE.SphereGeometry(1.05, 9, 8), 0xc8c4b8, px + s * (baseW / 2 + 5), 2.4, pz + baseW / 2 + 11.5);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(baseW + 19, 0.4, 0.5), 0xc8c4b8, px, 1.45, pz + s * (baseW / 2 + 9));
+      await det(BX(0.5, 0.4, baseW + 19), 0xc8c4b8, px + s * (baseW / 2 + 9), 1.45, pz);
+      await det(BX(2.4, 1.8, 2.4), 0xb8b4a8, px + s * (baseW / 2 + 5), 0.9, pz + baseW / 2 + 11.5);   // 石狮座
+      await det(new THREE.SphereGeometry(1.05, 9, 8), 0xc8c4b8, px + s * (baseW / 2 + 5), 2.4, pz + baseW / 2 + 11.5);
     }
   }
   // 鼓楼立在古建城的**正中心**（原中心那座殿阁让位，移到西侧）
-  buildDrumTower(LH.ancX0 + 140, ZC);
+  await buildDrumTower(LH.ancX0 + 140, ZC);
 
-  buildPagoda(LH.ancX0 + 58, ZC, 3, 22);
+  await buildPagoda(LH.ancX0 + 58, ZC, 3, 22);
 
-  buildPagoda(LH.ancX0 + 150, Z0 + 150, 3, 22);
-  buildPagoda(LH.ancX0 + 150, Z1 - 150, 3, 22);
-  buildPagoda(LH.ancX0 + 224, ZC - 90, 2, 19);
-  buildPagoda(LH.ancX0 + 224, ZC + 90, 2, 19);
+  await buildPagoda(LH.ancX0 + 150, Z0 + 150, 3, 22);
+  await buildPagoda(LH.ancX0 + 150, Z1 - 150, 3, 22);
+  await buildPagoda(LH.ancX0 + 224, ZC - 90, 2, 19);
+  await buildPagoda(LH.ancX0 + 224, ZC + 90, 2, 19);
   // 六角 / 八角亭
-  function buildPavilion(px, pz, sides, r) {
+  async function buildPavilion(px, pz, sides, r) {
   // 【fix81】亭子也登记
   LH_BLD.push({ minX: px - r * 1.15, maxX: px + r * 1.15, minZ: pz - r * 1.15, maxZ: pz + r * 1.15, minY: 0, top: 8 });
     const pv = new THREE.Group();
     const base = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.2, r + 1.5, 1.1, sides), stoneM);
     base.position.y = 0.55; pv.add(base);
-    for (let k = 0; k < sides; k++) {
+    for (let k = 0; k < sides; k++) {await __cfYieldIfDue();
       const a = k / sides * Math.PI * 2;
       const col = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 4.2, 7), woodD);
       col.position.set(Math.cos(a) * r, 3.2, Math.sin(a) * r); pv.add(col);
@@ -34880,11 +34891,11 @@ try {
     pv.position.set(px, 0, pz); add(pv);
     return pv;
   }
-  buildPavilion(LH.ancX0 + 62, Z0 + 250, 6, 6.5);
-  buildPavilion(LH.ancX0 + 62, Z1 - 250, 8, 7.2);
-  buildPavilion(LH.ancX0 + 128, ZC + 250, 6, 6.0);
+  await buildPavilion(LH.ancX0 + 62, Z0 + 250, 6, 6.5);
+  await buildPavilion(LH.ancX0 + 62, Z1 - 250, 8, 7.2);
+  await buildPavilion(LH.ancX0 + 128, ZC + 250, 6, 6.0);
   // 曲廊（沿河）
-  for (let z = ZC - 150; z < ZC + 150; z += 12) {
+  for (let z = ZC - 150; z < ZC + 150; z += 12) {await __cfYieldIfDue();
     const col = new THREE.Mesh(new THREE.BoxGeometry(0.6, 4.0, 0.6), woodD);
     col.position.set(LH.ancX0 + 34, 2.0, z); add(col);
   }
@@ -34896,7 +34907,7 @@ try {
   const trunkM = new THREE.MeshLambertMaterial({ color: 0x6b4a33 });
   const leafM = new THREE.MeshLambertMaterial({ color: 0x4f8a3c });
   const pineM = new THREE.MeshLambertMaterial({ color: 0x2f6b45 });
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 46; i++) {await __cfYieldIfDue();
     const px = LH.ancX0 + 30 + Math.random() * (LH.ancX1 - LH.ancX0 - 60);
     const pz = Z0 + 40 + Math.random() * (ZLEN - 80);
     const gy = 0.06;
@@ -34910,16 +34921,16 @@ try {
       cr.scale.set(1, 0.72, 1); cr.position.set(px, gy + 4.4, pz); add(cr);
     }
   }
-  for (let i = 0; i < 12; i++) {                          // 假山：几块斜置方石
+  for (let i = 0; i < 12; i++) {await __cfYieldIfDue();                          // 假山：几块斜置方石
     const px = LH.ancX0 + 40 + Math.random() * 220, pz = Z0 + 60 + Math.random() * (ZLEN - 120);
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 4; k++) {await __cfYieldIfDue();
       const rk = new THREE.Mesh(new THREE.BoxGeometry(2 + Math.random() * 3, 2 + Math.random() * 3.5, 2 + Math.random() * 3), jadeM);
       rk.position.set(px + (Math.random() - 0.5) * 4, 1 + Math.random() * 1.6, pz + (Math.random() - 0.5) * 4);
       rk.rotation.set(Math.random() * 0.4, Math.random() * 3, Math.random() * 0.4); add(rk);
     }
   }
   // ---------- 5) 过河石桥（避开跑道延长线，走 z = ZC±220）----------
-  function buildStoneBridge(bz) {
+  async function buildStoneBridge(bz) {
     const bg = new THREE.Group();
     const span = rwW + 26;
     // 【fix90】用户："这个新城市的桥梁是虚体的，这个灰色的，你把它弄成实体的、可以在上面走，
@@ -34928,14 +34939,14 @@ try {
     const marbleA = new THREE.MeshLambertMaterial({ color: 0xd9d1c0 });   // 桥身主体：汉白玉（【fix93】按用户要求稍微加深）
     const marbleB = new THREE.MeshLambertMaterial({ color: 0xc2b8a4 });   // 栏杆 / 台阶：略深，压出轮廓
     const marbleC = new THREE.MeshLambertMaterial({ color: 0xe8e0d0 });   // 望柱 / 石狮：最亮，做点缀
-    for (let i = 0; i < 7; i++) {                         // 拱券式桥面
+    for (let i = 0; i < 7; i++) {await __cfYieldIfDue();                         // 拱券式桥面
       const seg = new THREE.Mesh(new THREE.BoxGeometry(span / 7 + 0.4, 0.8, 16), marbleA);
       const u = (i + 0.5) / 7 - 0.5;
       seg.position.set(u * span, 1.2 + Math.cos(u * Math.PI) * 1.7, 0);
       bg.add(seg);
     }
-    for (const s of [-1, 1]) {                            // 石栏杆 + 望柱
-      for (let i = 0; i <= 12; i++) {
+    for (const s of [-1, 1]) {await __cfYieldIfDue();                            // 石栏杆 + 望柱
+      for (let i = 0; i <= 12; i++) {await __cfYieldIfDue();
         const u = i / 12 - 0.5;
         const p = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.5, 0.55), marbleC);
         p.position.set(u * span, 2.9 + Math.cos(u * Math.PI) * 1.7, s * 7.6); bg.add(p);
@@ -34944,15 +34955,15 @@ try {
       rail.position.set(0, 3.5 + 0.4, s * 7.6); bg.add(rail);
     }
     // 【fix90】两端三级踏跺：原来桥面两端是 1.2m 的坎，上下桥很别扭
-    for (const s of [-1, 1]) {
-      for (let k = 0; k < 3; k++) {
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      for (let k = 0; k < 3; k++) {await __cfYieldIfDue();
         const st = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.36, 16), marbleB);
         st.position.set(s * (span / 2 + 2.2), 1.02 - k * 0.34, 0);
         bg.add(st);
       }
     }
     // 桥头一对石狮（简化为方座 + 圆身）
-    for (const s of [-1, 1]) {
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
       const base = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.4, 2.0), marbleC);
       base.position.set(s * (span / 2 + 3), 0.9, 8.6); bg.add(base);
       const lion = new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 8), marbleC);
@@ -34966,8 +34977,8 @@ try {
     LH_BRIDGES.push({ x: rwC, z: bz, halfX: span / 2 + 1, span: span });
     return bg;
   }
-  buildStoneBridge(ZC - 220);
-  buildStoneBridge(ZC + 220);
+  await buildStoneBridge(ZC - 220);
+  await buildStoneBridge(ZC + 220);
 
   // ==================== 【fix105·第一批】古建城扩建 ====================
   // 参考用户提供的照片：山西传统院落 / 六角木柱井亭 / 应县木塔式楼阁。
@@ -34975,129 +34986,129 @@ try {
   const CY_BRICK = 0x8f887c, CY_TILE = 0x565b61, CY_BEAM = 0x7c4c2c, CY_PAVE = 0x6f6b63, CY_RED = 0x8a2f2a;
 
   // ---- ① 六角井亭（石台基 + 六根木柱 + 攒尖瓦顶 + 宝顶 + 一对红灯笼）----
-  function buildWell(cx, cz, r) {
-    det(new THREE.CylinderGeometry(r * 1.2, r * 1.26, 0.55, 6), 0xbdb6a6, cx, 0.27, cz);
-    det(new THREE.CylinderGeometry(r * 0.42, r * 0.42, 0.14, 12), 0x3a3f45, cx, 0.62, cz);
-    for (let i = 0; i < 6; i++) {
+  async function buildWell(cx, cz, r) {
+    await det(new THREE.CylinderGeometry(r * 1.2, r * 1.26, 0.55, 6), 0xbdb6a6, cx, 0.27, cz);
+    await det(new THREE.CylinderGeometry(r * 0.42, r * 0.42, 0.14, 12), 0x3a3f45, cx, 0.62, cz);
+    for (let i = 0; i < 6; i++) {await __cfYieldIfDue();
       const a = i * Math.PI / 3;
-      det(new THREE.CylinderGeometry(0.24, 0.26, 3.6, 8), CY_BEAM, cx + Math.cos(a) * r, 2.35, cz + Math.sin(a) * r);
+      await det(new THREE.CylinderGeometry(0.24, 0.26, 3.6, 8), CY_BEAM, cx + Math.cos(a) * r, 2.35, cz + Math.sin(a) * r);
     }
-    det(new THREE.ConeGeometry(r * 1.75, 1.7, 6), CY_TILE, cx, 4.85, cz);
-    det(new THREE.SphereGeometry(0.34, 10, 8), 0xc8a24a, cx, 5.9, cz, 0, 0, 0, true);
-    for (const s of [-1, 1]) det(BX(1.5, 1.3, 0.26), CY_RED, cx + s * r * 0.6, 3.2, cz + r * 0.6);
+    await det(new THREE.ConeGeometry(r * 1.75, 1.7, 6), CY_TILE, cx, 4.85, cz);
+    await det(new THREE.SphereGeometry(0.34, 10, 8), 0xc8a24a, cx, 5.9, cz, 0, 0, 0, true);
+    for (const s of [-1, 1]) await det(BX(1.5, 1.3, 0.26), CY_RED, cx + s * r * 0.6, 3.2, cz + r * 0.6);
     LH_BLD.push({ minX: cx - r * 1.26, maxX: cx + r * 1.26, minZ: cz - r * 1.26, maxZ: cz + r * 1.26, minY: 0, top: 5.2 });
   }
 
   // ---- ② 传统院落（四合院：高院墙 + 门楼 + 两层正房 + 两厢 + 院内青砖）----
-  function buildCourt(cx, cz, W, D) {
+  async function buildCourt(cx, cz, W, D) {
     const WH = 3.6;
-    for (const s of [-1, 1]) {                                   // 东西院墙
-      det(BX(0.8, WH, D), CY_BRICK, cx + s * W / 2, WH / 2, cz);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();                                   // 东西院墙
+      await det(BX(0.8, WH, D), CY_BRICK, cx + s * W / 2, WH / 2, cz);
       LH_BLD.push({ minX: cx + s * W / 2 - 0.5, maxX: cx + s * W / 2 + 0.5, minZ: cz - D / 2, maxZ: cz + D / 2, minY: 0, top: WH });
     }
-    for (const s of [-1, 1]) {                                   // 南北院墙（南面中间留门洞出入）
-      det(BX(W / 2 - 2.2, WH, 0.8), CY_BRICK, cx + s * (W / 4 + 1.1), WH / 2, cz + s * D / 2);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();                                   // 南北院墙（南面中间留门洞出入）
+      await det(BX(W / 2 - 2.2, WH, 0.8), CY_BRICK, cx + s * (W / 4 + 1.1), WH / 2, cz + s * D / 2);
       LH_BLD.push({ minX: cx + s * (W / 4 + 1.1) - (W / 4 - 1.1), maxX: cx + s * (W / 4 + 1.1) + (W / 4 - 1.1), minZ: cz + s * D / 2 - 0.5, maxZ: cz + s * D / 2 + 0.5, minY: 0, top: WH });
     }
-    det(BX(4.6, 5.0, 1.3), CY_BEAM, cx, 2.5, cz - D / 2);        // 门楼
-    det(BX(5.8, 0.55, 2.4), CY_TILE, cx, 5.35, cz - D / 2);
-    det(BX(W * 0.58, 7.4, 7.5), CY_BRICK, cx, 3.7, cz + D / 2 - 4.2);   // 正房（两层）
-    det(BX(W * 0.63, 0.55, 8.7), CY_TILE, cx, 7.65, cz + D / 2 - 4.2);
-    for (const s of [-1, 1]) {                                   // 两厢
-      det(BX(6.2, 4.6, D * 0.46), CY_BRICK, cx + s * (W / 2 - 3.7), 2.3, cz);
-      det(BX(7.3, 0.5, D * 0.5), CY_TILE, cx + s * (W / 2 - 3.7), 4.85, cz);
+    await det(BX(4.6, 5.0, 1.3), CY_BEAM, cx, 2.5, cz - D / 2);        // 门楼
+    await det(BX(5.8, 0.55, 2.4), CY_TILE, cx, 5.35, cz - D / 2);
+    await det(BX(W * 0.58, 7.4, 7.5), CY_BRICK, cx, 3.7, cz + D / 2 - 4.2);   // 正房（两层）
+    await det(BX(W * 0.63, 0.55, 8.7), CY_TILE, cx, 7.65, cz + D / 2 - 4.2);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();                                   // 两厢
+      await det(BX(6.2, 4.6, D * 0.46), CY_BRICK, cx + s * (W / 2 - 3.7), 2.3, cz);
+      await det(BX(7.3, 0.5, D * 0.5), CY_TILE, cx + s * (W / 2 - 3.7), 4.85, cz);
     }
-    det(BX(W - 3, 0.1, D - 3), CY_PAVE, cx, 0.09, cz);           // 院内青砖铺装
+    await det(BX(W - 3, 0.1, D - 3), CY_PAVE, cx, 0.09, cz);           // 院内青砖铺装
     LH_BLD.push({ minX: cx - W * 0.30, maxX: cx + W * 0.30, minZ: cz + D / 2 - 8, maxZ: cz + D / 2, minY: 0, top: 7.4 });
     for (const s of [-1, 1]) LH_BLD.push({ minX: cx + s * (W / 2 - 3.7) - 3.2, maxX: cx + s * (W / 2 - 3.7) + 3.2, minZ: cz - D * 0.24, maxZ: cz + D * 0.24, minY: 0, top: 4.6 });
   }
 
   // ---- ③ 楼阁式木塔（应县木塔风格：五层逐层收分、每层出檐 + 平座栏杆、塔刹）----
-function buildWoodPagoda(cx, cz, B) {
+async function buildWoodPagoda(cx, cz, B) {
   // 【fix220】应县木塔重做：石台基三层 + 柱网 + 斗拱 + 平座栏杆 + 四面坡出檐带起翘 + 匾额 + 塔刹
   const LV = 5;
   const beamM = CY_BEAM, tileM = CY_TILE;
   // ---- 台基：三层收分 + 一圈石栏杆 ----
-  det(new THREE.CylinderGeometry(B * 1.30, B * 1.42, 2.2, 8), 0xb8b2a4, cx, 1.1, cz);
-  det(new THREE.CylinderGeometry(B * 1.20, B * 1.26, 0.55, 8), 0xc6c0b2, cx, 2.45, cz);
-  for (let k = 0; k < 36; k++) {
+  await det(new THREE.CylinderGeometry(B * 1.30, B * 1.42, 2.2, 8), 0xb8b2a4, cx, 1.1, cz);
+  await det(new THREE.CylinderGeometry(B * 1.20, B * 1.26, 0.55, 8), 0xc6c0b2, cx, 2.45, cz);
+  for (let k = 0; k < 36; k++) {await __cfYieldIfDue();
     const a = k / 36 * Math.PI * 2, rr = B * 1.24;
-    det(BX(0.26, 1.05, 0.26), 0xdcd6c8, cx + Math.cos(a) * rr, 3.25, cz + Math.sin(a) * rr);
-    det(new THREE.SphereGeometry(0.19, 7, 5), 0xdcd6c8, cx + Math.cos(a) * rr, 3.85, cz + Math.sin(a) * rr);
+    await det(BX(0.26, 1.05, 0.26), 0xdcd6c8, cx + Math.cos(a) * rr, 3.25, cz + Math.sin(a) * rr);
+    await det(new THREE.SphereGeometry(0.19, 7, 5), 0xdcd6c8, cx + Math.cos(a) * rr, 3.85, cz + Math.sin(a) * rr);
   }
   let y = 2.75;
   const tops = [];
-  for (let L2 = 0; L2 < LV; L2++) {
+  for (let L2 = 0; L2 < LV; L2++) {await __cfYieldIfDue();
     const bw = B * (1 - L2 * 0.085), hh = 5.8 - L2 * 0.36;
-    det(BX(bw, hh, bw), beamM, cx, y + hh / 2, cz);                        // 塔身
+    await det(BX(bw, hh, bw), beamM, cx, y + hh / 2, cz);                        // 塔身
     // 柱网：四角 + 每面中间立柱
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      det(BX(0.62, hh, 0.62), 0x59371f, cx + sx * bw * 0.455, y + hh / 2, cz + sz * bw * 0.455);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(0.62, hh, 0.62), 0x59371f, cx + sx * bw * 0.455, y + hh / 2, cz + sz * bw * 0.455);
     }
-    for (const s2 of [-1, 1]) {
-      det(BX(0.5, hh, 0.5), 0x59371f, cx, y + hh / 2, cz + s2 * bw * 0.455);
-      det(BX(0.5, hh, 0.5), 0x59371f, cx + s2 * bw * 0.455, y + hh / 2, cz);
+    for (const s2 of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(0.5, hh, 0.5), 0x59371f, cx, y + hh / 2, cz + s2 * bw * 0.455);
+      await det(BX(0.5, hh, 0.5), 0x59371f, cx + s2 * bw * 0.455, y + hh / 2, cz);
     }
     const by = y + hh;
     // ---- 斗拱：每面 5 组，两层出跳 ----
-    for (let sd = 0; sd < 4; sd++) {
+    for (let sd = 0; sd < 4; sd++) {await __cfYieldIfDue();
       const ang = sd * Math.PI / 2;
-      for (let k = -2; k <= 2; k++) {
+      for (let k = -2; k <= 2; k++) {await __cfYieldIfDue();
         const off = k * bw * 0.185;
         const bx2 = cx + Math.cos(ang) * bw * 0.53 - Math.sin(ang) * off;
         const bz2 = cz + Math.sin(ang) * bw * 0.53 + Math.cos(ang) * off;
-        det(BX(1.55, 0.52, 0.95), 0x7a3f22, bx2, by + 0.28, bz2, 0, ang, 0);
-        det(BX(2.25, 0.34, 1.25), 0x8f4c28, bx2, by + 0.64, bz2, 0, ang, 0);
-        det(BX(0.75, 0.5, 0.75), 0x9a552e, bx2, by + 0.5, bz2, 0, ang, 0);
+        await det(BX(1.55, 0.52, 0.95), 0x7a3f22, bx2, by + 0.28, bz2, 0, ang, 0);
+        await det(BX(2.25, 0.34, 1.25), 0x8f4c28, bx2, by + 0.64, bz2, 0, ang, 0);
+        await det(BX(0.75, 0.5, 0.75), 0x9a552e, bx2, by + 0.5, bz2, 0, ang, 0);
       }
     }
     // ---- 平座（楼板出挑）+ 栏杆 ----
     const pw = bw * 1.40;
-    det(BX(pw, 0.4, pw), 0x633f24, cx, by + 0.95, cz);
-    for (const s3 of [-1, 1]) {
-      det(BX(pw, 0.17, 0.22), 0x8d5c35, cx, by + 1.78, cz + s3 * pw * 0.475);
-      det(BX(0.22, 0.17, pw), 0x8d5c35, cx + s3 * pw * 0.475, by + 1.78, cz);
-      for (let k = -4; k <= 4; k++) {
-        det(BX(0.13, 0.85, 0.13), 0x8d5c35, cx + k * pw * 0.105, by + 1.36, cz + s3 * pw * 0.475);
-        det(BX(0.13, 0.85, 0.13), 0x8d5c35, cx + s3 * pw * 0.475, by + 1.36, cz + k * pw * 0.105);
+    await det(BX(pw, 0.4, pw), 0x633f24, cx, by + 0.95, cz);
+    for (const s3 of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(pw, 0.17, 0.22), 0x8d5c35, cx, by + 1.78, cz + s3 * pw * 0.475);
+      await det(BX(0.22, 0.17, pw), 0x8d5c35, cx + s3 * pw * 0.475, by + 1.78, cz);
+      for (let k = -4; k <= 4; k++) {await __cfYieldIfDue();
+        await det(BX(0.13, 0.85, 0.13), 0x8d5c35, cx + k * pw * 0.105, by + 1.36, cz + s3 * pw * 0.475);
+        await det(BX(0.13, 0.85, 0.13), 0x8d5c35, cx + s3 * pw * 0.475, by + 1.36, cz + k * pw * 0.105);
       }
     }
     // ---- 屋檐：四面坡 + 四角起翘 ----
     const rw = bw * 1.34, rh = 1.75;
-    det(new THREE.ConeGeometry(rw * 1.08, rh, 4), 0x39443d, cx, by + 1.95 + rh / 2, cz, 0, Math.PI / 4);   // 【fix220】屋面改成青灰筒瓦色，不再是翠绿
-    det(new THREE.ConeGeometry(rw * 0.92, 0.55, 4), 0x1f2a33, cx, by + 1.95 + rh + 0.12, cz, 0, Math.PI / 4);   // 屋脊压顶
-    for (let sd2 = 0; sd2 < 4; sd2++) {
+    await det(new THREE.ConeGeometry(rw * 1.08, rh, 4), 0x39443d, cx, by + 1.95 + rh / 2, cz, 0, Math.PI / 4);   // 【fix220】屋面改成青灰筒瓦色，不再是翠绿
+    await det(new THREE.ConeGeometry(rw * 0.92, 0.55, 4), 0x1f2a33, cx, by + 1.95 + rh + 0.12, cz, 0, Math.PI / 4);   // 屋脊压顶
+    for (let sd2 = 0; sd2 < 4; sd2++) {await __cfYieldIfDue();
       const a2 = sd2 * Math.PI / 2 + Math.PI / 4;
       const ex2 = cx + Math.cos(a2) * rw * 0.84, ez2 = cz + Math.sin(a2) * rw * 0.84;
-      det(BX(2.8, 0.26, 0.55), 0x2f3b46, ex2, by + 2.75, ez2, 0, -a2, -0.55);      // 起翘的飞檐角
-      det(new THREE.SphereGeometry(0.3, 7, 5), 0xc8a24a, ex2, by + 3.12, ez2);     // 角铃
+      await det(BX(2.8, 0.26, 0.55), 0x2f3b46, ex2, by + 2.75, ez2, 0, -a2, -0.55);      // 起翘的飞檐角
+      await det(new THREE.SphereGeometry(0.3, 7, 5), 0xc8a24a, ex2, by + 3.12, ez2);     // 角铃
     }
     // 每层挂 4 盏灯笼（发光）
-    for (let sd3 = 0; sd3 < 4; sd3++) {
+    for (let sd3 = 0; sd3 < 4; sd3++) {await __cfYieldIfDue();
       const a3 = sd3 * Math.PI / 2;
-      det(new THREE.SphereGeometry(0.34, 8, 6), 0xffd08a, cx + Math.cos(a3) * bw * 0.62, by + 2.15, cz + Math.sin(a3) * bw * 0.62, 0, 0, 0, true);
+      await det(new THREE.SphereGeometry(0.34, 8, 6), 0xffd08a, cx + Math.cos(a3) * bw * 0.62, by + 2.15, cz + Math.sin(a3) * bw * 0.62, 0, 0, 0, true);
     }
     tops.push({ y: by, bw: bw });
     y = by + 3.5;
   }
   // ---- 匾额：最高层正面（南侧）----
   const tlv = tops[tops.length - 1];
-  det(BX(tlv.bw * 0.56, 1.9, 0.26), 0x2b1a10, cx, tlv.y - 1.5, cz - tlv.bw * 0.56);
-  det(BX(tlv.bw * 0.48, 1.5, 0.1), 0xf0cf78, cx, tlv.y - 1.5, cz - tlv.bw * 0.60, 0, 0, 0, true);
-  det(BX(tlv.bw * 0.56, 0.22, 0.3), 0xc8a24a, cx, tlv.y - 0.5, cz - tlv.bw * 0.56);
-  det(BX(tlv.bw * 0.56, 0.22, 0.3), 0xc8a24a, cx, tlv.y - 2.5, cz - tlv.bw * 0.56);
+  await det(BX(tlv.bw * 0.56, 1.9, 0.26), 0x2b1a10, cx, tlv.y - 1.5, cz - tlv.bw * 0.56);
+  await det(BX(tlv.bw * 0.48, 1.5, 0.1), 0xf0cf78, cx, tlv.y - 1.5, cz - tlv.bw * 0.60, 0, 0, 0, true);
+  await det(BX(tlv.bw * 0.56, 0.22, 0.3), 0xc8a24a, cx, tlv.y - 0.5, cz - tlv.bw * 0.56);
+  await det(BX(tlv.bw * 0.56, 0.22, 0.3), 0xc8a24a, cx, tlv.y - 2.5, cz - tlv.bw * 0.56);
   // ---- 塔刹：覆钵 + 相轮 + 宝珠 + 铁链 ----
   const ty = y;
-  det(new THREE.CylinderGeometry(B * 0.30, B * 0.42, 1.2, 10), 0x8f8a7c, cx, ty + 0.6, cz);
-  det(new THREE.SphereGeometry(B * 0.28, 12, 9), 0xc8a24a, cx, ty + 1.5, cz);
-  for (let k = 0; k < 4; k++) {
-    det(new THREE.TorusGeometry(B * (0.26 - k * 0.045), 0.13, 6, 16), 0xd8b45c, cx, ty + 2.2 + k * 0.55, cz, Math.PI / 2);
+  await det(new THREE.CylinderGeometry(B * 0.30, B * 0.42, 1.2, 10), 0x8f8a7c, cx, ty + 0.6, cz);
+  await det(new THREE.SphereGeometry(B * 0.28, 12, 9), 0xc8a24a, cx, ty + 1.5, cz);
+  for (let k = 0; k < 4; k++) {await __cfYieldIfDue();
+    await det(new THREE.TorusGeometry(B * (0.26 - k * 0.045), 0.13, 6, 16), 0xd8b45c, cx, ty + 2.2 + k * 0.55, cz, Math.PI / 2);
   }
-  det(new THREE.ConeGeometry(B * 0.14, 2.2, 8), 0xd8b45c, cx, ty + 4.6, cz);
-  det(new THREE.SphereGeometry(B * 0.13, 10, 8), 0xffe08a, cx, ty + 5.9, cz, 0, 0, 0, true);
-  for (let k = 0; k < 8; k++) {
+  await det(new THREE.ConeGeometry(B * 0.14, 2.2, 8), 0xd8b45c, cx, ty + 4.6, cz);
+  await det(new THREE.SphereGeometry(B * 0.13, 10, 8), 0xffe08a, cx, ty + 5.9, cz, 0, 0, 0, true);
+  for (let k = 0; k < 8; k++) {await __cfYieldIfDue();
     const a4 = k / 8 * Math.PI * 2;
-    det(BX(0.09, 0.09, B * 1.05), 0x9a8f7a, cx + Math.cos(a4) * B * 0.52, ty + 1.9, cz + Math.sin(a4) * B * 0.52, 0, -a4, -0.42);
+    await det(BX(0.09, 0.09, B * 1.05), 0x9a8f7a, cx + Math.cos(a4) * B * 0.52, ty + 1.9, cz + Math.sin(a4) * B * 0.52, 0, -a4, -0.42);
   }
   // 【fix266】应县木塔（buildWoodPagoda）从来没登记过资料点，所以这座塔前一根光柱都没有。
 // 台基半径约 B*1.4，光柱放在 B*1.55+3 的外圈，东南西北各一根，走哪边都能碰到。
@@ -35124,7 +35135,7 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
   // 两侧：东西长庑(六房，连续廊柱)、吏廨、税课局、土地祠、广福仓、预储仓、库楼、仕贤馆、
   //       判官宅、申明亭、乐亭；院内：石板甬道、青砖铺地、花坛松竹、石灯、红灯笼、大鼓。
   // 匾额全部用 canvas 生成汉字贴图（荷芷署/亲民堂/退思堂/正大光明/古荷名郡/霍州…）。
-  (function buildYamen(DET) {
+  await (async function buildYamen(DET) {
     const AX = 2025, X0 = 1886, X1 = 2164, ZS = -140, ZN = -830;
     const WALL_H = 9.2;
     const BASE = 2.6;                      // 整个荷芷署坐落在 2.6m 高的台基上
@@ -35138,7 +35149,7 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
     };
 
     // ---------- 贴图 ----------
-    function mkTex(px, draw, rx, ry) {
+    async function mkTex(px, draw, rx, ry) {
       const cv = document.createElement('canvas');
       cv.width = px; cv.height = px;
       draw(cv.getContext('2d'), px);
@@ -35191,21 +35202,21 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
     M_PAVE.polygonOffset = true; M_PAVE.polygonOffsetFactor = -2; M_PAVE.polygonOffsetUnits = -6;
     M_SLAB.polygonOffset = true; M_SLAB.polygonOffsetFactor = -4; M_SLAB.polygonOffsetUnits = -12;
 
-    function plane(w, d, x, z, y, mat) {
+    async function plane(w, d, x, z, y, mat) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
       m.rotation.x = -Math.PI / 2;
       m.position.set(x, y + BASE, z);
       g.add(m);
       return m;
     }
-    function slabBox(w, d, x, z, y) {
+    async function slabBox(w, d, x, z, y) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.18, d), M_SLAB);
       m.position.set(x, y + BASE, z);
       g.add(m);
       return m;
     }
     // 砖墙（带砖缝贴图，登记碰撞）
-    function brickBox(w, h, d, x, y, z, noCol) {
+    async function brickBox(w, h, d, x, y, z, noCol) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M_BRICK);
       m.position.set(x, y + BASE, z);
       g.add(m);
@@ -35213,7 +35224,7 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       return m;
     }
     // 匾额（真汉字）
-    function plaqueTex(txt, bg, fg) {
+    async function plaqueTex(txt, bg, fg) {
       const _n = String(txt).length;
       const _W = _n <= 3 ? 512 : (_n <= 5 ? 768 : 1024), _H = 256;
       const cv = document.createElement('canvas');
@@ -35226,14 +35237,14 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       let _fs = 150;
       const _font = function () { return 'bold ' + _fs + 'px "Microsoft YaHei", SimHei, "Noto Sans SC", sans-serif'; };
       c.font = _font();
-      while (_fs > 24 && c.measureText(txt).width > _W - 90) { _fs -= 4; c.font = _font(); }
+      while (_fs > 24 && c.measureText(txt).width > _W - 90) {await __cfYieldIfDue(); _fs -= 4; c.font = _font(); }
       c.fillText(txt, _W / 2, _H / 2 + 4);
       const tx = new THREE.CanvasTexture(cv);
       tx.maxFilter = THREE.LinearFilter;
       return tx;
     }
     // 平面匾（挂在额枋外侧）
-    function plaque(txt, x, y, z, w, h, bg, fg, ry) {
+    async function plaque(txt, x, y, z, w, h, bg, fg, ry) {
       const tx = plaqueTex(txt, bg, fg);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tx, transparent: false }));
       m.position.set(x, y + BASE, z);
@@ -35242,7 +35253,7 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       return m;
     }
     // 【fix307】立体匾：整块就是一个盒子，正面贴字，不会再有"框把字挡住"
-    function plaque3d(txt, x, y, z, w, h, bg, fg, ry) {
+    async function plaque3d(txt, x, y, z, w, h, bg, fg, ry) {
       const tx = plaqueTex(txt, bg, fg);
       const side = new THREE.MeshLambertMaterial({ color: 0x2a1c14 });
       const front = new THREE.MeshBasicMaterial({ map: tx });
@@ -35254,129 +35265,129 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
     }
 
     // ---------- 瓦顶（瓦垄分条 + 正脊 + 龙吻 + 起翘） ----------
-    function roof(cx, cz, w, d, y, a, b, st) {
+    async function roof(cx, cz, w, d, y, a, b, st) {
       const ow = w + 3.0, od = d + 3.0, sl = 0.48, sh = od * 0.31;
       const cols = Math.max(7, Math.min(44, Math.round(ow / 1.7)));
       const cw = ow / cols;
       // 瓦垄：一垄一垄的筒瓦 + 板瓦，两坡对称
-      for (let i = 0; i < cols; i++) {
+      for (let i = 0; i < cols; i++) {await __cfYieldIfDue();
         const px = cx - ow / 2 + cw * (i + 0.5);
         const col = (i % 2) ? (a || CY_TILE) : (b || 0x49505a);
-        for (const s of [-1, 1]) {
-          det(BX(cw, 0.40, od * 0.58), col, px, y + sh * 0.50, cz + s * od * 0.245, s * sl, 0, 0);
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(cw, 0.40, od * 0.58), col, px, y + sh * 0.50, cz + s * od * 0.245, s * sl, 0, 0);
           // 垄背的一道细脊（筒瓦凸起）
-          det(BX(cw * 0.26, 0.16, od * 0.58), 0x555c64, px, y + sh * 0.50 + 0.24, cz + s * od * 0.245, s * sl, 0, 0);
+          await det(BX(cw * 0.26, 0.16, od * 0.58), 0x555c64, px, y + sh * 0.50 + 0.24, cz + s * od * 0.245, s * sl, 0, 0);
         }
       }
       // 檐口：滴水 + 圆形瓦当
       const nw = Math.max(6, Math.min(40, Math.round(ow / 2.4)));
-      for (let i = 0; i < nw; i++) {
+      for (let i = 0; i < nw; i++) {await __cfYieldIfDue();
         const px = cx - ow / 2 + (i + 0.5) * ow / nw;
-        for (const s of [-1, 1]) det(new THREE.CylinderGeometry(0.28, 0.28, 0.30, 8), 0x4b5158, px, y - 0.16, cz + s * (od * 0.487), Math.PI / 2, 0, 0);
+        for (const s of [-1, 1]) await det(new THREE.CylinderGeometry(0.28, 0.28, 0.30, 8), 0x4b5158, px, y - 0.16, cz + s * (od * 0.487), Math.PI / 2, 0, 0);
       }
-      for (const s of [-1, 1]) det(BX(ow, 0.30, 0.75), 0x3b4148, cx, y - 0.05, cz + s * od * 0.475);
+      for (const s of [-1, 1]) await det(BX(ow, 0.30, 0.75), 0x3b4148, cx, y - 0.05, cz + s * od * 0.475);
       // 正脊 + 两道垂脊 + 脊兽 + 宝顶
-      det(BX(ow * 1.01, 0.62, 1.05), 0x453e34, cx, y + sh + 0.08, cz);
-      det(BX(ow * 0.995, 0.22, 0.62), 0x555c64, cx, y + sh + 0.44, cz);
-      for (const sx of [-1, 1]) {
-        det(BX(0.95, 0.95, 1.15), 0x453e34, cx + sx * ow * 0.505, y + sh * 0.58, cz, 0, 0, sx * 0.38);
+      await det(BX(ow * 1.01, 0.62, 1.05), 0x453e34, cx, y + sh + 0.08, cz);
+      await det(BX(ow * 0.995, 0.22, 0.62), 0x555c64, cx, y + sh + 0.44, cz);
+      for (const sx of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.95, 0.95, 1.15), 0x453e34, cx + sx * ow * 0.505, y + sh * 0.58, cz, 0, 0, sx * 0.38);
         for (let b2 = 0; b2 < 3; b2++)
-          det(BX(0.55, 0.30 + b2 * 0.10, 0.55), 0x5a6270, cx + sx * (ow * 0.44 - b2 * 1.15), y + sh + 0.55 + b2 * 0.12, cz);
-        det(new THREE.SphereGeometry(0.30, 8, 6), 0x7a8492, cx + sx * (ow * 0.505 + 0.2), y + sh + 0.30, cz);
+          await det(BX(0.55, 0.30 + b2 * 0.10, 0.55), 0x5a6270, cx + sx * (ow * 0.44 - b2 * 1.15), y + sh + 0.55 + b2 * 0.12, cz);
+        await det(new THREE.SphereGeometry(0.30, 8, 6), 0x7a8492, cx + sx * (ow * 0.505 + 0.2), y + sh + 0.30, cz);
       }
       // 四角垂脊（戗脊）
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        det(BX(1.05, 0.34, od * 0.46), 0x3b4148, cx + sx * ow * 0.435, y + sh * 0.42, cz + sz * od * 0.30, sz * sl * 0.95, 0, sx * 0.34);
-        det(BX(2.1, 0.34, 0.8), a || CY_TILE, cx + sx * ow * 0.40, y + sh * 0.45, cz + sz * od * 0.40, sz * sl * 0.9, 0, sx * 0.32);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(1.05, 0.34, od * 0.46), 0x3b4148, cx + sx * ow * 0.435, y + sh * 0.42, cz + sz * od * 0.30, sz * sl * 0.95, 0, sx * 0.34);
+        await det(BX(2.1, 0.34, 0.8), a || CY_TILE, cx + sx * ow * 0.40, y + sh * 0.45, cz + sz * od * 0.40, sz * sl * 0.9, 0, sx * 0.32);
       }
       // 【fix325】屋顶形制多样化：硬山 / 悬山 / 歇山
       const ST = st || 'yingshan';
       if (ST === 'yingshan') {
-        for (const s of [-1, 1]) det(BX(1.0, od * 0.26, od * 0.90), CY_BRICK, cx + s * (w / 2 + 0.55), y + 0.28, cz);
+        for (const s of [-1, 1]) await det(BX(1.0, od * 0.26, od * 0.90), CY_BRICK, cx + s * (w / 2 + 0.55), y + 0.28, cz);
       } else if (ST === 'xuanshan') {
-        for (const s of [-1, 1]) {
-          det(BX(3.4, 0.36, od * 0.96), a || CY_TILE, cx + s * (ow / 2 + 1.5), y - 0.04, cz);
-          for (let i = 0; i < 4; i++) det(BX(0.52, 0.38, 0.52), 0x6d3a20, cx + s * (w / 2 + 1.05), y - 0.22, cz - od * 0.33 + i * od * 0.22);
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(3.4, 0.36, od * 0.96), a || CY_TILE, cx + s * (ow / 2 + 1.5), y - 0.04, cz);
+          for (let i = 0; i < 4; i++) await det(BX(0.52, 0.38, 0.52), 0x6d3a20, cx + s * (w / 2 + 1.05), y - 0.22, cz - od * 0.33 + i * od * 0.22);
         }
       } else if (ST === 'xieshan') {
         const ow2 = ow * 0.56, od2 = od * 0.52;
-        for (const s of [-1, 1]) det(BX(1.2, od * 0.22, od * 0.86), 0x8a2f2a, cx + s * (ow * 0.245), y + sh * 0.46, cz);
+        for (const s of [-1, 1]) await det(BX(1.2, od * 0.22, od * 0.86), 0x8a2f2a, cx + s * (ow * 0.245), y + sh * 0.46, cz);
         const n2 = Math.max(5, Math.round(ow2 / 2.2)), cw2 = ow2 / n2;
-        for (let i = 0; i < n2; i++) {
+        for (let i = 0; i < n2; i++) {await __cfYieldIfDue();
           const px = cx - ow2 / 2 + cw2 * (i + 0.5);
-          for (const s of [-1, 1]) det(BX(cw2, 0.34, od2 * 0.56), (i % 2 ? (a || CY_TILE) : (b || 0x49505a)), px, y + sh * 1.02, cz + s * od2 * 0.22, s * 0.33, 0, 0);
+          for (const s of [-1, 1]) await det(BX(cw2, 0.34, od2 * 0.56), (i % 2 ? (a || CY_TILE) : (b || 0x49505a)), px, y + sh * 1.02, cz + s * od2 * 0.22, s * 0.33, 0, 0);
         }
-        det(BX(ow2 * 1.02, 0.44, 0.95), 0x453e34, cx, y + sh * 1.02 + od2 * 0.15, cz);
-        for (const s of [-1, 1]) det(BX(0.9, 0.8, 1.1), 0x453e34, cx + s * ow2 * 0.51, y + sh * 1.02 + od2 * 0.10, cz, 0, 0, s * 0.3);
+        await det(BX(ow2 * 1.02, 0.44, 0.95), 0x453e34, cx, y + sh * 1.02 + od2 * 0.15, cz);
+        for (const s of [-1, 1]) await det(BX(0.9, 0.8, 1.1), 0x453e34, cx + s * ow2 * 0.51, y + sh * 1.02 + od2 * 0.10, cz, 0, 0, s * 0.3);
       }
     }
-    function stairs(cx, cz, w, n, sh, dir) {
-      for (let i = 0; i < n; i++) {
+    async function stairs(cx, cz, w, n, sh, dir) {
+      for (let i = 0; i < n; i++) {await __cfYieldIfDue();
         const hh = sh * (n - i);
-        det(BX(w, hh, 1.0), 0xcac4b6, cx, hh / 2, cz + dir * (i * 1.0 + 0.5));
+        await det(BX(w, hh, 1.0), 0xcac4b6, cx, hh / 2, cz + dir * (i * 1.0 + 0.5));
       }
     }
 
     // ---------- 斗拱（坐斗 + 拱 + 昂 + 散斗） ----------
-    function dougongRow(cx, cy, cz, w) {
+    async function dougongRow(cx, cy, cz, w) {
       const n = Math.max(4, Math.round(w / 2.4)), step = w / n;
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < n; i++) {await __cfYieldIfDue();
         const px = cx - w / 2 + step * (i + 0.5);
-        det(BX(0.95, 0.46, 0.95), 0x8a2f2a, px, cy, cz);
-        det(BX(2.0, 0.26, 0.55), 0x2e6b4c, px, cy + 0.34, cz);
-        det(BX(0.55, 0.26, 1.7), 0x27456e, px, cy + 0.34, cz);
-        det(BX(0.40, 1.15, 0.40), 0x9b3b2f, px, cy + 0.52, cz + 0.66, -0.52, 0, 0);
-        det(BX(0.40, 0.24, 0.40), 0xc8a24a, px - 0.72, cy + 0.52, cz);
-        det(BX(0.40, 0.24, 0.40), 0xc8a24a, px + 0.72, cy + 0.52, cz);
+        await det(BX(0.95, 0.46, 0.95), 0x8a2f2a, px, cy, cz);
+        await det(BX(2.0, 0.26, 0.55), 0x2e6b4c, px, cy + 0.34, cz);
+        await det(BX(0.55, 0.26, 1.7), 0x27456e, px, cy + 0.34, cz);
+        await det(BX(0.40, 1.15, 0.40), 0x9b3b2f, px, cy + 0.52, cz + 0.66, -0.52, 0, 0);
+        await det(BX(0.40, 0.24, 0.40), 0xc8a24a, px - 0.72, cy + 0.52, cz);
+        await det(BX(0.40, 0.24, 0.40), 0xc8a24a, px + 0.72, cy + 0.52, cz);
       }
-      det(BX(w + 0.6, 0.40, 0.40), 0x2e6b4c, cx, cy - 0.38, cz + 0.10);
-      det(BX(w + 0.6, 0.12, 0.44), 0xc8a24a, cx, cy - 0.62, cz + 0.10);
+      await det(BX(w + 0.6, 0.40, 0.40), 0x2e6b4c, cx, cy - 0.38, cz + 0.10);
+      await det(BX(w + 0.6, 0.12, 0.44), 0xc8a24a, cx, cy - 0.62, cz + 0.10);
     }
 
     // ---------- 正殿 ----------
-    function hall(cx, cz, w, d, h, opt) {
+    async function hall(cx, cz, w, d, h, opt) {
       const o = opt || {};
-      det(BX(w + 6.5, 1.2, d + 6.5), 0xb6b0a2, cx, 0.6, cz);
+      await det(BX(w + 6.5, 1.2, d + 6.5), 0xb6b0a2, cx, 0.6, cz);
       // 【fix317】殿身空心化：四面墙 + 门洞，可以走进去看内景
       const tW = 0.9, dw2 = Math.min(9.0, w * 0.30), dh2 = Math.min(7.2, h * 0.72);
       const segW = Math.max(1.2, (w - dw2) / 2);
-      det(BX(w, 0.16, d), 0x54483c, cx, 1.28, cz);
-      det(BX(w - 1.6, 1.55, d - 1.6), 0x1a1611, cx, 0.50, cz);   // 【fix384】地坪下实心垫层
-      for (let fx = -w / 2 + 1.2; fx < w / 2 - 0.8; fx += 2.4) det(BX(0.09, 0.03, d - 1.8), 0x3b322a, cx + fx, 1.37, cz);
-      for (let fz = -d / 2 + 1.2; fz < d / 2 - 0.8; fz += 2.4) det(BX(w - 1.8, 0.03, 0.09), 0x3b322a, cx, 1.37, cz + fz);
+      await det(BX(w, 0.16, d), 0x54483c, cx, 1.28, cz);
+      await det(BX(w - 1.6, 1.55, d - 1.6), 0x1a1611, cx, 0.50, cz);   // 【fix384】地坪下实心垫层
+      for (let fx = -w / 2 + 1.2; fx < w / 2 - 0.8; fx += 2.4) await det(BX(0.09, 0.03, d - 1.8), 0x3b322a, cx + fx, 1.37, cz);
+      for (let fz = -d / 2 + 1.2; fz < d / 2 - 0.8; fz += 2.4) await det(BX(w - 1.8, 0.03, 0.09), 0x3b322a, cx, 1.37, cz + fz);
       // 【fix368】露明梁架：密排椽条 + 三根檩（照片里大堂梁架是全露的）
-      for (let rf = -w / 2 + 1.0; rf <= w / 2 - 1.0; rf += 1.05) det(BX(0.15, 0.17, d - 1.2), 0x6b4a30, cx + rf, 1.2 + h - 0.12, cz);
-      for (const pd of [-d / 4, 0, d / 4]) det(BX(w - 1.0, 0.34, 0.40), 0x5a3a24, cx, 1.2 + h + 0.14, cz + pd);
-      det(BX(w - 1.0, 0.44, 0.55), 0x4a2c18, cx, 1.2 + h + 0.16, cz - d / 2 + 0.5);
-      det(BX(w - 1.0, 0.44, 0.55), 0x4a2c18, cx, 1.2 + h + 0.16, cz + d / 2 - 0.5);
-      det(BX(w, h, tW), CY_BRICK, cx, 1.2 + h / 2, cz - d / 2 + tW / 2);
-      for (const s of [-1, 1]) det(BX(tW, h, d - tW), CY_BRICK, cx + s * (w / 2 - tW / 2), 1.2 + h / 2, cz);
-      for (const s of [-1, 1]) det(BX(segW, h, tW), CY_BRICK, cx + s * (dw2 / 2 + segW / 2), 1.2 + h / 2, cz + d / 2 - tW / 2);
-      det(BX(dw2, h - dh2, tW), CY_BRICK, cx, 1.2 + dh2 + (h - dh2) / 2, cz + d / 2 - tW / 2);
+      for (let rf = -w / 2 + 1.0; rf <= w / 2 - 1.0; rf += 1.05) await det(BX(0.15, 0.17, d - 1.2), 0x6b4a30, cx + rf, 1.2 + h - 0.12, cz);
+      for (const pd of [-d / 4, 0, d / 4]) await det(BX(w - 1.0, 0.34, 0.40), 0x5a3a24, cx, 1.2 + h + 0.14, cz + pd);
+      await det(BX(w - 1.0, 0.44, 0.55), 0x4a2c18, cx, 1.2 + h + 0.16, cz - d / 2 + 0.5);
+      await det(BX(w - 1.0, 0.44, 0.55), 0x4a2c18, cx, 1.2 + h + 0.16, cz + d / 2 - 0.5);
+      await det(BX(w, h, tW), CY_BRICK, cx, 1.2 + h / 2, cz - d / 2 + tW / 2);
+      for (const s of [-1, 1]) await det(BX(tW, h, d - tW), CY_BRICK, cx + s * (w / 2 - tW / 2), 1.2 + h / 2, cz);
+      for (const s of [-1, 1]) await det(BX(segW, h, tW), CY_BRICK, cx + s * (dw2 / 2 + segW / 2), 1.2 + h / 2, cz + d / 2 - tW / 2);
+      await det(BX(dw2, h - dh2, tW), CY_BRICK, cx, 1.2 + dh2 + (h - dh2) / 2, cz + d / 2 - tW / 2);
       (window.__FLOORS = window.__FLOORS || []).push({ x0: cx - w / 2 + tW, x1: cx + w / 2 - tW, z0: cz - d / 2 + tW, z1: cz + d / 2, top: BASE + 1.2 });
       const nc = Math.max(3, Math.round(w / 4.8));
-      for (let i = 0; i < nc; i++) {
+      for (let i = 0; i < nc; i++) {await __cfYieldIfDue();
         const px = cx - w / 2 + 2 + i * (w - 4) / (nc - 1);
-        det(new THREE.CylinderGeometry(0.36, 0.40, h + 0.5, 10), 0x7d2f26, px, 1.2 + (h + 0.5) / 2, cz + d / 2 + 2.2);
-        det(new THREE.CylinderGeometry(0.6, 0.6, 0.34, 10), 0x9a9078, px, 1.35, cz + d / 2 + 2.2);
-        det(BX(1.35, 0.42, 0.95), 0x6d3a20, px, 1.2 + h + 0.26, cz + d / 2 + 0.4);
-        det(BX(2.0, 0.30, 1.2), 0x8a4426, px, 1.2 + h + 0.58, cz + d / 2 + 0.4);
+        await det(new THREE.CylinderGeometry(0.36, 0.40, h + 0.5, 10), 0x7d2f26, px, 1.2 + (h + 0.5) / 2, cz + d / 2 + 2.2);
+        await det(new THREE.CylinderGeometry(0.6, 0.6, 0.34, 10), 0x9a9078, px, 1.35, cz + d / 2 + 2.2);
+        await det(BX(1.35, 0.42, 0.95), 0x6d3a20, px, 1.2 + h + 0.26, cz + d / 2 + 0.4);
+        await det(BX(2.0, 0.30, 1.2), 0x8a4426, px, 1.2 + h + 0.58, cz + d / 2 + 0.4);
       }
-      det(BX(w + 4.4, 0.38, 2.6), 0x5c3a26, cx, 1.2 + h + 0.12, cz + d / 2 + 1.5);
-      det(BX(w + 0.7, 0.66, 0.5), 0x8a2f2a, cx, 1.2 + h - 0.24, cz + d / 2 + 0.06);
-      det(BX(w + 0.7, 0.36, 0.4), 0xc8a24a, cx, 1.2 + h - 0.68, cz + d / 2 + 0.07);
+      await det(BX(w + 4.4, 0.38, 2.6), 0x5c3a26, cx, 1.2 + h + 0.12, cz + d / 2 + 1.5);
+      await det(BX(w + 0.7, 0.66, 0.5), 0x8a2f2a, cx, 1.2 + h - 0.24, cz + d / 2 + 0.06);
+      await det(BX(w + 0.7, 0.36, 0.4), 0xc8a24a, cx, 1.2 + h - 0.68, cz + d / 2 + 0.07);
       // 门框（金漆）+ 两侧槛窗，中间留空可以走进去
-      for (const s of [-1, 1]) {
-        det(BX(0.22, dh2, 0.46), 0xc8a24a, cx + s * (dw2 / 2 - 0.1), 1.2 + dh2 / 2, cz + d / 2 + 0.03);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.22, dh2, 0.46), 0xc8a24a, cx + s * (dw2 / 2 - 0.1), 1.2 + dh2 / 2, cz + d / 2 + 0.03);
         const wx2 = cx + s * (dw2 / 2 + segW * 0.55);
-        det(BX(w * 0.13, dh2 * 0.55, 0.30), 0x2b1a10, wx2, 1.2 + dh2 * 0.72, cz + d / 2 + 0.03);
+        await det(BX(w * 0.13, dh2 * 0.55, 0.30), 0x2b1a10, wx2, 1.2 + dh2 * 0.72, cz + d / 2 + 0.03);
         // 【fix324】棂条花窗：竖棂 + 横棂 + 外框
-        for (let m = -2; m <= 2; m++) det(BX(0.09, dh2 * 0.50, 0.36), 0x8a5a34, wx2 + m * w * 0.026, 1.2 + dh2 * 0.72, cz + d / 2 + 0.10);
-        for (let m = -1; m <= 1; m++) det(BX(w * 0.125, 0.09, 0.36), 0x8a5a34, wx2, 1.2 + dh2 * 0.72 + m * dh2 * 0.16, cz + d / 2 + 0.10);
-        det(BX(w * 0.135, 0.12, 0.40), 0x6d3a20, wx2, 1.2 + dh2 * 0.72 + dh2 * 0.27, cz + d / 2 + 0.11);
-        det(BX(w * 0.135, 0.12, 0.40), 0x6d3a20, wx2, 1.2 + dh2 * 0.72 - dh2 * 0.27, cz + d / 2 + 0.11);
+        for (let m = -2; m <= 2; m++) await det(BX(0.09, dh2 * 0.50, 0.36), 0x8a5a34, wx2 + m * w * 0.026, 1.2 + dh2 * 0.72, cz + d / 2 + 0.10);
+        for (let m = -1; m <= 1; m++) await det(BX(w * 0.125, 0.09, 0.36), 0x8a5a34, wx2, 1.2 + dh2 * 0.72 + m * dh2 * 0.16, cz + d / 2 + 0.10);
+        await det(BX(w * 0.135, 0.12, 0.40), 0x6d3a20, wx2, 1.2 + dh2 * 0.72 + dh2 * 0.27, cz + d / 2 + 0.11);
+        await det(BX(w * 0.135, 0.12, 0.40), 0x6d3a20, wx2, 1.2 + dh2 * 0.72 - dh2 * 0.27, cz + d / 2 + 0.11);
       }
-      det(BX(dw2 + 0.5, 0.30, 0.52), 0xc8a24a, cx, 1.2 + dh2 + 0.1, cz + d / 2 + 0.03);
+      await det(BX(dw2 + 0.5, 0.30, 0.52), 0xc8a24a, cx, 1.2 + dh2 + 0.1, cz + d / 2 + 0.03);
       // 【fix311】檐下斗拱 + 青绿彩画额枋 + 大红灯笼（照片里最抢眼的装饰）
       // 【fix323】真斗拱：坐斗 + 十字拱 + 昂 + 散斗
       // 【fix462】前檐木构彩绘：壁柱 + 裙板 + 隔扇棂条 + 青绿彩画额枋（两山墙也带一条）
@@ -35387,183 +35398,183 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
         const woodD = 0x4a2c18, woodM = 0x6b4a30, woodL = 0x8a5a34;
         const green = 0x2e6b4c, gold = 0xc8a24a, red = 0x8a2f2a;
         const bays = [];
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const xa = cx + s * (dw2 / 2 + 0.30), xb = cx + s * (w / 2 - 1.15);
           const span = Math.abs(xb - xa), n = Math.max(2, Math.round(span / 4.2));
-          for (let i = 0; i < n; i++) {
+          for (let i = 0; i < n; i++) {await __cfYieldIfDue();
             const a = xa + s * span * i / n, b = xa + s * span * (i + 1) / n;
             bays.push([Math.min(a, b), Math.max(a, b)]);
           }
         }
-        for (const bb of bays) {
+        for (const bb of bays) {await __cfYieldIfDue();
           const xa = bb[0] + 0.22, xb = bb[1] - 0.22, bw = xb - xa, mx = (xa + xb) / 2;
           if (bw < 0.8) continue;
-          det(BX(0.44, Y1 - Y0, 0.30), red, xa, (Y0 + Y1) / 2, FZ + 0.02);
-          det(BX(0.44, Y1 - Y0, 0.30), red, xb, (Y0 + Y1) / 2, FZ + 0.02);
+          await det(BX(0.44, Y1 - Y0, 0.30), red, xa, (Y0 + Y1) / 2, FZ + 0.02);
+          await det(BX(0.44, Y1 - Y0, 0.30), red, xb, (Y0 + Y1) / 2, FZ + 0.02);
           // 下裙板 + 金线
-          det(BX(bw - 0.44, 2.30, 0.24), woodD, mx, Y0 + 1.15, FZ);
-          det(BX(bw - 0.44, 0.10, 0.30), gold, mx, Y0 + 2.32, FZ + 0.02);
+          await det(BX(bw - 0.44, 2.30, 0.24), woodD, mx, Y0 + 1.15, FZ);
+          await det(BX(bw - 0.44, 0.10, 0.30), gold, mx, Y0 + 2.32, FZ + 0.02);
           // 中段隔扇：深木底 + 竖棂条 + 横抹头
           const yA = Y0 + 2.45, yB = Y1 - 1.55;
-          det(BX(bw - 0.44, yB - yA, 0.20), 0x2b1a10, mx, (yA + yB) / 2, FZ);
+          await det(BX(bw - 0.44, yB - yA, 0.20), 0x2b1a10, mx, (yA + yB) / 2, FZ);
           const nv = Math.max(4, Math.round(bw / 0.75));
-          for (let i = 0; i <= nv; i++) {
-            det(BX(0.10, yB - yA - 0.10, 0.26), woodL, xa + 0.22 + (bw - 0.44) * i / nv, (yA + yB) / 2, FZ + 0.03);
+          for (let i = 0; i <= nv; i++) {await __cfYieldIfDue();
+            await det(BX(0.10, yB - yA - 0.10, 0.26), woodL, xa + 0.22 + (bw - 0.44) * i / nv, (yA + yB) / 2, FZ + 0.03);
           }
-          for (let i = 1; i < 5; i++) {
-            det(BX(bw - 0.44, 0.10, 0.26), woodM, mx, yA + (yB - yA) * i / 5, FZ + 0.03);
+          for (let i = 1; i < 5; i++) {await __cfYieldIfDue();
+            await det(BX(bw - 0.44, 0.10, 0.26), woodM, mx, yA + (yB - yA) * i / 5, FZ + 0.03);
           }
           // 上额枋：青绿彩画 + 双金线 + 红垫板
-          det(BX(bw - 0.30, 0.95, 0.26), green, mx, Y1 - 0.98, FZ + 0.02);
-          det(BX(bw - 0.30, 0.11, 0.30), gold, mx, Y1 - 0.49, FZ + 0.03);
-          det(BX(bw - 0.30, 0.11, 0.30), gold, mx, Y1 - 1.47, FZ + 0.03);
-          det(BX(bw - 0.30, 0.26, 0.26), red, mx, Y1 - 1.62, FZ + 0.02);
+          await det(BX(bw - 0.30, 0.95, 0.26), green, mx, Y1 - 0.98, FZ + 0.02);
+          await det(BX(bw - 0.30, 0.11, 0.30), gold, mx, Y1 - 0.49, FZ + 0.03);
+          await det(BX(bw - 0.30, 0.11, 0.30), gold, mx, Y1 - 1.47, FZ + 0.03);
+          await det(BX(bw - 0.30, 0.26, 0.26), red, mx, Y1 - 1.62, FZ + 0.02);
         }
-        for (const s of [-1, 1]) {
-          det(BX(0.26, 0.95, d - 1.6), green, cx + s * (w / 2 + 0.03), Y1 - 0.98, cz);
-          det(BX(0.30, 0.11, d - 1.6), gold, cx + s * (w / 2 + 0.03), Y1 - 0.49, cz);
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(0.26, 0.95, d - 1.6), green, cx + s * (w / 2 + 0.03), Y1 - 0.98, cz);
+          await det(BX(0.30, 0.11, d - 1.6), gold, cx + s * (w / 2 + 0.03), Y1 - 0.49, cz);
         }
       }
-            dougongRow(cx, 1.2 + h - 0.10, cz + d / 2 + 1.80, w - 1.4);
-      det(BX(w + 3.4, 0.52, 0.30), 0x2e6b4c, cx, 1.2 + h - 0.30, cz + d / 2 + 1.72);
-      det(BX(w + 3.4, 0.14, 0.34), 0xc8a24a, cx, 1.2 + h - 0.60, cz + d / 2 + 1.72);
+            await dougongRow(cx, 1.2 + h - 0.10, cz + d / 2 + 1.80, w - 1.4);
+      await det(BX(w + 3.4, 0.52, 0.30), 0x2e6b4c, cx, 1.2 + h - 0.30, cz + d / 2 + 1.72);
+      await det(BX(w + 3.4, 0.14, 0.34), 0xc8a24a, cx, 1.2 + h - 0.60, cz + d / 2 + 1.72);
       // 【fix327】旋子彩画：额枋上一圈金旋子（外金环 + 内青芯）
       {
         const nX = Math.max(6, Math.round(w / 2.6));
-        for (let i = 0; i < nX; i++) {
+        for (let i = 0; i < nX; i++) {await __cfYieldIfDue();
           const px = cx - w / 2 + (i + 0.5) * w / nX;
-          det(new THREE.CylinderGeometry(0.34, 0.34, 0.10, 10), 0xc8a24a, px, 1.2 + h - 0.30, cz + d / 2 + 1.58, Math.PI / 2, 0, 0);
-          det(new THREE.CylinderGeometry(0.17, 0.17, 0.13, 10), 0x2e6b4c, px, 1.2 + h - 0.30, cz + d / 2 + 1.56, Math.PI / 2, 0, 0);
+          await det(new THREE.CylinderGeometry(0.34, 0.34, 0.10, 10), 0xc8a24a, px, 1.2 + h - 0.30, cz + d / 2 + 1.58, Math.PI / 2, 0, 0);
+          await det(new THREE.CylinderGeometry(0.17, 0.17, 0.13, 10), 0x2e6b4c, px, 1.2 + h - 0.30, cz + d / 2 + 1.56, Math.PI / 2, 0, 0);
         }
       }
       const _lant = new THREE.MeshLambertMaterial({ color: 0xc0392b, emissive: 0x4a1008 });
-      for (const s2 of [-1, 1]) for (const dd of [0.30, 0.42]) {
+      for (const s2 of [-1, 1]) for (const dd of [0.30, 0.42]) {await __cfYieldIfDue();
         const lx = cx + s2 * w * dd;
         const sp = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), _lant);
         sp.position.set(lx, BASE + 1.2 + h - 0.62, cz + d / 2 + 1.15); g.add(sp);
-        det(BX(0.10, 0.85, 0.10), 0x6d3a20, lx, 1.2 + h - 0.10, cz + d / 2 + 1.15);
+        await det(BX(0.10, 0.85, 0.10), 0x6d3a20, lx, 1.2 + h - 0.10, cz + d / 2 + 1.15);
       }
-      roof(cx, cz, w, d, 1.2 + h + 0.44, o.tileA, o.tileB, o.roofStyle || 'xieshan');
+      await roof(cx, cz, w, d, 1.2 + h + 0.44, o.tileA, o.tileB, o.roofStyle || 'xieshan');
       if (o.plaque) {
         // 【fix462】匾额大小/高低可调：亲民堂的匾原来 41×12 米，整面墙都被它压住了
         const pw2 = w * (o.plaqueW || 0.40);
         const ph2 = o.plaqueH || pw2 * 0.30;
         const py = 1.2 + h - (o.plaqueDrop || 1.85), pz = cz + d / 2 + 3.55;
-        plaque3d(o.plaque, cx, py, pz, pw2, ph2, '#1b2a4a', '#e8c86a');
+        await plaque3d(o.plaque, cx, py, pz, pw2, ph2, '#1b2a4a', '#e8c86a');
       }
-      if (o.steps !== false) stairs(cx, cz + d / 2 + 3.2, Math.min(w * 0.62, 16), o.stepN || 4, 0.36, 1);
+      if (o.steps !== false) await stairs(cx, cz + d / 2 + 3.2, Math.min(w * 0.62, 16), o.stepN || 4, 0.36, 1);
     }
 
     // 【fix312】亭子：四柱 + 攒尖顶 + 台基（申明亭/乐亭/碑亭通用）
-    function pavilion(cx, cz, w, h) {
+    async function pavilion(cx, cz, w, h) {
       const hh = h || 5.6;
-      det(BX(w + 2.4, 0.9, w + 2.4), 0xb6b0a2, cx, 0.45, cz);
-      det(BX(w + 1.6, 0.2, w + 1.6), 0xc8c2b4, cx, 0.98, cz);
+      await det(BX(w + 2.4, 0.9, w + 2.4), 0xb6b0a2, cx, 0.45, cz);
+      await det(BX(w + 1.6, 0.2, w + 1.6), 0xc8c2b4, cx, 0.98, cz);
       for (const sx of [-1, 1]) for (const sz of [-1, 1])
-        det(new THREE.CylinderGeometry(0.28, 0.32, hh, 8), 0x7d2f26, cx + sx * w / 2, 1.0 + hh / 2, cz + sz * w / 2);
-      det(BX(w + 1.0, 0.42, w + 1.0), 0x6d3a20, cx, 1.0 + hh, cz);
-      for (let i = 0; i < 3; i++) {
+        await det(new THREE.CylinderGeometry(0.28, 0.32, hh, 8), 0x7d2f26, cx + sx * w / 2, 1.0 + hh / 2, cz + sz * w / 2);
+      await det(BX(w + 1.0, 0.42, w + 1.0), 0x6d3a20, cx, 1.0 + hh, cz);
+      for (let i = 0; i < 3; i++) {await __cfYieldIfDue();
         const s2 = w + 2.4 - i * (w * 0.26);
-        det(BX(s2, 0.42, s2), (i % 2 ? CY_TILE : 0x49505a), cx, 1.0 + hh + 0.55 + i * 0.62, cz);
+        await det(BX(s2, 0.42, s2), (i % 2 ? CY_TILE : 0x49505a), cx, 1.0 + hh + 0.55 + i * 0.62, cz);
       }
-      det(new THREE.SphereGeometry(0.4, 8, 6), 0xc8a24a, cx, 1.0 + hh + 2.3, cz);
+      await det(new THREE.SphereGeometry(0.4, 8, 6), 0xc8a24a, cx, 1.0 + hh + 2.3, cz);
     }
 
     // ---------- 长庑 / 六房（连续廊柱，沿 z） ----------
-    function gallery(cx, cz, len, dirX, h, nameList) {
+    async function gallery(cx, cz, len, dirX, h, nameList) {
       const d = 9.0, hh = h || 5.8;
-      det(BX(d + 4, 0.95, len + 6), 0xb6b0a2, cx, 0.48, cz);
+      await det(BX(d + 4, 0.95, len + 6), 0xb6b0a2, cx, 0.48, cz);
       // 【fix340】六房檐下：青绿彩画枋 + 金线 + 旋子
-      det(BX(0.44, 0.46, len), 0x2e6b4c, cx + dirX * (d / 2 + 1.55), 0.95 + hh - 0.62, cz);
-      det(BX(0.50, 0.13, len), 0xc8a24a, cx + dirX * (d / 2 + 1.55), 0.95 + hh - 0.92, cz);
-      for (let zr = cz - len / 2 + 1.4; zr < cz + len / 2; zr += 2.8) {
-        det(new THREE.CylinderGeometry(0.25, 0.25, 0.10, 8), 0xc8a24a, cx + dirX * (d / 2 + 1.34), 0.95 + hh - 0.62, zr, 0, 0, Math.PI / 2);
-        det(new THREE.CylinderGeometry(0.12, 0.12, 0.12, 8), 0x27456e, cx + dirX * (d / 2 + 1.32), 0.95 + hh - 0.62, zr, 0, 0, Math.PI / 2);
+      await det(BX(0.44, 0.46, len), 0x2e6b4c, cx + dirX * (d / 2 + 1.55), 0.95 + hh - 0.62, cz);
+      await det(BX(0.50, 0.13, len), 0xc8a24a, cx + dirX * (d / 2 + 1.55), 0.95 + hh - 0.92, cz);
+      for (let zr = cz - len / 2 + 1.4; zr < cz + len / 2; zr += 2.8) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.25, 0.25, 0.10, 8), 0xc8a24a, cx + dirX * (d / 2 + 1.34), 0.95 + hh - 0.62, zr, 0, 0, Math.PI / 2);
+        await det(new THREE.CylinderGeometry(0.12, 0.12, 0.12, 8), 0x27456e, cx + dirX * (d / 2 + 1.32), 0.95 + hh - 0.62, zr, 0, 0, Math.PI / 2);
       }
-      det(BX(1.1, hh, len), CY_BRICK, cx - dirX * (d / 2), 0.95 + hh / 2, cz);      // 后墙
-      det(BX(0.5, hh * 0.55, len), CY_BRICK, cx + dirX * (d / 2), 0.95 + hh * 0.28, cz); // 前檐矮墙
+      await det(BX(1.1, hh, len), CY_BRICK, cx - dirX * (d / 2), 0.95 + hh / 2, cz);      // 后墙
+      await det(BX(0.5, hh * 0.55, len), CY_BRICK, cx + dirX * (d / 2), 0.95 + hh * 0.28, cz); // 前檐矮墙
       const nc = Math.round(len / 3.6);
-      for (let i = 0; i <= nc; i++) {
+      for (let i = 0; i <= nc; i++) {await __cfYieldIfDue();
         const pz = cz - len / 2 + i * len / nc;
-        det(new THREE.CylinderGeometry(0.34, 0.36, hh + 0.4, 8), 0x7d2f26, cx + dirX * (d / 2 + 1.6), 0.95 + (hh + 0.4) / 2, pz);
-        det(BX(1.0, 0.3, 0.8), 0x6d3a20, cx + dirX * (d / 2 + 0.8), 0.95 + hh + 0.2, pz);
+        await det(new THREE.CylinderGeometry(0.34, 0.36, hh + 0.4, 8), 0x7d2f26, cx + dirX * (d / 2 + 1.6), 0.95 + (hh + 0.4) / 2, pz);
+        await det(BX(1.0, 0.3, 0.8), 0x6d3a20, cx + dirX * (d / 2 + 0.8), 0.95 + hh + 0.2, pz);
       }
       // 【fix352】每间门前两级石阶
-      for (let i8 = 0; i8 < nc; i8++) {
+      for (let i8 = 0; i8 < nc; i8++) {await __cfYieldIfDue();
         const pz9 = cz - len / 2 + (i8 + 0.5) * len / nc;
-        det(BX(2.4, 0.28, 2.2), 0xb0aa9e, cx + dirX * (d / 2 + 0.95), 0.14, pz9);
-        det(BX(2.2, 0.26, 1.6), 0xb8b4a8, cx + dirX * (d / 2 + 0.60), 0.42, pz9);
+        await det(BX(2.4, 0.28, 2.2), 0xb0aa9e, cx + dirX * (d / 2 + 0.95), 0.14, pz9);
+        await det(BX(2.2, 0.26, 1.6), 0xb8b4a8, cx + dirX * (d / 2 + 0.60), 0.42, pz9);
       }
       // 【fix351】窗下矮柜 + 文房（每间后窗下）
-      for (let i7 = 0; i7 < nc; i7++) {
+      for (let i7 = 0; i7 < nc; i7++) {await __cfYieldIfDue();
         const pz7 = cz - len / 2 + (i7 + 0.5) * len / nc;
         const wx7 = cx - dirX * (d / 2 - 1.15);
-        det(BX(1.1, 0.95, 2.2), 0x5a3a24, wx7, 1.45, pz7);
-        det(BX(1.2, 0.10, 2.3), 0x6d3a20, wx7, 1.97, pz7);
-        det(BX(0.5, 0.12, 0.7), 0xc8b48a, wx7, 2.06, pz7 + 0.4);
-        det(new THREE.CylinderGeometry(0.10, 0.12, 0.30, 6), 0x2b2b2b, wx7 + 0.2, 2.15, pz7 - 0.5);
+        await det(BX(1.1, 0.95, 2.2), 0x5a3a24, wx7, 1.45, pz7);
+        await det(BX(1.2, 0.10, 2.3), 0x6d3a20, wx7, 1.97, pz7);
+        await det(BX(0.5, 0.12, 0.7), 0xc8b48a, wx7, 2.06, pz7 + 0.4);
+        await det(new THREE.CylinderGeometry(0.10, 0.12, 0.30, 6), 0x2b2b2b, wx7 + 0.2, 2.15, pz7 - 0.5);
       }
       // 【fix349】后墙开窗：每间一扇（暗窗芯 + 3 竖棂 + 石框）
-      for (let i5 = 0; i5 < nc; i5++) {
+      for (let i5 = 0; i5 < nc; i5++) {await __cfYieldIfDue();
         const pz5 = cz - len / 2 + (i5 + 0.5) * len / nc;
         const wx5 = cx - dirX * (d / 2 + 0.06);
-        det(BX(0.22, 2.0, 1.9), 0x9a948a, wx5, 3.55, pz5);
-        det(BX(0.16, 1.6, 1.5), 0x1a120c, wx5, 3.55, pz5);
-        for (let m5 = -1; m5 <= 1; m5++) det(BX(0.20, 1.6, 0.10), 0x8a5a34, wx5 - dirX * 0.04, 3.55, pz5 + m5 * 0.45);
-        det(BX(0.20, 0.12, 1.5), 0x8a5a34, wx5 - dirX * 0.04, 3.55, pz5);
+        await det(BX(0.22, 2.0, 1.9), 0x9a948a, wx5, 3.55, pz5);
+        await det(BX(0.16, 1.6, 1.5), 0x1a120c, wx5, 3.55, pz5);
+        for (let m5 = -1; m5 <= 1; m5++) await det(BX(0.20, 1.6, 0.10), 0x8a5a34, wx5 - dirX * 0.04, 3.55, pz5 + m5 * 0.45);
+        await det(BX(0.20, 0.12, 1.5), 0x8a5a34, wx5 - dirX * 0.04, 3.55, pz5);
       }
       // 【fix344】每间门头小牌（吏房·一 … 按间编号）
       {
         const sufx = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
-        for (let i4 = 0; i4 < nc; i4++) {
+        for (let i4 = 0; i4 < nc; i4++) {await __cfYieldIfDue();
           const pz4 = cz - len / 2 + (i4 + 0.5) * len / nc;
           const nm4 = (nameList && nameList.length) ? nameList[i4 % nameList.length] : '六房';
-          plaque3d(nm4 + '·' + sufx[i4 % 10], cx + dirX * (d / 2 - 0.02), 4.05, pz4, 1.55, 0.62, '#1b2a4a', '#e8c86a', dirX > 0 ? Math.PI / 2 : -Math.PI / 2);
+          await plaque3d(nm4 + '·' + sufx[i4 % 10], cx + dirX * (d / 2 - 0.02), 4.05, pz4, 1.55, 0.62, '#1b2a4a', '#e8c86a', dirX > 0 ? Math.PI / 2 : -Math.PI / 2);
         }
       }
       // 【fix343】六房每间加隔墙，把通间分成真正的一间间
-      for (let i2 = 0; i2 <= nc; i2++) {
+      for (let i2 = 0; i2 <= nc; i2++) {await __cfYieldIfDue();
         const pz2 = cz - len / 2 + i2 * len / nc;
-        det(BX(d - 0.4, hh - 0.95, 0.26), 0x9d968a, cx, 0.95 + (hh - 0.95) / 2, pz2);
-        det(BX(d - 0.2, 0.16, 0.30), 0x8a857a, cx, 0.95 + hh - 0.95, pz2);
+        await det(BX(d - 0.4, hh - 0.95, 0.26), 0x9d968a, cx, 0.95 + (hh - 0.95) / 2, pz2);
+        await det(BX(d - 0.2, 0.16, 0.30), 0x8a857a, cx, 0.95 + hh - 0.95, pz2);
       }
       // 【fix334】廊下坐凳栏杆（美人靠）
-      for (let z7 = cz - len / 2 + 3; z7 < cz + len / 2; z7 += 5.4) {
-        det(BX(0.55, 0.16, 4.6), 0x6d3a20, cx + dirX * (d / 2 + 1.55), 1.30, z7 + 2.3);
-        det(BX(0.30, 0.42, 4.6), 0x5a2f18, cx + dirX * (d / 2 + 1.62), 0.98, z7 + 2.3);
+      for (let z7 = cz - len / 2 + 3; z7 < cz + len / 2; z7 += 5.4) {await __cfYieldIfDue();
+        await det(BX(0.55, 0.16, 4.6), 0x6d3a20, cx + dirX * (d / 2 + 1.55), 1.30, z7 + 2.3);
+        await det(BX(0.30, 0.42, 4.6), 0x5a2f18, cx + dirX * (d / 2 + 1.62), 0.98, z7 + 2.3);
       }
       // 【fix341】室内灯：每 9 米一盏（夜里屋里不再全黑）
       {
         const lmI = new THREE.MeshBasicMaterial({ color: 0xffd9a0, fog: false });
-        for (let zi = cz - len / 2 + 5; zi < cz + len / 2; zi += 9) {
+        for (let zi = cz - len / 2 + 5; zi < cz + len / 2; zi += 9) {await __cfYieldIfDue();
           const bi = new THREE.Mesh(new THREE.SphereGeometry(0.32, 7, 5), lmI);
           bi.position.set(cx - dirX * 1.8, BASE + 4.30, zi); g.add(bi);
-          det(BX(0.06, 0.5, 0.06), 0x5a2f18, cx - dirX * 1.8, 4.62, zi);
+          await det(BX(0.06, 0.5, 0.06), 0x5a2f18, cx - dirX * 1.8, 4.62, zi);
         }
       }
       // 【fix333】廊下挂灯：每 12 米一盏红灯笼
       {
         const lm2 = new THREE.MeshLambertMaterial({ color: 0xc0392b, emissive: 0x4a1008 });
-        for (let z6 = cz - len / 2 + 6; z6 < cz + len / 2; z6 += 12) {
+        for (let z6 = cz - len / 2 + 6; z6 < cz + len / 2; z6 += 12) {await __cfYieldIfDue();
           const sp2 = new THREE.Mesh(new THREE.SphereGeometry(0.52, 8, 6), lm2);
           sp2.position.set(cx + dirX * (d / 2 + 1.55), BASE + 4.55, z6);
           g.add(sp2);
-          det(BX(0.09, 0.8, 0.09), 0x5a2f18, cx + dirX * (d / 2 + 1.55), 5.25, z6);
+          await det(BX(0.09, 0.8, 0.09), 0x5a2f18, cx + dirX * (d / 2 + 1.55), 5.25, z6);
         }
       }
       // 【fix331】六房陈设：公案 + 坐椅 + 卷宗架
-      for (let i3 = 0; i3 < nc; i3++) {
+      for (let i3 = 0; i3 < nc; i3++) {await __cfYieldIfDue();
         const pz3 = cz - len / 2 + (i3 + 0.5) * len / nc;
         const fxx = cx - dirX * 1.4;
-        det(BX(2.4, 0.16, 1.1), 0x6d3a20, fxx, 2.05, pz3);
-        for (const dz5 of [-0.9, 0.9]) det(BX(0.18, 0.85, 0.18), 0x5a2f18, fxx, 1.62, pz3 + dz5);
-        det(BX(0.9, 0.12, 0.9), 0x8a5a34, fxx - dirX * 1.5, 1.60, pz3);
-        det(BX(1.8, 1.9, 0.5), 0x5a3a24, cx - dirX * (d / 2 - 0.9), 2.0, pz3 + 2.2);
-        for (let k5 = 0; k5 < 3; k5++) det(BX(1.5, 0.16, 0.36), 0xc8b48a, cx - dirX * (d / 2 - 0.9), 2.42 + k5 * 0.5, pz3 + 2.2);
+        await det(BX(2.4, 0.16, 1.1), 0x6d3a20, fxx, 2.05, pz3);
+        for (const dz5 of [-0.9, 0.9]) await det(BX(0.18, 0.85, 0.18), 0x5a2f18, fxx, 1.62, pz3 + dz5);
+        await det(BX(0.9, 0.12, 0.9), 0x8a5a34, fxx - dirX * 1.5, 1.60, pz3);
+        await det(BX(1.8, 1.9, 0.5), 0x5a3a24, cx - dirX * (d / 2 - 0.9), 2.0, pz3 + 2.2);
+        for (let k5 = 0; k5 < 3; k5++) await det(BX(1.5, 0.16, 0.36), 0xc8b48a, cx - dirX * (d / 2 - 0.9), 2.42 + k5 * 0.5, pz3 + 2.2);
       }
       // 【fix325】六房匾额（吏/户/礼/兵/刑/工）
       if (nameList && nameList.length) {
-        for (let i2 = 0; i2 < nameList.length && i2 < nc; i2++) {
+        for (let i2 = 0; i2 < nameList.length && i2 < nc; i2++) {await __cfYieldIfDue();
           const pz2 = cz - len / 2 + (i2 + 0.5) * len / nc;
           const pm = plaque3d(nameList[i2], cx - dirX * (d / 2 - 0.62), 4.85, pz2, 2.9, 1.1, '#1b2a4a', '#e8c86a');
           if (pm) pm.rotation.y = dirX > 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -35571,124 +35582,124 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       }
       // 【fix308】六房：每个开间都做成真房间 —— 门洞 / 槛窗 / 隔墙
       const bw = len / nc;
-      for (let i = 0; i < nc; i++) {
+      for (let i = 0; i < nc; i++) {await __cfYieldIfDue();
         const bz = cz - len / 2 + (i + 0.5) * bw;
         const wallZ = cx - dirX * (d / 2);
         if (i % 3 === 0) {
-          det(BX(0.30, 2.9, 1.9), 0x1c1511, wallZ + dirX * 0.30, 1.95 + 1.45 - 0.95, bz);
-          det(BX(0.42, 3.15, 0.22), 0x8d867a, wallZ + dirX * 0.34, 0.95 + 1.5, bz - 1.2);
-          det(BX(0.42, 3.15, 0.22), 0x8d867a, wallZ + dirX * 0.34, 0.95 + 1.5, bz + 1.2);
-          det(BX(0.42, 0.26, 2.7), 0x8d867a, wallZ + dirX * 0.34, 0.95 + 3.02, bz);
-          det(BX(0.55, 0.22, 2.5), 0xa8a294, wallZ + dirX * 0.30, 0.95 + 0.11, bz);
+          await det(BX(0.30, 2.9, 1.9), 0x1c1511, wallZ + dirX * 0.30, 1.95 + 1.45 - 0.95, bz);
+          await det(BX(0.42, 3.15, 0.22), 0x8d867a, wallZ + dirX * 0.34, 0.95 + 1.5, bz - 1.2);
+          await det(BX(0.42, 3.15, 0.22), 0x8d867a, wallZ + dirX * 0.34, 0.95 + 1.5, bz + 1.2);
+          await det(BX(0.42, 0.26, 2.7), 0x8d867a, wallZ + dirX * 0.34, 0.95 + 3.02, bz);
+          await det(BX(0.55, 0.22, 2.5), 0xa8a294, wallZ + dirX * 0.30, 0.95 + 0.11, bz);
         } else {
-          det(BX(0.26, 1.95, 2.05), 0x5e3420, wallZ + dirX * 0.26, 0.95 + 2.05, bz);
-          det(BX(0.30, 1.6, 1.72), 0x241a12, wallZ + dirX * 0.30, 0.95 + 2.05, bz);
-          for (const dz of [-0.55, 0, 0.55]) det(BX(0.36, 1.75, 0.10), 0x8a5a34, wallZ + dirX * 0.32, 0.95 + 2.05, bz + dz);
-          det(BX(0.36, 0.10, 1.9), 0x8a5a34, wallZ + dirX * 0.32, 0.95 + 2.05, bz);
+          await det(BX(0.26, 1.95, 2.05), 0x5e3420, wallZ + dirX * 0.26, 0.95 + 2.05, bz);
+          await det(BX(0.30, 1.6, 1.72), 0x241a12, wallZ + dirX * 0.30, 0.95 + 2.05, bz);
+          for (const dz of [-0.55, 0, 0.55]) await det(BX(0.36, 1.75, 0.10), 0x8a5a34, wallZ + dirX * 0.32, 0.95 + 2.05, bz + dz);
+          await det(BX(0.36, 0.10, 1.9), 0x8a5a34, wallZ + dirX * 0.32, 0.95 + 2.05, bz);
         }
-        det(BX(d - 2.2, hh * 0.92, 0.5), CY_BRICK, cx - dirX * 0.6, 0.95 + hh * 0.46, bz - bw / 2);
+        await det(BX(d - 2.2, hh * 0.92, 0.5), CY_BRICK, cx - dirX * 0.6, 0.95 + hh * 0.46, bz - bw / 2);
       }
-      det(BX(d + 4, 0.4, len + 6), 0x5c3a26, cx, 0.95 + hh + 0.1, cz);
-      for (const s of [-1, 1]) det(BX((d + 4) * 0.62, 0.42, len + 6), (s > 0 ? CY_TILE : 0x49505a), cx + s * (d + 4) * 0.245, 0.95 + hh + 0.7, cz, 0, 0, -s * 0.46);
-      det(BX(1.1, 0.54, len + 6.2), 0x453e34, cx, 0.95 + hh + 1.4, cz);
+      await det(BX(d + 4, 0.4, len + 6), 0x5c3a26, cx, 0.95 + hh + 0.1, cz);
+      for (const s of [-1, 1]) await det(BX((d + 4) * 0.62, 0.42, len + 6), (s > 0 ? CY_TILE : 0x49505a), cx + s * (d + 4) * 0.245, 0.95 + hh + 0.7, cz, 0, 0, -s * 0.46);
+      await det(BX(1.1, 0.54, len + 6.2), 0x453e34, cx, 0.95 + hh + 1.4, cz);
     }
     // ---------- 厢房 / 小院正房 ----------
-    function wing(cx, cz, w, d, h) {
-      det(BX(w + 4, 0.9, d + 4), 0xb6b0a2, cx, 0.45, cz);
-      det(BX(w, h, d), CY_BRICK, cx, 0.9 + h / 2, cz);
+    async function wing(cx, cz, w, d, h) {
+      await det(BX(w + 4, 0.9, d + 4), 0xb6b0a2, cx, 0.45, cz);
+      await det(BX(w, h, d), CY_BRICK, cx, 0.9 + h / 2, cz);
       const nc = Math.max(2, Math.round(w / 3.6));
-      for (let i = 0; i < nc; i++) {
+      for (let i = 0; i < nc; i++) {await __cfYieldIfDue();
         const px = cx - w / 2 + 1.6 + i * (w - 3.2) / (nc - 1);
-        det(new THREE.CylinderGeometry(0.34, 0.36, h, 8), 0x7d2f26, px, 0.9 + h / 2, cz + d / 2 + 1.5);
-        det(BX(1.0, 0.34, 0.7), 0x6d3a20, px, 0.9 + h + 0.2, cz + d / 2 + 0.3);
+        await det(new THREE.CylinderGeometry(0.34, 0.36, h, 8), 0x7d2f26, px, 0.9 + h / 2, cz + d / 2 + 1.5);
+        await det(BX(1.0, 0.34, 0.7), 0x6d3a20, px, 0.9 + h + 0.2, cz + d / 2 + 0.3);
       }
-      det(BX(w + 3, 0.3, 2.6), 0x5c3a26, cx, 0.9 + h + 0.1, cz + d / 2 + 1.3);
-      det(BX(w * 0.24, Math.min(3.6, h * 0.6), 0.34), 0x2b1a10, cx, 0.9 + Math.min(3.6, h * 0.6) / 2, cz + d / 2 + 0.2);
+      await det(BX(w + 3, 0.3, 2.6), 0x5c3a26, cx, 0.9 + h + 0.1, cz + d / 2 + 1.3);
+      await det(BX(w * 0.24, Math.min(3.6, h * 0.6), 0.34), 0x2b1a10, cx, 0.9 + Math.min(3.6, h * 0.6) / 2, cz + d / 2 + 0.2);
       // 【fix320】厢房立面：中间门、两侧槛窗、每间之间加砖隔墙
       {
         const bw3 = w / 3, dh3 = Math.min(3.4, h * 0.68);
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 3; i++) {await __cfYieldIfDue();
           const bx4 = cx - w / 2 + (i + 0.5) * bw3;
           if (i === 1) {
-            det(BX(0.34, dh3 + 0.4, 0.42), 0x8d867a, bx4 - bw3 * 0.42, 0.9 + (dh3 + 0.4) / 2, cz + d / 2 + 0.12);
-            det(BX(0.34, dh3 + 0.4, 0.42), 0x8d867a, bx4 + bw3 * 0.42, 0.9 + (dh3 + 0.4) / 2, cz + d / 2 + 0.12);
-            det(BX(bw3 * 0.9, 0.34, 0.5), 0x8d867a, bx4, 0.9 + dh3 + 0.55, cz + d / 2 + 0.12);
+            await det(BX(0.34, dh3 + 0.4, 0.42), 0x8d867a, bx4 - bw3 * 0.42, 0.9 + (dh3 + 0.4) / 2, cz + d / 2 + 0.12);
+            await det(BX(0.34, dh3 + 0.4, 0.42), 0x8d867a, bx4 + bw3 * 0.42, 0.9 + (dh3 + 0.4) / 2, cz + d / 2 + 0.12);
+            await det(BX(bw3 * 0.9, 0.34, 0.5), 0x8d867a, bx4, 0.9 + dh3 + 0.55, cz + d / 2 + 0.12);
           } else {
-            det(BX(bw3 * 0.62, dh3 * 0.62, 0.24), 0x241a12, bx4, 0.9 + dh3 * 0.55 + 0.6, cz + d / 2 + 0.05);
-            for (const dz3 of [-0.7, 0, 0.7]) det(BX(0.10, dh3 * 0.66, 0.3), 0x8a5a34, bx4 + dz3, 0.9 + dh3 * 0.55 + 0.6, cz + d / 2 + 0.1);
+            await det(BX(bw3 * 0.62, dh3 * 0.62, 0.24), 0x241a12, bx4, 0.9 + dh3 * 0.55 + 0.6, cz + d / 2 + 0.05);
+            for (const dz3 of [-0.7, 0, 0.7]) await det(BX(0.10, dh3 * 0.66, 0.3), 0x8a5a34, bx4 + dz3, 0.9 + dh3 * 0.55 + 0.6, cz + d / 2 + 0.1);
           }
-          det(BX(0.42, h * 0.9, 0.5), CY_BRICK, bx4 - bw3 / 2, 0.9 + h * 0.45, cz + d / 2 + 0.16);
+          await det(BX(0.42, h * 0.9, 0.5), CY_BRICK, bx4 - bw3 / 2, 0.9 + h * 0.45, cz + d / 2 + 0.16);
         }
       }
       // 【fix327】墀头：硬山两端挑出的装饰砖 + 木压顶
-      for (const s of [-1, 1]) {
-        det(BX(0.95, 1.6, 1.5), 0x9d968a, cx + s * (w / 2 + 0.12), 0.9 + h - 0.85, cz + d / 2 - 0.25);
-        det(BX(1.15, 0.32, 1.7), 0x6d3a20, cx + s * (w / 2 + 0.12), 0.9 + h - 0.06, cz + d / 2 - 0.25);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.95, 1.6, 1.5), 0x9d968a, cx + s * (w / 2 + 0.12), 0.9 + h - 0.85, cz + d / 2 - 0.25);
+        await det(BX(1.15, 0.32, 1.7), 0x6d3a20, cx + s * (w / 2 + 0.12), 0.9 + h - 0.06, cz + d / 2 - 0.25);
       }
-      roof(cx, cz, w, d, 0.9 + h + 0.36, null, null, 'yingshan');
+      await roof(cx, cz, w, d, 0.9 + h + 0.36, null, null, 'yingshan');
     }
     // ---------- 亭 ----------
-    function pavilion(cx, cz, r, h, txt) {
-      det(new THREE.CylinderGeometry(r * 1.2, r * 1.25, 0.6, 6), 0xbdb6a6, cx, 0.3, cz);
-      for (let i = 0; i < 4; i++) {
+    async function pavilion(cx, cz, r, h, txt) {
+      await det(new THREE.CylinderGeometry(r * 1.2, r * 1.25, 0.6, 6), 0xbdb6a6, cx, 0.3, cz);
+      for (let i = 0; i < 4; i++) {await __cfYieldIfDue();
         const a = i * Math.PI / 2 + Math.PI / 4;
-        det(new THREE.CylinderGeometry(0.28, 0.3, h, 8), 0x7d2f26, cx + Math.cos(a) * r, 0.6 + h / 2, cz + Math.sin(a) * r);
+        await det(new THREE.CylinderGeometry(0.28, 0.3, h, 8), 0x7d2f26, cx + Math.cos(a) * r, 0.6 + h / 2, cz + Math.sin(a) * r);
       }
-      det(BX(r * 2.1, 0.32, r * 2.1), 0x5c3a26, cx, 0.6 + h, cz);
-      roof(cx, cz, r * 1.7, r * 1.7, 0.6 + h + 0.3);
-      if (txt) plaque3d(txt, cx, 0.6 + h - 0.6, cz + r * 1.05, r * 1.2, r * 0.42, '#1b2a4a', '#e8c86a');
+      await det(BX(r * 2.1, 0.32, r * 2.1), 0x5c3a26, cx, 0.6 + h, cz);
+      await roof(cx, cz, r * 1.7, r * 1.7, 0.6 + h + 0.3);
+      if (txt) await plaque3d(txt, cx, 0.6 + h - 0.6, cz + r * 1.05, r * 1.2, r * 0.42, '#1b2a4a', '#e8c86a');
     }
     // ---------- 二层谯楼 ----------
-    function tower2(cx, cz, sz, h) {
-      det(BX(sz + 3, 1.0, sz + 3), 0xb6b0a2, cx, 0.5, cz);
-      det(BX(sz, h, sz), CY_BRICK, cx, 1.0 + h / 2, cz);
-      for (const s of [-1, 1]) for (const t of [-1, 1]) det(new THREE.CylinderGeometry(0.36, 0.38, h, 8), 0x7d2f26, cx + s * sz * 0.42, 1.0 + h / 2, cz + t * sz * 0.42);
-      det(BX(sz + 3.4, 0.42, sz + 3.4), 0x5c3a26, cx, 1.0 + h + 0.2, cz);
-      det(BX(sz * 0.72, h * 0.60, sz * 0.72), CY_BRICK, cx, 1.0 + h + 0.42 + h * 0.30, cz);
+    async function tower2(cx, cz, sz, h) {
+      await det(BX(sz + 3, 1.0, sz + 3), 0xb6b0a2, cx, 0.5, cz);
+      await det(BX(sz, h, sz), CY_BRICK, cx, 1.0 + h / 2, cz);
+      for (const s of [-1, 1]) for (const t of [-1, 1]) await det(new THREE.CylinderGeometry(0.36, 0.38, h, 8), 0x7d2f26, cx + s * sz * 0.42, 1.0 + h / 2, cz + t * sz * 0.42);
+      await det(BX(sz + 3.4, 0.42, sz + 3.4), 0x5c3a26, cx, 1.0 + h + 0.2, cz);
+      await det(BX(sz * 0.72, h * 0.60, sz * 0.72), CY_BRICK, cx, 1.0 + h + 0.42 + h * 0.30, cz);
       // 【fix336】谯楼二层四面开窗：木框 + 暗窗芯 + 竖棂
       {
         const wy = 1.0 + h + 0.42 + h * 0.30, ww = sz * 0.72;
-        for (const s of [-1, 1]) {
-          for (const s2 of [-1, 1]) {
-            det(BX(3.0, 3.0, 0.28), 0x6d3a20, cx + s * 2.6, wy, cz + s2 * (ww / 2 + 0.05));
-            det(BX(2.5, 2.5, 0.22), 0x1a120c, cx + s * 2.6, wy, cz + s2 * (ww / 2 + 0.13));
-            for (let m = -1; m <= 1; m++) det(BX(0.12, 2.5, 0.26), 0x8a5a34, cx + s * 2.6 + m * 0.8, wy, cz + s2 * (ww / 2 + 0.17));
-            det(BX(0.28, 3.0, 0.28), 0x6d3a20, cx + s2 * (ww / 2 + 0.05), wy, cz + s * 2.6);
-            det(BX(0.22, 2.5, 2.5), 0x1a120c, cx + s2 * (ww / 2 + 0.13), wy, cz + s * 2.6);
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          for (const s2 of [-1, 1]) {await __cfYieldIfDue();
+            await det(BX(3.0, 3.0, 0.28), 0x6d3a20, cx + s * 2.6, wy, cz + s2 * (ww / 2 + 0.05));
+            await det(BX(2.5, 2.5, 0.22), 0x1a120c, cx + s * 2.6, wy, cz + s2 * (ww / 2 + 0.13));
+            for (let m = -1; m <= 1; m++) await det(BX(0.12, 2.5, 0.26), 0x8a5a34, cx + s * 2.6 + m * 0.8, wy, cz + s2 * (ww / 2 + 0.17));
+            await det(BX(0.28, 3.0, 0.28), 0x6d3a20, cx + s2 * (ww / 2 + 0.05), wy, cz + s * 2.6);
+            await det(BX(0.22, 2.5, 2.5), 0x1a120c, cx + s2 * (ww / 2 + 0.13), wy, cz + s * 2.6);
           }
         }
       }
-      roof(cx, cz, sz * 0.80, sz * 0.80, 1.0 + h + 0.42 + h * 0.60 + 0.3);
+      await roof(cx, cz, sz * 0.80, sz * 0.80, 1.0 + h + 0.42 + h * 0.60 + 0.3);
     }
     // ---------- 院墙 ----------
     // 【fix309】院墙重做：石基 + 收分墙身 + 瓦顶（原来是一块灰板压一条深色板，像围墙模型）
-    function wallSeg(x0, z0, x1, z1, h) {
+    async function wallSeg(x0, z0, x1, z1, h) {
       const w0 = Math.abs(x1 - x0), d0 = Math.abs(z1 - z0);
       const W = w0 || 1.4, D = d0 || 1.4;
       const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
       const isX = W >= D;
       // 1) 石基：比墙身宽 0.7，高 0.95
-      det(BX(W + 0.7, 0.95, D + 0.7), 0x9d968a, cx, 0.48, cz);
+      await det(BX(W + 0.7, 0.95, D + 0.7), 0x9d968a, cx, 0.48, cz);
       // 2) 墙身收分：下段宽 0.34，上段收窄
-      brickBox(W + 0.34, (h - 0.95) * 0.55, D + 0.34, cx, 0.95 + (h - 0.95) * 0.28, cz);
-      brickBox(W, (h - 0.95) * 0.5, D, cx, 0.95 + (h - 0.95) * 0.75, cz);
+      await brickBox(W + 0.34, (h - 0.95) * 0.55, D + 0.34, cx, 0.95 + (h - 0.95) * 0.28, cz);
+      await brickBox(W, (h - 0.95) * 0.5, D, cx, 0.95 + (h - 0.95) * 0.75, cz);
       // 3) 瓦顶：两坡 + 正脊，出檐 0.95
       const ow = W + 1.9, od = D + 1.9, ry = h + 0.30;
-      for (const s of [-1, 1]) {
-        if (isX) det(BX(ow, 0.28, od * 0.56), (s > 0 ? CY_TILE : 0x4c525a), cx, ry + 0.16, cz + s * od * 0.235, s * 0.44, 0, 0);
-        else det(BX(ow * 0.56, 0.28, od), (s > 0 ? CY_TILE : 0x4c525a), cx + s * ow * 0.235, ry + 0.16, cz, 0, 0, -s * 0.44);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        if (isX) await det(BX(ow, 0.28, od * 0.56), (s > 0 ? CY_TILE : 0x4c525a), cx, ry + 0.16, cz + s * od * 0.235, s * 0.44, 0, 0);
+        else await det(BX(ow * 0.56, 0.28, od), (s > 0 ? CY_TILE : 0x4c525a), cx + s * ow * 0.235, ry + 0.16, cz, 0, 0, -s * 0.44);
       }
-      if (isX) det(BX(ow, 0.36, 0.72), 0x3b4148, cx, ry + 0.66, cz);
-      else det(BX(0.72, 0.36, od), 0x3b4148, cx, ry + 0.66, cz);
+      if (isX) await det(BX(ow, 0.36, 0.72), 0x3b4148, cx, ry + 0.66, cz);
+      else await det(BX(0.72, 0.36, od), 0x3b4148, cx, ry + 0.66, cz);
       // 4) 屋顶两端起翘
-      if (isX) { for (const s of [-1, 1]) det(BX(1.4, 0.5, 0.9), 0x3b4148, cx + s * (ow / 2 - 0.3), ry + 0.85, cz); }
-      else { for (const s of [-1, 1]) det(BX(0.9, 0.5, 1.4), 0x3b4148, cx, ry + 0.85, cz + s * (od / 2 - 0.3)); }
+      if (isX) { for (const s of [-1, 1]) await det(BX(1.4, 0.5, 0.9), 0x3b4148, cx + s * (ow / 2 - 0.3), ry + 0.85, cz); }
+      else { for (const s of [-1, 1]) await det(BX(0.9, 0.5, 1.4), 0x3b4148, cx, ry + 0.85, cz + s * (od / 2 - 0.3)); }
       // 【fix320】两端转角石柱
-      for (const s of [-1, 1]) {
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
         const ex = isX ? cx + s * (W / 2 + 0.35) : cx;
         const ez = isX ? cz : cz + s * (D / 2 + 0.35);
-        det(BX(1.0, h + 0.55, 1.0), 0x9d968a, ex, (h + 0.55) / 2, ez);
-        det(BX(1.3, 0.28, 1.3), 0xb6b0a2, ex, h + 0.62, ez);
+        await det(BX(1.0, h + 0.55, 1.0), 0x9d968a, ex, (h + 0.55) / 2, ez);
+        await det(BX(1.3, 0.28, 1.3), 0xb6b0a2, ex, h + 0.62, ez);
       }
       // 5) 登记墙顶，供高度场判断"可以站上去"
       (window.__WALL_TOPS = window.__WALL_TOPS || []).push({
@@ -35702,159 +35713,159 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
     // 地面铺装见文件末尾 podiumPlaza（青砖/条石/方砖/卵石）
 
     // ==================== 院墙 ====================
-    wallSeg(X0, ZN, X0, ZS, WALL_H);
-    wallSeg(X1, ZN, X1, ZS, WALL_H);
-    wallSeg(X0 - 1, ZN, X1 + 1, ZN, WALL_H);
-    wallSeg(X0, ZS, 2012, ZS, WALL_H);
-    wallSeg(2038, ZS, X1, ZS, WALL_H);
-    for (const z of [-320, -430, -520, -600]) { wallSeg(X0, z, 2015, z, 4.6); wallSeg(2035, z, X1, z, 4.6); }
+    await wallSeg(X0, ZN, X0, ZS, WALL_H);
+    await wallSeg(X1, ZN, X1, ZS, WALL_H);
+    await wallSeg(X0 - 1, ZN, X1 + 1, ZN, WALL_H);
+    await wallSeg(X0, ZS, 2012, ZS, WALL_H);
+    await wallSeg(2038, ZS, X1, ZS, WALL_H);
+    for (const z of [-320, -430, -520, -600]) {await __cfYieldIfDue(); await wallSeg(X0, z, 2015, z, 4.6); await wallSeg(2035, z, X1, z, 4.6); }
 
     // ==================== 1) 古荷名郡 牌坊（墙外） ====================
-    (function paifang() {
-      for (const dx of [-19, -9, 0, 9, 19]) {
-        det(new THREE.CylinderGeometry(0.68, 0.82, 20.0, 10), 0x8a2f2a, AX + dx, 10.0, -152);
-        det(new THREE.CylinderGeometry(0.95, 1.05, 0.9, 10), 0xb6b0a2, AX + dx, 0.45, -152);
-        det(BX(1.5, 1.2, 1.5), 0xc8c2b4, AX + dx, 0.6, -152);
+    await (async function paifang() {
+      for (const dx of [-19, -9, 0, 9, 19]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.68, 0.82, 20.0, 10), 0x8a2f2a, AX + dx, 10.0, -152);
+        await det(new THREE.CylinderGeometry(0.95, 1.05, 0.9, 10), 0xb6b0a2, AX + dx, 0.45, -152);
+        await det(BX(1.5, 1.2, 1.5), 0xc8c2b4, AX + dx, 0.6, -152);
       }
-      for (const s of [-1, 1]) det(BX(42, 0.8, 0.7), 0x6d3a20, AX, 14.8, -152);
-      det(BX(44, 1.3, 1.7), 0x6d3a20, AX, 17.0, -152);
-      plaque3d('古荷名郡', AX, 15.85, -151.02, 15.6, 5.6, '#1c2f52', '#e8c86a');
-      roof(AX, -152, 50, 5.4, 19.2);
-      for (const s of [-1, 1]) roof(AX + s * 16.5, -152, 18, 4.2, 17.4);
-      for (const s of [-1, 1]) {                        // 红幡
-        det(new THREE.CylinderGeometry(0.12, 0.12, 8, 6), 0x6d3a20, AX + s * 24, 4, -150);
-        det(BX(2.4, 5.2, 0.12), 0xc0392b, AX + s * 25.4, 5.6, -150);
+      for (const s of [-1, 1]) await det(BX(42, 0.8, 0.7), 0x6d3a20, AX, 14.8, -152);
+      await det(BX(44, 1.3, 1.7), 0x6d3a20, AX, 17.0, -152);
+      await plaque3d('古荷名郡', AX, 15.85, -151.02, 15.6, 5.6, '#1c2f52', '#e8c86a');
+      await roof(AX, -152, 50, 5.4, 19.2);
+      for (const s of [-1, 1]) await roof(AX + s * 16.5, -152, 18, 4.2, 17.4);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();                        // 红幡
+        await det(new THREE.CylinderGeometry(0.12, 0.12, 8, 6), 0x6d3a20, AX + s * 24, 4, -150);
+        await det(BX(2.4, 5.2, 0.12), 0xc0392b, AX + s * 25.4, 5.6, -150);
       }
-      for (const s of [-1, 1]) {                        // 石狮
-        det(BX(2.6, 1.0, 2.6), 0xb6b0a2, AX + s * 14, 0.5, -166);
-        det(BX(1.5, 1.7, 2.1), 0x9a958c, AX + s * 14, 1.95, -166);
-        det(new THREE.SphereGeometry(0.95, 10, 8), 0x9a958c, AX + s * 14, 3.2, -165.4);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();                        // 石狮
+        await det(BX(2.6, 1.0, 2.6), 0xb6b0a2, AX + s * 14, 0.5, -166);
+        await det(BX(1.5, 1.7, 2.1), 0x9a958c, AX + s * 14, 1.95, -166);
+        await det(new THREE.SphereGeometry(0.95, 10, 8), 0x9a958c, AX + s * 14, 3.2, -165.4);
       }
     })();
 
     // ==================== 2) 州治门楼（砖城台 + 拱门 + 重檐谯楼） ====================
-    (    function zhouzhiGate() {
+    await (    async function zhouzhiGate() {
       // 【fix361】城门楼整体重做：城台加高加厚、门洞打通、券脸/腰线/垛口/斗拱/重檐全套
       const GZ = -196, TW = 32, TH = 13.2, TD = 17, OW = 10.4, SPR = 5.6, AR = OW / 2;
       const ARCH = SPR + AR;                       // 拱顶 10.8
       const FRONT = GZ + TD / 2, BACK = GZ - TD / 2;
       // ---------- 城台石基 ----------
-      det(BX(TW + 1.4, 1.7, TD + 1.4), 0xa8a29a, AX, 0.85, GZ);
-      for (let i = 0; i < 25; i++) {
-        det(BX(1.1, 1.7, 0.24), 0x9a948a, AX - TW / 2 + 0.7 + i * (TW - 1.4) / 24, 0.85, FRONT + 0.72);
-        det(BX(1.1, 1.7, 0.24), 0x9a948a, AX - TW / 2 + 0.7 + i * (TW - 1.4) / 24, 0.85, BACK - 0.72);
+      await det(BX(TW + 1.4, 1.7, TD + 1.4), 0xa8a29a, AX, 0.85, GZ);
+      for (let i = 0; i < 25; i++) {await __cfYieldIfDue();
+        await det(BX(1.1, 1.7, 0.24), 0x9a948a, AX - TW / 2 + 0.7 + i * (TW - 1.4) / 24, 0.85, FRONT + 0.72);
+        await det(BX(1.1, 1.7, 0.24), 0x9a948a, AX - TW / 2 + 0.7 + i * (TW - 1.4) / 24, 0.85, BACK - 0.72);
       }
       // ---------- 两侧墩台（三段收分）----------
       const pierW = (TW - OW) / 2, pierX = (OW + pierW) / 2;
-      for (const s of [-1, 1]) {
-        brickBox(pierW, 1.3, TD, AX + s * pierX, 1.7 + 0.65, GZ);
-        brickBox(pierW - 0.35, TH - 3.6, TD - 0.35, AX + s * pierX, 1.7 + 1.3 + (TH - 3.6) / 2, GZ);
-        brickBox(pierW - 0.75, 1.1, TD - 0.75, AX + s * pierX, TH - 0.55, GZ);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await brickBox(pierW, 1.3, TD, AX + s * pierX, 1.7 + 0.65, GZ);
+        await brickBox(pierW - 0.35, TH - 3.6, TD - 0.35, AX + s * pierX, 1.7 + 1.3 + (TH - 3.6) / 2, GZ);
+        await brickBox(pierW - 0.75, 1.1, TD - 0.75, AX + s * pierX, TH - 0.55, GZ);
       }
       // 腰线（石腰带，绕城台一圈）
-      det(BX(TW + 0.5, 0.34, TD + 0.5), 0xb6b0a2, AX, 7.4, GZ);
+      await det(BX(TW + 0.5, 0.34, TD + 0.5), 0xb6b0a2, AX, 7.4, GZ);
       // ---------- 拱顶以上门楣 ----------
-      brickBox(TW, TH - ARCH, TD, AX, ARCH + (TH - ARCH) / 2, GZ);
+      await brickBox(TW, TH - ARCH, TD, AX, ARCH + (TH - ARCH) / 2, GZ);
       // ---------- 券脸（两道石拱圈，前后各一）----------
-      for (const zf of [FRONT + 0.10, BACK - 0.10]) {
-        for (let i = 0; i <= 16; i++) {
+      for (const zf of [FRONT + 0.10, BACK - 0.10]) {await __cfYieldIfDue();
+        for (let i = 0; i <= 16; i++) {await __cfYieldIfDue();
           const a = Math.PI * i / 16;
-          det(BX(1.35, 1.15, 0.85), 0xb0aa9e, AX - Math.cos(a) * (AR + 0.52), SPR + Math.sin(a) * (AR + 0.52), zf, 0, 0, -a + Math.PI / 2);
+          await det(BX(1.35, 1.15, 0.85), 0xb0aa9e, AX - Math.cos(a) * (AR + 0.52), SPR + Math.sin(a) * (AR + 0.52), zf, 0, 0, -a + Math.PI / 2);
         }
       }
       // ---------- 门洞：内壁石灰面 + 地面石 + 灯 ----------
-      for (const s of [-1, 1]) {
-        det(BX(0.40, ARCH, TD + 0.2), 0xa8a29a, AX + s * (OW / 2 + 0.16), ARCH / 2, GZ);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.40, ARCH, TD + 0.2), 0xa8a29a, AX + s * (OW / 2 + 0.16), ARCH / 2, GZ);
       }
-      det(BX(OW + 1.6, 0.30, TD + 5.0), 0xb0aa9e, AX, 0.15, GZ);
-      det(BX(OW + 2.4, 0.20, 1.2), 0xb8b4a8, AX, 0.10, FRONT + 2.2);
-      for (const s of [-1, 1]) {
-        det(BX(0.5, 0.9, 0.5), 0xc8a24a, AX + s * (OW / 2 - 0.5), 6.6, GZ + 3.2);
-        det(BX(0.5, 0.9, 0.5), 0xc8a24a, AX + s * (OW / 2 - 0.5), 6.6, GZ - 3.2);
+      await det(BX(OW + 1.6, 0.30, TD + 5.0), 0xb0aa9e, AX, 0.15, GZ);
+      await det(BX(OW + 2.4, 0.20, 1.2), 0xb8b4a8, AX, 0.10, FRONT + 2.2);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.5, 0.9, 0.5), 0xc8a24a, AX + s * (OW / 2 - 0.5), 6.6, GZ + 3.2);
+        await det(BX(0.5, 0.9, 0.5), 0xc8a24a, AX + s * (OW / 2 - 0.5), 6.6, GZ - 3.2);
       }
       // ---------- 大门两扇（贴洞壁敞开，不挡路）----------
-      for (const s of [-1, 1]) {
-        det(BX(0.36, 8.6, 4.8), 0x6b2b22, AX + s * (OW / 2 - 0.42), 4.55, GZ - 3.6);
-        det(BX(0.42, 0.24, 4.8), 0x4a1c16, AX + s * (OW / 2 - 0.42), 0.30, GZ - 3.6);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.36, 8.6, 4.8), 0x6b2b22, AX + s * (OW / 2 - 0.42), 4.55, GZ - 3.6);
+        await det(BX(0.42, 0.24, 4.8), 0x4a1c16, AX + s * (OW / 2 - 0.42), 0.30, GZ - 3.6);
         for (let r5 = 0; r5 < 5; r5++) for (let c5 = 0; c5 < 3; c5++)
-          det(new THREE.SphereGeometry(0.13, 6, 5), 0xc8a24a, AX + s * (OW / 2 - 0.60), 1.55 + r5 * 1.35, GZ - 4.9 + c5 * 1.25);
-        det(new THREE.CylinderGeometry(0.30, 0.30, 0.12, 12), 0xc8a24a, AX + s * (OW / 2 - 0.66), 4.30, GZ - 1.5, 0, 0, Math.PI / 2);
+          await det(new THREE.SphereGeometry(0.13, 6, 5), 0xc8a24a, AX + s * (OW / 2 - 0.60), 1.55 + r5 * 1.35, GZ - 4.9 + c5 * 1.25);
+        await det(new THREE.CylinderGeometry(0.30, 0.30, 0.12, 12), 0xc8a24a, AX + s * (OW / 2 - 0.66), 4.30, GZ - 1.5, 0, 0, Math.PI / 2);
       }
       // ---------- 门额匾 ----------
-      det(BX(10.6, 4.0, 0.5), 0x2b3a5c, AX, TH - 2.4, FRONT + 0.22);
-      det(BX(11.2, 0.45, 0.72), 0xc8a24a, AX, TH - 0.55, FRONT + 0.24);
-      det(BX(11.2, 0.45, 0.72), 0xc8a24a, AX, TH - 4.25, FRONT + 0.24);
-      plaque3d('荷芷', AX, TH - 2.4, FRONT + 0.50, 9.4, 3.2, '#1b2a4a', '#e8c86a');
+      await det(BX(10.6, 4.0, 0.5), 0x2b3a5c, AX, TH - 2.4, FRONT + 0.22);
+      await det(BX(11.2, 0.45, 0.72), 0xc8a24a, AX, TH - 0.55, FRONT + 0.24);
+      await det(BX(11.2, 0.45, 0.72), 0xc8a24a, AX, TH - 4.25, FRONT + 0.24);
+      await plaque3d('荷芷', AX, TH - 2.4, FRONT + 0.50, 9.4, 3.2, '#1b2a4a', '#e8c86a');
       // ---------- 城台顶垛口（前后各一排，垛+口）----------
-      for (const zf of [FRONT - 0.58, BACK + 0.58]) {
-        for (let i = 0; i < 13; i++) {
+      for (const zf of [FRONT - 0.58, BACK + 0.58]) {await __cfYieldIfDue();
+        for (let i = 0; i < 13; i++) {await __cfYieldIfDue();
           const mx = AX - TW / 2 + 1.3 + i * (TW - 2.6) / 12;
-          det(BX(1.85, 1.95, 1.05), 0x9a948a, mx, TH + 1.0, zf);
-          det(BX(2.05, 0.22, 1.25), 0xb0aa9e, mx, TH + 2.05, zf);
+          await det(BX(1.85, 1.95, 1.05), 0x9a948a, mx, TH + 1.0, zf);
+          await det(BX(2.05, 0.22, 1.25), 0xb0aa9e, mx, TH + 2.05, zf);
         }
       }
-      for (const s of [-1, 1]) {
-        det(BX(1.05, 1.15, TD), 0x9a948a, AX + s * (TW / 2 - 0.55), TH + 0.58, GZ);
-        det(BX(1.25, 0.22, TD + 0.2), 0xb0aa9e, AX + s * (TW / 2 - 0.55), TH + 1.22, GZ);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(1.05, 1.15, TD), 0x9a948a, AX + s * (TW / 2 - 0.55), TH + 0.58, GZ);
+        await det(BX(1.25, 0.22, TD + 0.2), 0xb0aa9e, AX + s * (TW / 2 - 0.55), TH + 1.22, GZ);
       }
       // 城台顶登记为可站立面（钩爪可上城）
       (window.__WALL_TOPS = window.__WALL_TOPS || []).push({ x0: AX - TW / 2, x1: AX + TW / 2, z0: GZ - TD / 2, z1: GZ + TD / 2, top: TH + BASE + 0.5 });
       // ---------- 城楼一层：面阔 22 米、进深 11 米 ----------
       const BX0 = 22, BH = 6.6, TY = TH + 0.45, BZ2 = 9.6;
-      det(BX(BX0 + 3.4, 0.5, BZ2 + 2.6), 0xb6b0a2, AX, TY + 0.25, GZ);
-      det(BX(BX0, BH, BZ2), CY_BRICK, AX, TY + 0.5 + BH / 2, GZ);
-      for (const s of [-1, 1]) {
-        for (let i = 0; i < 7; i++) {
+      await det(BX(BX0 + 3.4, 0.5, BZ2 + 2.6), 0xb6b0a2, AX, TY + 0.25, GZ);
+      await det(BX(BX0, BH, BZ2), CY_BRICK, AX, TY + 0.5 + BH / 2, GZ);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        for (let i = 0; i < 7; i++) {await __cfYieldIfDue();
           const px = AX - BX0 / 2 + 1.7 + i * (BX0 - 3.4) / 6;
-          det(new THREE.CylinderGeometry(0.36, 0.38, BH, 9), 0x7d2f26, px, TY + 0.5 + BH / 2, GZ + s * (BZ2 / 2 + 0.25));
+          await det(new THREE.CylinderGeometry(0.36, 0.38, BH, 9), 0x7d2f26, px, TY + 0.5 + BH / 2, GZ + s * (BZ2 / 2 + 0.25));
         }
         // 檐下斗拱：每间三组
-        for (let i = 0; i < 15; i++) {
+        for (let i = 0; i < 15; i++) {await __cfYieldIfDue();
           const px = AX - BX0 / 2 + 1.2 + i * (BX0 - 2.4) / 14;
-          det(BX(1.15, 0.40, 0.95), (i % 2 ? 0x2e6b4c : 0x27456e), px, TY + 0.5 + BH + 0.30, GZ + s * (BZ2 / 2 + 0.55));
-          det(BX(0.75, 0.36, 1.35), 0x8a2f2a, px, TY + 0.5 + BH + 0.68, GZ + s * (BZ2 / 2 + 0.55));
-          det(BX(0.30, 0.30, 1.55), 0xc8a24a, px, TY + 0.5 + BH + 1.02, GZ + s * (BZ2 / 2 + 0.55));
+          await det(BX(1.15, 0.40, 0.95), (i % 2 ? 0x2e6b4c : 0x27456e), px, TY + 0.5 + BH + 0.30, GZ + s * (BZ2 / 2 + 0.55));
+          await det(BX(0.75, 0.36, 1.35), 0x8a2f2a, px, TY + 0.5 + BH + 0.68, GZ + s * (BZ2 / 2 + 0.55));
+          await det(BX(0.30, 0.30, 1.55), 0xc8a24a, px, TY + 0.5 + BH + 1.02, GZ + s * (BZ2 / 2 + 0.55));
         }
-        det(BX(BX0 - 1.0, 0.30, 0.30), 0xc8a24a, AX, TY + 0.5 + BH + 1.28, GZ + s * (BZ2 / 2 + 0.62));
+        await det(BX(BX0 - 1.0, 0.30, 0.30), 0xc8a24a, AX, TY + 0.5 + BH + 1.28, GZ + s * (BZ2 / 2 + 0.62));
       }
       // 一层匾（城楼正面）
-      det(BX(7.4, 2.6, 0.4), 0x1b2a4a, AX, TY + 0.5 + BH - 1.6, GZ + BZ2 / 2 + 0.42);
-      plaque3d('古荷名郡', AX, TY + 0.5 + BH - 1.6, GZ + BZ2 / 2 + 0.64, 6.4, 1.9, '#1b2a4a', '#e8c86a');
-      roof(AX, GZ, BX0 + 2.6, BZ2 + 2.2, TY + 0.5 + BH + 1.35);
+      await det(BX(7.4, 2.6, 0.4), 0x1b2a4a, AX, TY + 0.5 + BH - 1.6, GZ + BZ2 / 2 + 0.42);
+      await plaque3d('古荷名郡', AX, TY + 0.5 + BH - 1.6, GZ + BZ2 / 2 + 0.64, 6.4, 1.9, '#1b2a4a', '#e8c86a');
+      await roof(AX, GZ, BX0 + 2.6, BZ2 + 2.2, TY + 0.5 + BH + 1.35);
       // ---------- 城楼二层：敞轩 + 钟鼓（重檐）----------
       {
         const ty2 = TY + 0.5 + BH + 2.4;
-        det(BX(15.0, 0.34, 8.6), 0x6d3a20, AX, ty2 + 0.17, GZ);
-        for (const s of [-1, 1]) {
-          for (let i = 0; i < 5; i++) {
+        await det(BX(15.0, 0.34, 8.6), 0x6d3a20, AX, ty2 + 0.17, GZ);
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          for (let i = 0; i < 5; i++) {await __cfYieldIfDue();
             const px2 = AX - 5.8 + i * 2.9;
-            det(new THREE.CylinderGeometry(0.28, 0.30, 4.0, 8), 0x7d2f26, px2, ty2 + 2.2, GZ + s * 3.5);
-            det(new THREE.CylinderGeometry(0.44, 0.44, 0.22, 8), 0xa8a294, px2, ty2 + 0.44, GZ + s * 3.5);
+            await det(new THREE.CylinderGeometry(0.28, 0.30, 4.0, 8), 0x7d2f26, px2, ty2 + 2.2, GZ + s * 3.5);
+            await det(new THREE.CylinderGeometry(0.44, 0.44, 0.22, 8), 0xa8a294, px2, ty2 + 0.44, GZ + s * 3.5);
           }
-          det(BX(12.4, 0.16, 0.20), 0x6d3a20, AX, ty2 + 1.55, GZ + s * 3.5);
-          det(BX(12.4, 0.16, 0.20), 0x6d3a20, AX, ty2 + 0.85, GZ + s * 3.5);
+          await det(BX(12.4, 0.16, 0.20), 0x6d3a20, AX, ty2 + 1.55, GZ + s * 3.5);
+          await det(BX(12.4, 0.16, 0.20), 0x6d3a20, AX, ty2 + 0.85, GZ + s * 3.5);
         }
         for (const s of [-1, 1]) for (let i = 0; i < 3; i++)
-          det(new THREE.CylinderGeometry(0.28, 0.30, 4.0, 8), 0x7d2f26, AX + s * 6.6, ty2 + 2.2, GZ - 2.2 + i * 2.2);
-        det(BX(12.8, 3.4, 5.6), 0x2b2118, AX, ty2 + 2.0, GZ);
+          await det(new THREE.CylinderGeometry(0.28, 0.30, 4.0, 8), 0x7d2f26, AX + s * 6.6, ty2 + 2.2, GZ - 2.2 + i * 2.2);
+        await det(BX(12.8, 3.4, 5.6), 0x2b2118, AX, ty2 + 2.0, GZ);
         // 铜钟
-        det(new THREE.CylinderGeometry(1.05, 1.28, 2.2, 12), 0x7a5a2a, AX - 4.2, ty2 + 3.7, GZ);
-        det(new THREE.SphereGeometry(0.30, 8, 6), 0x6b4a20, AX - 4.2, ty2 + 5.9, GZ);
+        await det(new THREE.CylinderGeometry(1.05, 1.28, 2.2, 12), 0x7a5a2a, AX - 4.2, ty2 + 3.7, GZ);
+        await det(new THREE.SphereGeometry(0.30, 8, 6), 0x6b4a20, AX - 4.2, ty2 + 5.9, GZ);
         // 大鼓
-        det(new THREE.CylinderGeometry(1.25, 1.25, 1.9, 14), 0x8a2f2a, AX + 4.2, ty2 + 3.2, GZ, 0, 0, Math.PI / 2);
-        det(BX(1.6, 0.9, 1.6), 0x4a2416, AX + 4.2, ty2 + 1.6, GZ);
+        await det(new THREE.CylinderGeometry(1.25, 1.25, 1.9, 14), 0x8a2f2a, AX + 4.2, ty2 + 3.2, GZ, 0, 0, Math.PI / 2);
+        await det(BX(1.6, 0.9, 1.6), 0x4a2416, AX + 4.2, ty2 + 1.6, GZ);
       }
-      roof(AX, GZ, 16.6, 10.4, TY + 0.5 + BH + 6.4);
-      det(new THREE.SphereGeometry(0.55, 10, 8), 0xd8b45c, AX, TY + 0.5 + BH + 9.6, GZ, 0, 0, 0, true);
+      await roof(AX, GZ, 16.6, 10.4, TY + 0.5 + BH + 6.4);
+      await det(new THREE.SphereGeometry(0.55, 10, 8), 0xd8b45c, AX, TY + 0.5 + BH + 9.6, GZ, 0, 0, 0, true);
     })();
 
     // 【fix362】整座衙署的石台基：衙署以前只有一份'隐形地面'，视觉上房子是浮在街面上的
     // 这里铺一整块 2.6 米高的石台（台面与高度场一致），所有殿宇都实打实站在石台上
     // 【fix374】台基恢复碰撞：上一版做成纯视觉后，钩爪落点没有实体地板，人会掉到台面底下
-    det(BX(286, 3.46, 700), 0x9d968a, AX, 0.77, -485);
+    await det(BX(286, 3.46, 700), 0x9d968a, AX, 0.77, -485);
     // 【fix379】台面青砖铺地：canvas 砖纹贴图平铺，替掉一整片土黄
     // 【fix382】台面改几何砖铺地：InstancedMesh 一次性画完，每块砖独立实体 + 缝隙
-    (function podiumBrickGeo() {
+    await (async function podiumBrickGeo() {
       const S = 3.0, X0p = 1878, X1p = 2186, Z0p = -846, Z1p = -134;
       const nx = Math.floor((X1p - X0p) / S), nz = Math.floor((Z1p - Z0p) / S);
       const geo = new THREE.BoxGeometry(S - 0.07, 0.12, S - 0.07);
@@ -35862,7 +35873,7 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       const im = new THREE.InstancedMesh(geo, mat, nx * nz);
       const m4 = new THREE.Matrix4(), cc = new THREE.Color();
       let k = 0;
-      for (let ix = 0; ix < nx; ix++) for (let iz = 0; iz < nz; iz++) {
+      for (let ix = 0; ix < nx; ix++) for (let iz = 0; iz < nz; iz++) {await __cfYieldIfDue();
         m4.makeTranslation(X0p + ix * S + S / 2, 2.68, Z0p + iz * S + S / 2);   // 【fix411】砖面再降 4cm：和铺在地上的踏道/甬道条不再同高，消除深灰小方块闪烁   // 【fix389】砖面高度之前多加了 BASE，整层砖浮在头顶 2.8 米，所以压低视角看到的是砖底面
         im.setMatrixAt(k, m4);
         const gv = 0.56 + ((ix * 7 + iz * 13) % 5) * 0.022;
@@ -35876,139 +35887,139 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       g.add(im);
     })();
     // 台面四周压顶石 + 收边
-    for (const s of [-1, 1]) {
-      det(BX(288, 0.30, 1.6), 0xc0bab0, AX, 2.44, -485 + s * 349);
-      det(BX(1.6, 0.30, 700), 0xc0bab0, AX + s * 143.5, 2.44, -485);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(288, 0.30, 1.6), 0xc0bab0, AX, 2.44, -485 + s * 349);
+      await det(BX(1.6, 0.30, 700), 0xc0bab0, AX + s * 143.5, 2.44, -485);
     }
     // 台面拼缝（每 4 米一道，让大平面不至于是死白一块）
-    for (let zp = -142; zp > -836; zp -= 4) det(BX(284, 0.03, 0.10), 0xa8a294, AX, 2.58, zp);
-    for (let xp = -140; xp < 140; xp += 4) det(BX(0.10, 0.03, 698), 0xa8a294, AX + xp, 2.58, -485);
+    for (let zp = -142; zp > -836; zp -= 4) await det(BX(284, 0.03, 0.10), 0xa8a294, AX, 2.58, zp);
+    for (let xp = -140; xp < 140; xp += 4) await det(BX(0.10, 0.03, 698), 0xa8a294, AX + xp, 2.58, -485);
     // 南端大台阶（从街面走上衙署石台）
-    stairs(AX, -136, 26, 6, 0.43, 1);
-    for (const s of [-1, 1]) {
-      det(BX(1.1, 1.15, 1.1), 0xc0bab0, AX + s * 13.6, 3.2, -140);
-      det(new THREE.SphereGeometry(0.34, 8, 6), 0xb6b0a6, AX + s * 13.6, 3.95, -140);
+    await stairs(AX, -136, 26, 6, 0.43, 1);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(1.1, 1.15, 1.1), 0xc0bab0, AX + s * 13.6, 3.2, -140);
+      await det(new THREE.SphereGeometry(0.34, 8, 6), 0xb6b0a6, AX + s * 13.6, 3.95, -140);
     }
 
     // ==================== 3) 荷芷署大门（悬山 + 大台阶 + 石碑） ====================
-    hall(AX, -252, 38, 17, 11.2, { plaque: '荷芷署', stepN: 7, roofStyle: 'xuanshan' });
-    for (const s of [-1, 1]) {
-      det(BX(2.8, 1.1, 2.8), 0xb6b0a2, AX + s * 13, 0.55, -232);
-      det(BX(1.6, 1.9, 2.3), 0x9a958c, AX + s * 13, 2.1, -232);
-      det(new THREE.SphereGeometry(1.0, 10, 8), 0x9a958c, AX + s * 13, 3.45, -231.4);
-      det(new THREE.SphereGeometry(0.36, 8, 6), 0x8a857c, AX + s * 13.5, 3.9, -230.4);
+    await hall(AX, -252, 38, 17, 11.2, { plaque: '荷芷署', stepN: 7, roofStyle: 'xuanshan' });
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(2.8, 1.1, 2.8), 0xb6b0a2, AX + s * 13, 0.55, -232);
+      await det(BX(1.6, 1.9, 2.3), 0x9a958c, AX + s * 13, 2.1, -232);
+      await det(new THREE.SphereGeometry(1.0, 10, 8), 0x9a958c, AX + s * 13, 3.45, -231.4);
+      await det(new THREE.SphereGeometry(0.36, 8, 6), 0x8a857c, AX + s * 13.5, 3.9, -230.4);
       // 石碑：越诉笞五十 / 诬告加三等
-      det(BX(2.0, 0.5, 1.4), 0xb8b4a8, AX + s * 24, 0.25, -228);
-      det(BX(1.4, 3.0, 0.4), 0xa8a29a, AX + s * 24, 1.7, -228);
-      plaque(s < 0 ? '越诉笞五十' : '诬告加三等', AX + s * 24, 1.9, -227.7, 1.3, 2.4, '#b8b4a8', '#2b2b2b', s < 0 ? 0.15 : -0.15);
+      await det(BX(2.0, 0.5, 1.4), 0xb8b4a8, AX + s * 24, 0.25, -228);
+      await det(BX(1.4, 3.0, 0.4), 0xa8a29a, AX + s * 24, 1.7, -228);
+      await plaque(s < 0 ? '越诉笞五十' : '诬告加三等', AX + s * 24, 1.9, -227.7, 1.3, 2.4, '#b8b4a8', '#2b2b2b', s < 0 ? 0.15 : -0.15);
     }
     // 门房
-    wing(AX - 30, -258, 12, 10, 4.8);
-    wing(AX + 30, -258, 12, 10, 4.8);
+    await wing(AX - 30, -258, 12, 10, 4.8);
+    await wing(AX + 30, -258, 12, 10, 4.8);
 
     // ==================== 4) 仪门 ====================
     // 【fix312】仪门重做：台基 + 三开间 + 红色栅栏门 + 石狮 + 门楣匾（照实景照片）
-    (function yimen() {
+    await (async function yimen() {
       const Z = -320, GAP = 13, ROW = 11, D = 16;
-      det(BX(40, 1.1, 22), 0xb6b0a2, AX, 0.55, Z);                 // 台基
-      det(BX(38, 0.24, 20), 0xc8c2b4, AX, 1.2, Z);                  // 台面石
-      for (const s of [-1, 1]) {
-        det(BX(ROW, 8.8, D), CY_BRICK, AX + s * (GAP / 2 + ROW / 2), 1.1 + 4.4, Z);   // 侧墙
-        det(BX(ROW + 0.8, 0.55, D + 0.8), 0x3b4148, AX + s * (GAP / 2 + ROW / 2), 1.1 + 9.08, Z);
+      await det(BX(40, 1.1, 22), 0xb6b0a2, AX, 0.55, Z);                 // 台基
+      await det(BX(38, 0.24, 20), 0xc8c2b4, AX, 1.2, Z);                  // 台面石
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(ROW, 8.8, D), CY_BRICK, AX + s * (GAP / 2 + ROW / 2), 1.1 + 4.4, Z);   // 侧墙
+        await det(BX(ROW + 0.8, 0.55, D + 0.8), 0x3b4148, AX + s * (GAP / 2 + ROW / 2), 1.1 + 9.08, Z);
       }
       // 门洞上方的额枋与匾
-      det(BX(GAP + 1.2, 1.3, 2.0), 0x8a2f2a, AX, 1.1 + 6.2, Z + D / 2 - 1.0);
-      det(BX(GAP + 2.4, 0.5, 0.5), 0x2e6b4c, AX, 1.1 + 7.4, Z + D / 2 + 0.2);
-      plaque3d('仪门', AX, 8.55, Z + D / 2 + 0.6, 8.2, 2.5, '#1b2a4a', '#e8c86a');
+      await det(BX(GAP + 1.2, 1.3, 2.0), 0x8a2f2a, AX, 1.1 + 6.2, Z + D / 2 - 1.0);
+      await det(BX(GAP + 2.4, 0.5, 0.5), 0x2e6b4c, AX, 1.1 + 7.4, Z + D / 2 + 0.2);
+      await plaque3d('仪门', AX, 8.55, Z + D / 2 + 0.6, 8.2, 2.5, '#1b2a4a', '#e8c86a');
       // 红色栅栏门（照片里最醒目的那排红栏杆）
       // 中间留 5.2 米门道，红栏杆只拦两侧开间
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 22; i++) {await __cfYieldIfDue();
         const bx = AX - GAP / 2 + 0.5 + i * (GAP - 1) / 21;
         if (Math.abs(bx - AX) < 2.9) continue;
-        det(new THREE.CylinderGeometry(0.16, 0.16, 5.6, 6), 0xa8322a, bx, 1.1 + 2.9, Z + D / 2 + 0.9);
+        await det(new THREE.CylinderGeometry(0.16, 0.16, 5.6, 6), 0xa8322a, bx, 1.1 + 2.9, Z + D / 2 + 0.9);
       }
-      for (const s of [-1, 1]) det(new THREE.CylinderGeometry(0.34, 0.38, 6.2, 10), 0x7d2f26, AX + s * 2.9, 1.1 + 3.1, Z + D / 2 + 0.9);
-      det(BX(6.4, 0.9, 0.55), 0x8a2f2a, AX, 1.1 + 6.3, Z + D / 2 + 0.9);
-      det(BX(6.8, 0.22, 0.6), 0xc8a24a, AX, 1.1 + 5.8, Z + D / 2 + 0.9);
-      det(BX(GAP, 0.34, 0.34), 0xa8322a, AX, 1.1 + 5.4, Z + D / 2 + 0.9);
-      det(BX(GAP, 0.34, 0.34), 0xa8322a, AX, 1.1 + 1.4, Z + D / 2 + 0.9);
+      for (const s of [-1, 1]) await det(new THREE.CylinderGeometry(0.34, 0.38, 6.2, 10), 0x7d2f26, AX + s * 2.9, 1.1 + 3.1, Z + D / 2 + 0.9);
+      await det(BX(6.4, 0.9, 0.55), 0x8a2f2a, AX, 1.1 + 6.3, Z + D / 2 + 0.9);
+      await det(BX(6.8, 0.22, 0.6), 0xc8a24a, AX, 1.1 + 5.8, Z + D / 2 + 0.9);
+      await det(BX(GAP, 0.34, 0.34), 0xa8322a, AX, 1.1 + 5.4, Z + D / 2 + 0.9);
+      await det(BX(GAP, 0.34, 0.34), 0xa8322a, AX, 1.1 + 1.4, Z + D / 2 + 0.9);
       // 四根红柱
       for (const s of [-1, 1]) for (const s2 of [-1, 1])
-        det(new THREE.CylinderGeometry(0.40, 0.46, 9.4, 10), 0x7d2f26, AX + s * 6.2, 1.1 + 4.7, Z + D / 2 + 2.4 + s2 * 0.1);
+        await det(new THREE.CylinderGeometry(0.40, 0.46, 9.4, 10), 0x7d2f26, AX + s * 6.2, 1.1 + 4.7, Z + D / 2 + 2.4 + s2 * 0.1);
       // 瓦顶（高于侧墙）
-      roof(AX, Z, 46, 20, 1.1 + 9.4);
+      await roof(AX, Z, 46, 20, 1.1 + 9.4);
       // 石狮一对（放门前）
-      for (const s of [-1, 1]) {
-        det(BX(2.8, 1.1, 2.8), 0xb6b0a2, AX + s * 15, 0.55, Z + D / 2 + 5.5);
-        det(BX(1.6, 1.9, 2.2), 0x9a958c, AX + s * 15, 1.95, Z + D / 2 + 5.5);
-        det(new THREE.SphereGeometry(1.0, 10, 8), 0x9a958c, AX + s * 15, 3.35, Z + D / 2 + 6.1);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(2.8, 1.1, 2.8), 0xb6b0a2, AX + s * 15, 0.55, Z + D / 2 + 5.5);
+        await det(BX(1.6, 1.9, 2.2), 0x9a958c, AX + s * 15, 1.95, Z + D / 2 + 5.5);
+        await det(new THREE.SphereGeometry(1.0, 10, 8), 0x9a958c, AX + s * 15, 3.35, Z + D / 2 + 6.1);
       }
       // 【fix341】仪门两侧八字墙（撇山影壁）
-      for (const s of [-1, 1]) {
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
         const bx = AX + s * 25.5, bz = -313;
-        det(BX(11, 4.8, 0.9), 0x9d968a, bx, 2.4, bz, 0, s * 0.52, 0);
-        det(BX(11.6, 0.55, 1.35), 0x3b4148, bx, 5.02, bz, 0, s * 0.52, 0);
-        det(BX(8.0, 2.2, 0.24), 0x8a2f2a, bx + s * 0.2, 2.6, bz + 0.55, 0, s * 0.52, 0);
+        await det(BX(11, 4.8, 0.9), 0x9d968a, bx, 2.4, bz, 0, s * 0.52, 0);
+        await det(BX(11.6, 0.55, 1.35), 0x3b4148, bx, 5.02, bz, 0, s * 0.52, 0);
+        await det(BX(8.0, 2.2, 0.24), 0x8a2f2a, bx + s * 0.2, 2.6, bz + 0.55, 0, s * 0.52, 0);
       }
       // 台阶
-      stairs(AX, Z + D / 2 + 4.0, 18, 5, 0.22, 1);
+      await stairs(AX, Z + D / 2 + 4.0, 18, 5, 0.22, 1);
     })();
-    for (const s of [-1, 1]) wing(AX + s * 26, -320, 12, 9, 4.4);
+    for (const s of [-1, 1]) await wing(AX + s * 26, -320, 12, 9, 4.4);
 
     // 【fix342】前院碑刻：三块记事碑（碑座 + 碑身 + 碑帽 + 字）
-    (function steles() {
+    await (async function steles() {
       const list = [[AX - 46, -196, '荷芷署重修记', '乾隆二十三年'], [AX + 46, -196, '州治题名碑', '道光九年'], [AX - 46, -262, '公生明训碑', '康熙五十年']];
-      for (const it of list) {
+      for (const it of list) {await __cfYieldIfDue();
         // 【fix491】碑座/碑身/碑帽同样按台基顶面抬起来（原来碑面字被台基埋掉大半）
         let _sl = 0;
         { const _floor = 6.25; if (_floor > BASE) _sl = _floor - BASE; }   // 碑座坐在 6.25 米的台基顶面
         if (!(_sl > 0)) _sl = 0;
-        det(BX(2.6, 0.5, 1.6), 0xa8a294, it[0], 0.25 + _sl, it[1]);
-        det(BX(1.8, 2.6, 0.44), 0xb0aa9e, it[0], 1.85 + _sl, it[1]);
-        det(BX(2.1, 0.36, 0.62), 0xb8b4a8, it[0], 3.34 + _sl, it[1]);
-        plaque3d(it[2], it[0], 2.20 + _sl, it[1] + 0.26, 1.45, 0.95, '#b8b4a8', '#2b2b2b');
-        plaque3d(it[3], it[0], 1.45 + _sl, it[1] + 0.26, 1.30, 0.42, '#b8b4a8', '#4a3f34');
+        await det(BX(2.6, 0.5, 1.6), 0xa8a294, it[0], 0.25 + _sl, it[1]);
+        await det(BX(1.8, 2.6, 0.44), 0xb0aa9e, it[0], 1.85 + _sl, it[1]);
+        await det(BX(2.1, 0.36, 0.62), 0xb8b4a8, it[0], 3.34 + _sl, it[1]);
+        await plaque3d(it[2], it[0], 2.20 + _sl, it[1] + 0.26, 1.45, 0.95, '#b8b4a8', '#2b2b2b');
+        await plaque3d(it[3], it[0], 1.45 + _sl, it[1] + 0.26, 1.30, 0.42, '#b8b4a8', '#4a3f34');
       }
     })();
 
     // 【fix334】东西跨院：偏门外各一座小院（下沉台地 + 院墙 + 厢房 + 影壁 + 石桌）
-    for (const sd of [-1, 1]) {
+    for (const sd of [-1, 1]) {await __cfYieldIfDue();
       const gx = sd < 0 ? X0 : X1, ex = gx + sd * 48;
       // 台地（顶面与主台基同高）
-      det(BX(52, 2.6, 120), 0xb6b0a2, gx + sd * 26, -1.30, -222);
-      det(BX(52, 0.2, 120), 0xc8c2b4, gx + sd * 26, 0.02, -222);
+      await det(BX(52, 2.6, 120), 0xb6b0a2, gx + sd * 26, -1.30, -222);
+      await det(BX(52, 0.2, 120), 0xc8c2b4, gx + sd * 26, 0.02, -222);
       // 三面院墙
-      wallSeg(gx + sd * 2, -162, gx + sd * 50, -162, 4.4);
-      wallSeg(gx + sd * 2, -282, gx + sd * 50, -282, 4.4);
-      wallSeg(gx + sd * 50, -162, gx + sd * 50, -282, 4.4);
+      await wallSeg(gx + sd * 2, -162, gx + sd * 50, -162, 4.4);
+      await wallSeg(gx + sd * 2, -282, gx + sd * 50, -282, 4.4);
+      await wallSeg(gx + sd * 50, -162, gx + sd * 50, -282, 4.4);
       // 厢房
-      wing(ex, -252, 16, 22, 4.8);
-      plaque3d(sd < 0 ? '西跨院' : '东跨院', ex, 4.4, -240.4, 4.6, 1.6, '#1b2a4a', '#e8c86a');
+      await wing(ex, -252, 16, 22, 4.8);
+      await plaque3d(sd < 0 ? '西跨院' : '东跨院', ex, 4.4, -240.4, 4.6, 1.6, '#1b2a4a', '#e8c86a');
       // 【fix343】跨院厢房内部：床榻 + 方桌 + 书架
-      det(BX(2.2, 0.7, 4.4), 0x6d3a20, ex, 1.30, -260);
-      det(BX(2.0, 0.30, 4.0), 0x8a2f2a, ex, 1.80, -260);
-      det(BX(1.4, 0.16, 1.4), 0x6d3a20, ex, 1.42, -246);
-      det(new THREE.CylinderGeometry(0.12, 0.14, 1.3, 6), 0x5a2f18, ex, 0.68, -246);
-      det(BX(0.9, 2.6, 0.4), 0x5a3a24, ex - sd * 4.6, 1.35, -252);
-      for (let k6 = 0; k6 < 4; k6++) det(BX(0.7, 0.14, 0.3), 0xc8b48a, ex - sd * 4.6, 0.60 + k6 * 0.62, -252);
+      await det(BX(2.2, 0.7, 4.4), 0x6d3a20, ex, 1.30, -260);
+      await det(BX(2.0, 0.30, 4.0), 0x8a2f2a, ex, 1.80, -260);
+      await det(BX(1.4, 0.16, 1.4), 0x6d3a20, ex, 1.42, -246);
+      await det(new THREE.CylinderGeometry(0.12, 0.14, 1.3, 6), 0x5a2f18, ex, 0.68, -246);
+      await det(BX(0.9, 2.6, 0.4), 0x5a3a24, ex - sd * 4.6, 1.35, -252);
+      for (let k6 = 0; k6 < 4; k6++) await det(BX(0.7, 0.14, 0.3), 0xc8b48a, ex - sd * 4.6, 0.60 + k6 * 0.62, -252);
       // 影壁（正对院门）
-      det(BX(10, 3.4, 0.9), 0x9d968a, gx + sd * 18, 1.7, -222);
-      det(BX(10.8, 0.4, 1.3), 0x3b4148, gx + sd * 18, 3.5, -222);
-      det(BX(4.0, 2.0, 0.3), 0x8a2f2a, gx + sd * 18, 1.7, -222.6);
+      await det(BX(10, 3.4, 0.9), 0x9d968a, gx + sd * 18, 1.7, -222);
+      await det(BX(10.8, 0.4, 1.3), 0x3b4148, gx + sd * 18, 3.5, -222);
+      await det(BX(4.0, 2.0, 0.3), 0x8a2f2a, gx + sd * 18, 1.7, -222.6);
       // 石桌 + 两个石凳
-      det(new THREE.CylinderGeometry(1.1, 1.1, 0.22, 12), 0xb6b0a2, gx + sd * 30, 1.05, -192);
-      det(new THREE.CylinderGeometry(0.26, 0.30, 0.95, 8), 0xa8a294, gx + sd * 30, 0.48, -192);
-      for (const s5 of [-1, 1]) det(new THREE.CylinderGeometry(0.52, 0.48, 0.55, 10), 0xb0aa9e, gx + sd * 30 + s5 * 2.0, 0.28, -192);
+      await det(new THREE.CylinderGeometry(1.1, 1.1, 0.22, 12), 0xb6b0a2, gx + sd * 30, 1.05, -192);
+      await det(new THREE.CylinderGeometry(0.26, 0.30, 0.95, 8), 0xa8a294, gx + sd * 30, 0.48, -192);
+      for (const s5 of [-1, 1]) await det(new THREE.CylinderGeometry(0.52, 0.48, 0.55, 10), 0xb0aa9e, gx + sd * 30 + s5 * 2.0, 0.28, -192);
     }
 
     // 【fix480】去掉大门前那块悬空的长条地板。
     // 实测：@2025,-124 有一条 236 米长、6 米深、悬在 0.99~1.05 米的薄板（离地约 1 米）。
-    (function killFloatingSlab() {
+    await (async function killFloatingSlab() {
       let n = 0;
       try {
         scene.updateMatrixWorld(true);
         const _all = []; scene.traverse(function (o) { if (o.isMesh) _all.push(o); });
-        for (const m of _all) {
+        for (const m of _all) {await __cfYieldIfDue();
           if (!m.visible) continue;
           const b = new THREE.Box3().setFromObject(m);
           const w = b.max.x - b.min.x, d = b.max.z - b.min.z, h = b.max.y - b.min.y;
@@ -36023,12 +36034,12 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
     // 【fix479 方案B1】东西跨院整块抬到主台基面 5.10 米。
     // 原来跨院台地顶面只有 2.60 米，比主院子（5.10 米）低 2.5 米，站在主院看就是"后面的小房子全埋在地下"。
     // 这里把主院以外的低矮构件统一 +2.50，和主台基面拉平。
-    (function liftSideWingsB1() {
+    await (async function liftSideWingsB1() {
       const DY = 2.50;
       let n = 0;
       try {
         YG.updateMatrixWorld(true);
-        for (const m of YG.children.slice()) {
+        for (const m of YG.children.slice()) {await __cfYieldIfDue();
           if (!m.isMesh) continue;
           const b = new THREE.Box3().setFromObject(m);
           const cx = (b.min.x + b.max.x) / 2;
@@ -36042,89 +36053,89 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       try { window.__LIFT_N = n; } catch (eL2) {}
     })();
     // 【fix333】衙前执事牌：肃静 / 回避 / 荷芷署 / 正堂（成对站在大门前）
-    (function zhishiPai() {
+    await (async function zhishiPai() {
       const names = ['肃静', '回避', '荷芷署', '正堂'];
       let k = 0;
-      for (const sx of [-1, 1]) for (const s2 of [0, 1]) {
+      for (const sx of [-1, 1]) for (const s2 of [0, 1]) {await __cfYieldIfDue();
         const bx = AX + sx * (12.5 + s2 * 5.0), bz = -230;
         // 【fix491】执事牌原来按 y=0 起算，台基顶面比它高一截，牌子下半截（连字）埋进地里。
         // 按台基顶面 platformTopAt 抬起来；只在"确实更高"时抬，绝不往下砸。
         let _lift = 0;
         { const _floor = 6.25; if (_floor > BASE) _lift = _floor - BASE - 0.12; }   // 实测台基顶面 6.32 米，牌座略压进 7 厘米
         if (!(_lift > 0)) _lift = 0;
-        det(BX(1.8, 0.24, 1.1), 0x4a2416, bx, 0.12 + _lift, bz);
-        det(BX(0.26, 3.4, 0.26), 0x5a2f18, bx - 0.55, 1.85 + _lift, bz);
-        det(BX(0.26, 3.4, 0.26), 0x5a2f18, bx + 0.55, 1.85 + _lift, bz);
-        det(BX(1.5, 0.20, 0.32), 0x6d3a20, bx, 3.62 + _lift, bz);
-        plaque3d(names[k % 4], bx, 2.35 + _lift, bz + 0.22, 1.30, 2.70, '#241608', '#e8c86a');
+        await det(BX(1.8, 0.24, 1.1), 0x4a2416, bx, 0.12 + _lift, bz);
+        await det(BX(0.26, 3.4, 0.26), 0x5a2f18, bx - 0.55, 1.85 + _lift, bz);
+        await det(BX(0.26, 3.4, 0.26), 0x5a2f18, bx + 0.55, 1.85 + _lift, bz);
+        await det(BX(1.5, 0.20, 0.32), 0x6d3a20, bx, 3.62 + _lift, bz);
+        await plaque3d(names[k % 4], bx, 2.35 + _lift, bz + 0.22, 1.30, 2.70, '#241608', '#e8c86a');
         k++;
       }
     })();
 
     // ==================== 5) 戒石亭 ====================
-    (function jieshi() {
+    await (async function jieshi() {
       const Z = -372;
       // 【fix335】碑亭挂灯（夜里亮）
       {
         const lm3 = new THREE.MeshBasicMaterial({ color: 0xffb765, fog: false });
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const b3 = new THREE.Mesh(new THREE.SphereGeometry(0.40, 8, 6), lm3);
           b3.position.set(AX + s * 3.2, BASE + 5.0, Z + 3.2); g.add(b3);
-          det(BX(0.08, 0.7, 0.08), 0x5a2f18, AX + s * 3.2, 5.4, Z + 3.2);
+          await det(BX(0.08, 0.7, 0.08), 0x5a2f18, AX + s * 3.2, 5.4, Z + 3.2);
         }
       }
       // 【fix331】戒石亭：正方形碑亭 + 巨碑（正面「公生明」）+ 石栏
-      det(BX(9.0, 0.55, 9.0), 0xbdb6a6, AX, 0.28, Z);
-      det(BX(8.2, 0.18, 8.2), 0xc8c2b4, AX, 0.64, Z);
-      for (const s of [-1, 1]) for (const t2 of [-1, 1]) {
-        det(new THREE.CylinderGeometry(0.34, 0.38, 5.4, 10), 0x7d2f26, AX + s * 3.2, 3.25, Z + t2 * 3.2);
-        det(new THREE.CylinderGeometry(0.55, 0.55, 0.32, 10), 0x9a9078, AX + s * 3.2, 0.82, Z + t2 * 3.2);
+      await det(BX(9.0, 0.55, 9.0), 0xbdb6a6, AX, 0.28, Z);
+      await det(BX(8.2, 0.18, 8.2), 0xc8c2b4, AX, 0.64, Z);
+      for (const s of [-1, 1]) for (const t2 of [-1, 1]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.34, 0.38, 5.4, 10), 0x7d2f26, AX + s * 3.2, 3.25, Z + t2 * 3.2);
+        await det(new THREE.CylinderGeometry(0.55, 0.55, 0.32, 10), 0x9a9078, AX + s * 3.2, 0.82, Z + t2 * 3.2);
       }
-      det(BX(7.6, 0.42, 7.6), 0x5c3a26, AX, 6.05, Z);
-      det(BX(3.0, 0.30, 3.0), 0x2e6b4c, AX, 6.36, Z);
-      roof(AX, Z, 7.6, 7.6, 5.95);
+      await det(BX(7.6, 0.42, 7.6), 0x5c3a26, AX, 6.05, Z);
+      await det(BX(3.0, 0.30, 3.0), 0x2e6b4c, AX, 6.36, Z);
+      await roof(AX, Z, 7.6, 7.6, 5.95);
       // 碑座（龟趺）+ 碑身 + 碑帽
-      det(BX(3.6, 0.9, 2.4), 0xa8a29a, AX, 1.15, Z);
-      det(BX(2.8, 3.6, 0.52), 0xb0aa9e, AX, 3.45, Z);
-      det(BX(3.2, 0.46, 0.80), 0xb8b4a8, AX, 5.42, Z);
-      plaque3d('公生明', AX, 3.70, Z + 0.30, 2.20, 2.90, '#b8b4a8', '#2b2b2b');
-      plaque3d('尔俸尔禄 民膏民脂', AX, 2.35, Z + 0.30, 2.10, 0.75, '#b8b4a8', '#43382f');
+      await det(BX(3.6, 0.9, 2.4), 0xa8a29a, AX, 1.15, Z);
+      await det(BX(2.8, 3.6, 0.52), 0xb0aa9e, AX, 3.45, Z);
+      await det(BX(3.2, 0.46, 0.80), 0xb8b4a8, AX, 5.42, Z);
+      await plaque3d('公生明', AX, 3.70, Z + 0.30, 2.20, 2.90, '#b8b4a8', '#2b2b2b');
+      await plaque3d('尔俸尔禄 民膏民脂', AX, 2.35, Z + 0.30, 2.10, 0.75, '#b8b4a8', '#43382f');
       // 石栏
-      for (const s of [-1, 1]) {
-        for (let i = -2; i <= 2; i++) {
-          det(BX(0.30, 1.1, 0.30), 0xc0bab0, AX + s * 4.2, 1.15, Z + i * 2.0);
-          det(BX(0.24, 0.60, 1.7), 0xb6b0a6, AX + s * 4.2, 0.90, Z + i * 2.0 + 1.0);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        for (let i = -2; i <= 2; i++) {await __cfYieldIfDue();
+          await det(BX(0.30, 1.1, 0.30), 0xc0bab0, AX + s * 4.2, 1.15, Z + i * 2.0);
+          await det(BX(0.24, 0.60, 1.7), 0xb6b0a6, AX + s * 4.2, 0.90, Z + i * 2.0 + 1.0);
         }
       }
     })();
 
     // ==================== 6) 东西长庑（六房） ====================
-    gallery(1918, -400, 150, 1, 6.0);
-    gallery(2132, -400, 150, -1, 6.0);
-    gallery(1918, -560, 110, 1, 5.8, ['承发房', '架阁库']);
-    gallery(2132, -560, 110, -1, 5.8, ['招房', '库房']);
+    await gallery(1918, -400, 150, 1, 6.0);
+    await gallery(2132, -400, 150, -1, 6.0);
+    await gallery(1918, -560, 110, 1, 5.8, ['承发房', '架阁库']);
+    await gallery(2132, -560, 110, -1, 5.8, ['招房', '库房']);
     // 【fix368】六房各间匾联：吏/户/礼/兵/刑/工 六房 + 承发房/架阁库/招房/库房
-    (function liufangBian() {
+    await (async function liufangBian() {
       const west = ['吏房', '户房', '礼房'], east = ['兵房', '刑房', '工房'];
-      for (const sd of [[1918, 1, west, 6.0], [2132, -1, east, 6.0]]) {
+      for (const sd of [[1918, 1, west, 6.0], [2132, -1, east, 6.0]]) {await __cfYieldIfDue();
         const gx = sd[0], dir = sd[1], nm = sd[2], hh = sd[3];
         const fx = gx + dir * (9 / 2 + 1.62);
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < 3; k++) {await __cfYieldIfDue();
           const pz = -400 + (k - 1) * 46;
-          plaque3d(nm[k], fx, hh - 1.35, pz, 3.0, 1.15, '#241608', '#e8c86a', dir * Math.PI / 2);
-          for (const s of [-1, 1]) {
-            plaque3d(k % 2 ? '公生明' : '清慎勤', fx - dir * 0.05, hh - 3.5, pz + s * 2.35, 0.62, 3.3, '#1a1208', '#d8b45c', dir * Math.PI / 2);
+          await plaque3d(nm[k], fx, hh - 1.35, pz, 3.0, 1.15, '#241608', '#e8c86a', dir * Math.PI / 2);
+          for (const s of [-1, 1]) {await __cfYieldIfDue();
+            await plaque3d(k % 2 ? '公生明' : '清慎勤', fx - dir * 0.05, hh - 3.5, pz + s * 2.35, 0.62, 3.3, '#1a1208', '#d8b45c', dir * Math.PI / 2);
           }
-          det(BX(0.34, 0.9, 3.2), 0x6d3a20, fx - dir * 0.12, hh - 1.35, pz);
+          await det(BX(0.34, 0.9, 3.2), 0x6d3a20, fx - dir * 0.12, hh - 1.35, pz);
         }
       }
-      for (const sd of [[1918, 1, ['承发房', '架阁库']], [2132, -1, ['招房', '库房']]]) {
+      for (const sd of [[1918, 1, ['承发房', '架阁库']], [2132, -1, ['招房', '库房']]]) {await __cfYieldIfDue();
         const gx = sd[0], dir = sd[1], nm = sd[2];
         const fx = gx + dir * (9 / 2 + 1.62);
-        for (let k = 0; k < 2; k++) {
+        for (let k = 0; k < 2; k++) {await __cfYieldIfDue();
           const pz = -560 + (k - 0.5) * 44;
-          plaque3d(nm[k], fx, 4.45, pz, 3.0, 1.15, '#241608', '#e8c86a', dir * Math.PI / 2);
-          det(BX(0.34, 0.9, 3.2), 0x6d3a20, fx - dir * 0.12, 4.45, pz);
+          await plaque3d(nm[k], fx, 4.45, pz, 3.0, 1.15, '#241608', '#e8c86a', dir * Math.PI / 2);
+          await det(BX(0.34, 0.9, 3.2), 0x6d3a20, fx - dir * 0.12, 4.45, pz);
         }
       }
     })();
@@ -36132,373 +36143,373 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
     // 后花园暂时停用：这一段会让无头浏览器卡死（已回退，后续用别的方式重做）
 
     // 【fix335】甬道两侧廊：柱列 + 檩枋 + 单坡瓦顶（州署甬道两侧的廊）
-    for (const s of [-1, 1]) {
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
       const lx = AX + s * 11.5;
-      for (let z8 = -212; z8 > -452; z8 -= 5.0) {
-        det(new THREE.CylinderGeometry(0.26, 0.30, 3.9, 8), 0x7d2f26, lx, 1.95, z8);
-        det(new THREE.CylinderGeometry(0.44, 0.44, 0.24, 8), 0x9a9078, lx, 0.12, z8);
+      for (let z8 = -212; z8 > -452; z8 -= 5.0) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.26, 0.30, 3.9, 8), 0x7d2f26, lx, 1.95, z8);
+        await det(new THREE.CylinderGeometry(0.44, 0.44, 0.24, 8), 0x9a9078, lx, 0.12, z8);
         // 【fix339】廊下坐凳（美人靠）
-        det(BX(0.58, 0.16, 4.2), 0x6d3a20, lx - s * 0.35, 1.30, z8 - 2.4);
-        det(BX(0.28, 0.44, 4.2), 0x5a2f18, lx - s * 0.62, 0.98, z8 - 2.4);
+        await det(BX(0.58, 0.16, 4.2), 0x6d3a20, lx - s * 0.35, 1.30, z8 - 2.4);
+        await det(BX(0.28, 0.44, 4.2), 0x5a2f18, lx - s * 0.62, 0.98, z8 - 2.4);
       }
-      det(BX(0.42, 0.34, 240), 0x6d3a20, lx, 3.95, -332);
+      await det(BX(0.42, 0.34, 240), 0x6d3a20, lx, 3.95, -332);
       // 【fix340】廊枋旋子彩画
-      for (let zc = -216; zc > -450; zc -= 2.8) {
-        det(new THREE.CylinderGeometry(0.26, 0.26, 0.10, 8), 0xc8a24a, lx - s * 0.28, 3.72, zc, 0, 0, Math.PI / 2);
-        det(new THREE.CylinderGeometry(0.13, 0.13, 0.13, 8), 0x2e6b4c, lx - s * 0.28, 3.72, zc, 0, 0, Math.PI / 2);
+      for (let zc = -216; zc > -450; zc -= 2.8) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.26, 0.26, 0.10, 8), 0xc8a24a, lx - s * 0.28, 3.72, zc, 0, 0, Math.PI / 2);
+        await det(new THREE.CylinderGeometry(0.13, 0.13, 0.13, 8), 0x2e6b4c, lx - s * 0.28, 3.72, zc, 0, 0, Math.PI / 2);
       }
       // 【fix336】廊下红灯笼（每 20 米）
       {
         const lm5 = new THREE.MeshLambertMaterial({ color: 0xc0392b, emissive: 0x4a1008 });
-        for (let zl = -220; zl > -450; zl -= 20) {
+        for (let zl = -220; zl > -450; zl -= 20) {await __cfYieldIfDue();
           const b5 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 8, 6), lm5);
           b5.position.set(lx, BASE + 3.35, zl); g.add(b5);
-          det(BX(0.08, 0.6, 0.08), 0x5a2f18, lx, 3.95, zl);
+          await det(BX(0.08, 0.6, 0.08), 0x5a2f18, lx, 3.95, zl);
         }
       }
-      det(BX(0.34, 0.26, 240), 0x2e6b4c, lx, 4.22, -332);
-      det(BX(4.4, 0.24, 240), 0x49505a, lx - s * 1.9, 4.34, -332, 0, 0, s * 0.16);
-      det(BX(0.5, 0.34, 240), 0x3b4148, lx - s * 3.9, 3.86, -332);
+      await det(BX(0.34, 0.26, 240), 0x2e6b4c, lx, 4.22, -332);
+      await det(BX(4.4, 0.24, 240), 0x49505a, lx - s * 1.9, 4.34, -332, 0, 0, s * 0.16);
+      await det(BX(0.5, 0.34, 240), 0x3b4148, lx - s * 3.9, 3.86, -332);
       // 【fix342】廊外侧矮墙：把廊子后面封起来（原来直接透空）
-      det(BX(0.55, 2.30, 240), 0x9d968a, lx + s * 2.0, 1.15, -332);
-      det(BX(0.75, 0.30, 240), 0x3b4148, lx + s * 2.0, 2.42, -332);
-      for (let zw = -214; zw > -452; zw -= 12) det(BX(0.62, 2.30, 0.5), 0xb0aa9e, lx + s * 2.0, 1.15, zw);
-      for (let z9 = -212; z9 > -452; z9 -= 10) det(BX(0.30, 0.30, 0.30), 0x5a2f18, lx, 4.10, z9);
+      await det(BX(0.55, 2.30, 240), 0x9d968a, lx + s * 2.0, 1.15, -332);
+      await det(BX(0.75, 0.30, 240), 0x3b4148, lx + s * 2.0, 2.42, -332);
+      for (let zw = -214; zw > -452; zw -= 12) await det(BX(0.62, 2.30, 0.5), 0xb0aa9e, lx + s * 2.0, 1.15, zw);
+      for (let z9 = -212; z9 > -452; z9 -= 10) await det(BX(0.30, 0.30, 0.30), 0x5a2f18, lx, 4.10, z9);
     }
 
     // 【fix325】甬道御路石：中间一条整石带 + 每 4 米一道石缝
-    det(BX(3.8, 0.12, 330), 0xbdb6a6, AX, 0.30, -305);
-    for (let zy = -145; zy > -468; zy -= 4) det(BX(3.9, 0.05, 0.24), 0x9a948a, AX, 0.37, zy);
+    await det(BX(3.8, 0.12, 330), 0xbdb6a6, AX, 0.30, -305);
+    for (let zy = -145; zy > -468; zy -= 4) await det(BX(3.9, 0.05, 0.24), 0x9a948a, AX, 0.37, zy);
 
     // 【fix313】甬道：两侧石栏 + 石灯（照片里甬道两侧是一排石柱和石灯）
-    for (const s of [-1, 1]) {
-      for (let z = -152; z > -462; z -= 6) {
-        det(BX(0.42, 1.15, 0.42), 0xc0bab0, AX + s * 6.4, 0.58, z);
-        det(new THREE.SphereGeometry(0.26, 6, 5), 0xb6b0a6, AX + s * 6.4, 1.26, z);
-        det(BX(0.16, 0.16, 6.0), 0xb6b0a6, AX + s * 6.4, 0.95, z - 3.0);
-        det(BX(0.14, 0.52, 5.3), 0xc0bab0, AX + s * 6.4, 0.52, z - 3.0);
-        det(BX(0.10, 0.28, 4.7), 0xa8a294, AX + s * 6.4, 0.52, z - 3.0);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      for (let z = -152; z > -462; z -= 6) {await __cfYieldIfDue();
+        await det(BX(0.42, 1.15, 0.42), 0xc0bab0, AX + s * 6.4, 0.58, z);
+        await det(new THREE.SphereGeometry(0.26, 6, 5), 0xb6b0a6, AX + s * 6.4, 1.26, z);
+        await det(BX(0.16, 0.16, 6.0), 0xb6b0a6, AX + s * 6.4, 0.95, z - 3.0);
+        await det(BX(0.14, 0.52, 5.3), 0xc0bab0, AX + s * 6.4, 0.52, z - 3.0);
+        await det(BX(0.10, 0.28, 4.7), 0xa8a294, AX + s * 6.4, 0.52, z - 3.0);
         // 【fix351】栏板雕花：中间团花 + 两侧卷草
-        det(new THREE.CylinderGeometry(0.26, 0.26, 0.07, 10), 0xa8a294, AX + s * 6.49, 0.52, z - 3.0, 0, 0, Math.PI / 2);
-        det(new THREE.CylinderGeometry(0.12, 0.12, 0.09, 8), 0xb8b4a8, AX + s * 6.51, 0.52, z - 3.0, 0, 0, Math.PI / 2);
-        for (const dd of [-1.6, 1.6]) det(BX(0.06, 0.30, 0.55), 0xa8a294, AX + s * 6.47, 0.52, z - 3.0 + dd);
+        await det(new THREE.CylinderGeometry(0.26, 0.26, 0.07, 10), 0xa8a294, AX + s * 6.49, 0.52, z - 3.0, 0, 0, Math.PI / 2);
+        await det(new THREE.CylinderGeometry(0.12, 0.12, 0.09, 8), 0xb8b4a8, AX + s * 6.51, 0.52, z - 3.0, 0, 0, Math.PI / 2);
+        for (const dd of [-1.6, 1.6]) await det(BX(0.06, 0.30, 0.55), 0xa8a294, AX + s * 6.47, 0.52, z - 3.0 + dd);
       }
-      for (let z = -170; z > -460; z -= 24) {
-        det(new THREE.CylinderGeometry(0.20, 0.26, 2.6, 8), 0x8d867a, AX + s * 8.2, 1.3, z);
-        det(BX(0.7, 0.7, 0.7), 0xb6b0a2, AX + s * 8.2, 2.75, z);
-        det(BX(0.52, 0.62, 0.52), 0xf3d9a4, AX + s * 8.2, 3.42, z);
+      for (let z = -170; z > -460; z -= 24) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.20, 0.26, 2.6, 8), 0x8d867a, AX + s * 8.2, 1.3, z);
+        await det(BX(0.7, 0.7, 0.7), 0xb6b0a2, AX + s * 8.2, 2.75, z);
+        await det(BX(0.52, 0.62, 0.52), 0xf3d9a4, AX + s * 8.2, 3.42, z);
       }
     }
 
     // 【fix314】院落陈设：花坛 / 松柏 / 石灯 / 大鼓（让院子不再是一整片空地）
-    (function garden() {
+    await (async function garden() {
       const spots = [
         [1938, -270], [2112, -270], [1938, -440], [2112, -440],
         [1938, -600], [2112, -600], [1962, -150], [2088, -150]
       ];
-      for (const p of spots) {
-        det(BX(3.4, 0.7, 3.4), 0xb0aa9e, p[0], 0.35, p[1]);
-        det(BX(3.0, 0.35, 3.0), 0x4a3a24, p[0], 0.85, p[1]);
-        det(new THREE.CylinderGeometry(0.42, 0.52, 5.2, 8), 0x5a3a24, p[0], 3.6, p[1]);
-        det(new THREE.SphereGeometry(2.7, 9, 7), 0x2f6238, p[0], 7.0, p[1]);
-        det(new THREE.SphereGeometry(1.9, 8, 6), 0x36703f, p[0] + 1.4, 5.6, p[1] + 1.2);
-        det(new THREE.SphereGeometry(1.6, 8, 6), 0x2b5730, p[0] - 1.6, 5.2, p[1] - 1.1);
+      for (const p of spots) {await __cfYieldIfDue();
+        await det(BX(3.4, 0.7, 3.4), 0xb0aa9e, p[0], 0.35, p[1]);
+        await det(BX(3.0, 0.35, 3.0), 0x4a3a24, p[0], 0.85, p[1]);
+        await det(new THREE.CylinderGeometry(0.42, 0.52, 5.2, 8), 0x5a3a24, p[0], 3.6, p[1]);
+        await det(new THREE.SphereGeometry(2.7, 9, 7), 0x2f6238, p[0], 7.0, p[1]);
+        await det(new THREE.SphereGeometry(1.9, 8, 6), 0x36703f, p[0] + 1.4, 5.6, p[1] + 1.2);
+        await det(new THREE.SphereGeometry(1.6, 8, 6), 0x2b5730, p[0] - 1.6, 5.2, p[1] - 1.1);
       }
       // 大门前的大鼓一对
-      for (const s of [-1, 1]) {
-        det(new THREE.CylinderGeometry(1.15, 1.15, 1.5, 14), 0x8a2f2a, AX + s * 20, 1.5, -232);
-        det(new THREE.CylinderGeometry(1.2, 1.2, 0.2, 14), 0xc8a24a, AX + s * 20, 2.2, -232);
-        det(BX(2.4, 0.5, 2.4), 0x6d3a20, AX + s * 20, 0.7, -232);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(1.15, 1.15, 1.5, 14), 0x8a2f2a, AX + s * 20, 1.5, -232);
+        await det(new THREE.CylinderGeometry(1.2, 1.2, 0.2, 14), 0xc8a24a, AX + s * 20, 2.2, -232);
+        await det(BX(2.4, 0.5, 2.4), 0x6d3a20, AX + s * 20, 0.7, -232);
       }
     })();
     
     // 【fix340】散水：东西院墙内侧各一条石排水带
-    det(BX(1.8, 0.16, 686), 0xa8a294, X0 + 1.2, 0.08, -485);
-    det(BX(1.8, 0.16, 686), 0xa8a294, X1 - 1.2, 0.08, -485);
-    det(BX(276, 0.16, 1.8), 0xa8a294, AX, 0.08, ZS - 2.2);
-    for (let zs = -160; zs > -820; zs -= 8) det(BX(1.9, 0.05, 0.18), 0x9a948a, X0 + 1.2, 0.18, zs);
-    for (let zs = -160; zs > -820; zs -= 8) det(BX(1.9, 0.05, 0.18), 0x9a948a, X1 - 1.2, 0.18, zs);
+    await det(BX(1.8, 0.16, 686), 0xa8a294, X0 + 1.2, 0.08, -485);
+    await det(BX(1.8, 0.16, 686), 0xa8a294, X1 - 1.2, 0.08, -485);
+    await det(BX(276, 0.16, 1.8), 0xa8a294, AX, 0.08, ZS - 2.2);
+    for (let zs = -160; zs > -820; zs -= 8) await det(BX(1.9, 0.05, 0.18), 0x9a948a, X0 + 1.2, 0.18, zs);
+    for (let zs = -160; zs > -820; zs -= 8) await det(BX(1.9, 0.05, 0.18), 0x9a948a, X1 - 1.2, 0.18, zs);
 
     // 【fix320】东西偏门：墙上开小门楼，拐出去是一小段夹道台阶
-    for (const s of [-1, 1]) {
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
       const wx = s < 0 ? X0 : X1, GZ3 = -222;
-      det(BX(4.4, 7.0, 5.6), CY_BRICK, wx, 3.5, GZ3);
-      det(BX(2.4, 4.6, 5.8), 0x1c1511, wx + s * 0.3, 2.3, GZ3);
-      det(BX(5.6, 0.7, 6.4), CY_TILE, wx, 7.35, GZ3);
-      det(BX(6.0, 0.4, 6.8), 0x3b4148, wx, 7.85, GZ3);
-      for (const dz4 of [-2.2, 2.2]) det(new THREE.CylinderGeometry(0.22, 0.26, 4.8, 8), 0x7d2f26, wx + s * 2.4, 2.4, GZ3 + dz4);
-      det(new THREE.SphereGeometry(0.85, 10, 8), 0xb6b0a2, wx + s * 3.2, 0.85, GZ3 - 3.4);
-      det(BX(2.2, 0.7, 2.2), 0xb6b0a2, wx + s * 3.2, 0.35, GZ3 - 3.4);
+      await det(BX(4.4, 7.0, 5.6), CY_BRICK, wx, 3.5, GZ3);
+      await det(BX(2.4, 4.6, 5.8), 0x1c1511, wx + s * 0.3, 2.3, GZ3);
+      await det(BX(5.6, 0.7, 6.4), CY_TILE, wx, 7.35, GZ3);
+      await det(BX(6.0, 0.4, 6.8), 0x3b4148, wx, 7.85, GZ3);
+      for (const dz4 of [-2.2, 2.2]) await det(new THREE.CylinderGeometry(0.22, 0.26, 4.8, 8), 0x7d2f26, wx + s * 2.4, 2.4, GZ3 + dz4);
+      await det(new THREE.SphereGeometry(0.85, 10, 8), 0xb6b0a2, wx + s * 3.2, 0.85, GZ3 - 3.4);
+      await det(BX(2.2, 0.7, 2.2), 0xb6b0a2, wx + s * 3.2, 0.35, GZ3 - 3.4);
     }
 
     // 【fix321】后花园：花墙月洞门 / 水池 / 曲桥 / 叠石 / 凉亭（铺装用原有青砖，不再加整片石材，避免卡死）
-    (function backGarden() {
+    await (async function backGarden() {
       const GZ2 = -712, GW = 19;
-      wallSeg(X0, GZ2, AX - GW, GZ2, 4.2);
-      wallSeg(AX + GW, GZ2, X1, GZ2, 4.2);
+      await wallSeg(X0, GZ2, AX - GW, GZ2, 4.2);
+      await wallSeg(AX + GW, GZ2, X1, GZ2, 4.2);
       // 【fix356】六房后墙与院墙之间的窄巷：铺地 + 排水沟 + 石墩
     // 【fix357】窄巷落水口：每 20 米一个（盖板 + 暗槽）
-    for (const s of [-1, 1]) {
-      for (let zd = -220; zd > -690; zd -= 20) {
-        det(BX(1.2, 0.10, 1.2), 0x6b6a62, AX + s * 112.5, 0.17, zd);
-        det(BX(1.0, 0.04, 1.0), 0x2b2b2b, AX + s * 112.5, 0.23, zd);
-        for (let kd = -1; kd <= 1; kd++) det(BX(1.0, 0.05, 0.10), 0x8a857a, AX + s * 112.5, 0.24, zd + kd * 0.34);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      for (let zd = -220; zd > -690; zd -= 20) {await __cfYieldIfDue();
+        await det(BX(1.2, 0.10, 1.2), 0x6b6a62, AX + s * 112.5, 0.17, zd);
+        await det(BX(1.0, 0.04, 1.0), 0x2b2b2b, AX + s * 112.5, 0.23, zd);
+        for (let kd = -1; kd <= 1; kd++) await det(BX(1.0, 0.05, 0.10), 0x8a857a, AX + s * 112.5, 0.24, zd + kd * 0.34);
       }
     }
-    for (const s of [-1, 1]) {
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
       const lx2 = AX + s * 124;
-      det(BX(26, 0.12, 496), 0xaaa394, lx2, 0.06, -452);
-      for (let zl2 = -206; zl2 > -698; zl2 -= 4.0) det(BX(26, 0.04, 0.15), 0x98917f, lx2, 0.13, zl2);
-      det(BX(2.2, 0.16, 496), 0x8f8877, AX + s * 112.5, 0.08, -452);
-      for (let zl3 = -220; zl3 > -690; zl3 -= 40) det(new THREE.CylinderGeometry(0.42, 0.46, 0.55, 8), 0xa8a294, lx2 + s * 8, 0.30, zl3);
+      await det(BX(26, 0.12, 496), 0xaaa394, lx2, 0.06, -452);
+      for (let zl2 = -206; zl2 > -698; zl2 -= 4.0) await det(BX(26, 0.04, 0.15), 0x98917f, lx2, 0.13, zl2);
+      await det(BX(2.2, 0.16, 496), 0x8f8877, AX + s * 112.5, 0.08, -452);
+      for (let zl3 = -220; zl3 > -690; zl3 -= 40) await det(new THREE.CylinderGeometry(0.42, 0.46, 0.55, 8), 0xa8a294, lx2 + s * 8, 0.30, zl3);
     }
 
     // 【fix347】六房与甬道廊之间铺条石（原来是土色空地）
-    for (const s of [-1, 1]) {
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
       const px7 = AX + s * 56;
-      det(BX(84, 0.12, 292), 0xb0aa9e, px7, 0.05, -306);
-      for (let zp = -162; zp > -450; zp -= 4.0) det(BX(84, 0.04, 0.16), 0x9a948a, px7, 0.13, zp);
-      for (let xp = -40; xp <= 40; xp += 8.0) det(BX(0.16, 0.04, 292), 0x9a948a, px7 + xp, 0.13, -306);
+      await det(BX(84, 0.12, 292), 0xb0aa9e, px7, 0.05, -306);
+      for (let zp = -162; zp > -450; zp -= 4.0) await det(BX(84, 0.04, 0.16), 0x9a948a, px7, 0.13, zp);
+      for (let xp = -40; xp <= 40; xp += 8.0) await det(BX(0.16, 0.04, 292), 0x9a948a, px7 + xp, 0.13, -306);
     }
 
     // 【fix347】花墙月洞门：圆洞 + 白灰圈 + 上方补墙（原来是个 22 米的缺口）
       {
         const r7 = 2.30, cx7 = AX, cy7 = 2.30;
-        det(BX(GW - r7 - 0.3, 4.2, 1.5), CY_BRICK, cx7 - (r7 + 0.3 + (GW - r7 - 0.3) / 2), 2.1, GZ2);
-        det(BX(GW - r7 - 0.3, 4.2, 1.5), CY_BRICK, cx7 + (r7 + 0.3 + (GW - r7 - 0.3) / 2), 2.1, GZ2);
-        det(BX(r7 * 2 + 1.2, 0.55, 1.5), CY_BRICK, cx7, 4.2 - 0.27, GZ2);
-        for (let i = 0; i < 14; i++) {
+        await det(BX(GW - r7 - 0.3, 4.2, 1.5), CY_BRICK, cx7 - (r7 + 0.3 + (GW - r7 - 0.3) / 2), 2.1, GZ2);
+        await det(BX(GW - r7 - 0.3, 4.2, 1.5), CY_BRICK, cx7 + (r7 + 0.3 + (GW - r7 - 0.3) / 2), 2.1, GZ2);
+        await det(BX(r7 * 2 + 1.2, 0.55, 1.5), CY_BRICK, cx7, 4.2 - 0.27, GZ2);
+        for (let i = 0; i < 14; i++) {await __cfYieldIfDue();
           const a7 = Math.PI * i / 13;
-          det(BX(0.62, 0.62, 1.6), 0xb8b4a8, cx7 + Math.cos(a7) * (r7 + 0.3), cy7 + Math.sin(a7) * (r7 + 0.3), GZ2);
+          await det(BX(0.62, 0.62, 1.6), 0xb8b4a8, cx7 + Math.cos(a7) * (r7 + 0.3), cy7 + Math.sin(a7) * (r7 + 0.3), GZ2);
         }
         // 【fix372】两侧漏窗：门口就能透看到池子，不再是实墙挡视线
-        for (const s3 of [-1, 1]) for (let w3 = 0; w3 < 2; w3++) {
+        for (const s3 of [-1, 1]) for (let w3 = 0; w3 < 2; w3++) {await __cfYieldIfDue();
           const wx3 = cx7 + s3 * (r7 + 3.1 + w3 * 4.6);
-          det(BX(2.6, 1.9, 1.7), 0xc8c2b4, wx3, 2.55, GZ2);
-          det(BX(2.2, 1.5, 0.35), 0xb8b4a8, wx3, 2.55, GZ2 - 0.30);
-          det(BX(0.12, 1.5, 0.30), 0x9a948a, wx3, 2.55, GZ2 - 0.52);
-          det(BX(2.2, 0.12, 0.30), 0x9a948a, wx3, 2.55, GZ2 - 0.52);
+          await det(BX(2.6, 1.9, 1.7), 0xc8c2b4, wx3, 2.55, GZ2);
+          await det(BX(2.2, 1.5, 0.35), 0xb8b4a8, wx3, 2.55, GZ2 - 0.30);
+          await det(BX(0.12, 1.5, 0.30), 0x9a948a, wx3, 2.55, GZ2 - 0.52);
+          await det(BX(2.2, 0.12, 0.30), 0x9a948a, wx3, 2.55, GZ2 - 0.52);
         }
       }
-      for (const s of [-1, 1]) {
-        det(BX(3.2, 4.2, 1.5), CY_BRICK, AX + s * (GW + 1.6), 2.1, GZ2);
-        det(BX(3.6, 0.5, 1.9), 0x3b4148, AX + s * (GW + 1.6), 4.35, GZ2);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(3.2, 4.2, 1.5), CY_BRICK, AX + s * (GW + 1.6), 2.1, GZ2);
+        await det(BX(3.6, 0.5, 1.9), 0x3b4148, AX + s * (GW + 1.6), 4.35, GZ2);
       }
       // 【fix370】后花园放大重做：64×40 大池 + 驳岸叠石 + 折曲桥 + 水榭 + 荷叶荷花
       const PZ = -778, PW = 64, PD = 40;
-      det(BX(PW + 5, 0.80, PD + 5), 0x8a8578, AX, BASE + 0.40, PZ);          // 池底石
-      det(BX(PW, 0.22, PD), 0x2f6a86, AX, BASE + 0.86, PZ);                  // 水面
-      det(BX(PW - 3, 0.10, PD - 3), 0x3a7c99, AX, BASE + 0.95, PZ);          // 浅水
+      await det(BX(PW + 5, 0.80, PD + 5), 0x8a8578, AX, BASE + 0.40, PZ);          // 池底石
+      await det(BX(PW, 0.22, PD), 0x2f6a86, AX, BASE + 0.86, PZ);                  // 水面
+      await det(BX(PW - 3, 0.10, PD - 3), 0x3a7c99, AX, BASE + 0.95, PZ);          // 浅水
       // 驳岸：一圈湖石（高低错落、带朝向）
-      for (let e = 0; e < 34; e++) {
+      for (let e = 0; e < 34; e++) {await __cfYieldIfDue();
         const tt = e / 34 * Math.PI * 2;
         const ex = AX + Math.cos(tt) * (PW / 2 + 1.3), ez = PZ + Math.sin(tt) * (PD / 2 + 1.3);
         const hh = 0.7 + ((e * 7) % 5) * 0.22;
-        det(BX(1.7 + (e % 3) * 0.5, hh, 1.5), (e % 2 ? 0x9a958c : 0x8a8578), ex, BASE + 0.60 + hh / 2, ez, 0, e * 0.7, 0.06 * (e % 3));
+        await det(BX(1.7 + (e % 3) * 0.5, hh, 1.5), (e % 2 ? 0x9a958c : 0x8a8578), ex, BASE + 0.60 + hh / 2, ez, 0, e * 0.7, 0.06 * (e % 3));
       }
       // 池岸压顶石
-      for (const s of [-1, 1]) {
-        det(BX(PW + 7, 0.16, 2.2), 0xb0aa9e, AX, BASE + 1.02, PZ + s * (PD / 2 + 3.2));
-        det(BX(2.2, 0.16, PD + 7), 0xb0aa9e, AX + s * (PW / 2 + 3.2), BASE + 1.02, PZ);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(PW + 7, 0.16, 2.2), 0xb0aa9e, AX, BASE + 1.02, PZ + s * (PD / 2 + 3.2));
+        await det(BX(2.2, 0.16, PD + 7), 0xb0aa9e, AX + s * (PW / 2 + 3.2), BASE + 1.02, PZ);
       }
       // 曲桥：三段折桥（南 → 北西 → 北东 → 北），桥面高 1.5 米
       const BY = BASE + 1.50;
-      det(BX(4.6, 0.34, 20), 0xb6b0a2, AX, BY, PZ + 22);      // 第一段
-      det(BX(20, 0.34, 4.6), 0xb6b0a2, AX - 7.7, BY, PZ + 2.6);   // 第二段（向西折）
-      det(BX(4.6, 0.34, 20), 0xb6b0a2, AX - 15.4, BY, PZ - 7.4);  // 第三段（再向北）
+      await det(BX(4.6, 0.34, 20), 0xb6b0a2, AX, BY, PZ + 22);      // 第一段
+      await det(BX(20, 0.34, 4.6), 0xb6b0a2, AX - 7.7, BY, PZ + 2.6);   // 第二段（向西折）
+      await det(BX(4.6, 0.34, 20), 0xb6b0a2, AX - 15.4, BY, PZ - 7.4);  // 第三段（再向北）
       // 桥栏杆（三段都做：望柱 + 扶手 + 栏板）
-      for (let s2 = 0; s2 < 3; s2++) {
+      for (let s2 = 0; s2 < 3; s2++) {await __cfYieldIfDue();
         const seg = [[AX, PZ + 22, 4.6, 20], [AX - 7.7, PZ + 2.6, 20, 4.6], [AX - 15.4, PZ - 7.4, 4.6, 20]][s2];
         const cx2 = seg[0], cz2 = seg[1], w2 = seg[2], d2 = seg[3];
         const alongZ = d2 > w2;
-        for (const sg of [-1, 1]) {
+        for (const sg of [-1, 1]) {await __cfYieldIfDue();
           const off = (alongZ ? w2 : d2) / 2 + 0.05;
           const px2 = cx2 + (alongZ ? sg * off : 0), pz2 = cz2 + (alongZ ? 0 : sg * off);
-          for (let k2 = -4; k2 <= 4; k2++) {
+          for (let k2 = -4; k2 <= 4; k2++) {await __cfYieldIfDue();
             const qx = px2 + (alongZ ? 0 : k2 * (w2 - 1) / 8), qz = pz2 + (alongZ ? k2 * (d2 - 1) / 8 : 0);
-            det(BX(0.24, 1.05, 0.24), 0xc0bab0, qx, BY + 0.70, qz);
-            det(new THREE.SphereGeometry(0.17, 6, 5), 0xb6b0a6, qx, BY + 1.30, qz);
+            await det(BX(0.24, 1.05, 0.24), 0xc0bab0, qx, BY + 0.70, qz);
+            await det(new THREE.SphereGeometry(0.17, 6, 5), 0xb6b0a6, qx, BY + 1.30, qz);
             if (k2 < 4) {
-              det(BX(alongZ ? 0.16 : (w2 - 1) / 8, 0.14, alongZ ? (d2 - 1) / 8 : 0.16), 0xb0aa9e, px2 + (alongZ ? 0 : (w2 - 1) / 16), BY + 1.10, pz2 + (alongZ ? (d2 - 1) / 16 : 0));
-              det(BX(alongZ ? 0.12 : (w2 - 1) / 8 - 0.2, 0.36, alongZ ? (d2 - 1) / 8 - 0.2 : 0.12), 0xa8a294, px2 + (alongZ ? 0 : (w2 - 1) / 16), BY + 0.55, pz2 + (alongZ ? (d2 - 1) / 16 : 0));
+              await det(BX(alongZ ? 0.16 : (w2 - 1) / 8, 0.14, alongZ ? (d2 - 1) / 8 : 0.16), 0xb0aa9e, px2 + (alongZ ? 0 : (w2 - 1) / 16), BY + 1.10, pz2 + (alongZ ? (d2 - 1) / 16 : 0));
+              await det(BX(alongZ ? 0.12 : (w2 - 1) / 8 - 0.2, 0.36, alongZ ? (d2 - 1) / 8 - 0.2 : 0.12), 0xa8a294, px2 + (alongZ ? 0 : (w2 - 1) / 16), BY + 0.55, pz2 + (alongZ ? (d2 - 1) / 16 : 0));
             }
           }
         }
-        for (let k3 = -2; k3 <= 2; k3++) {
-          det(new THREE.CylinderGeometry(0.34, 0.38, 1.5, 8), 0x9a948a, cx2 + (alongZ ? 0 : k3 * 4.0), BY - 0.85, cz2 + (alongZ ? k3 * 4.6 : 0));
+        for (let k3 = -2; k3 <= 2; k3++) {await __cfYieldIfDue();
+          await det(new THREE.CylinderGeometry(0.34, 0.38, 1.5, 8), 0x9a948a, cx2 + (alongZ ? 0 : k3 * 4.0), BY - 0.85, cz2 + (alongZ ? k3 * 4.6 : 0));
         }
       }
       // 水榭（池北岸，三面环水）：台 + 六柱 + 卷棚顶 + 坐凳
       {
         const SX = AX + 20, SZ = PZ - 24;
-        det(BX(14, 0.55, 11), 0xb6b0a2, SX, BASE + 1.30, SZ);
+        await det(BX(14, 0.55, 11), 0xb6b0a2, SX, BASE + 1.30, SZ);
         for (const s of [-1, 1]) for (let i = 0; i < 3; i++)
-          det(new THREE.CylinderGeometry(0.30, 0.33, 4.2, 8), 0x7d2f26, SX + s * 5.4, BASE + 3.65, SZ - 3.6 + i * 3.6);
-        det(BX(12.4, 0.26, 9.4), 0x5c3a26, SX, BASE + 5.85, SZ);
-        for (let k = -3; k <= 3; k++) det(BX(13.6, 0.24, 1.70), (k % 2 ? CY_TILE : 0x49505a), SX, BASE + 6.35 + Math.cos(k * 0.16) * 0.45, SZ + k * 1.55, k * 0.16, 0, 0);
-        det(BX(13.8, 0.30, 0.8), 0x453e34, SX, BASE + 6.95, SZ);
-        for (const s of [-1, 1]) det(BX(12.4, 0.16, 0.22), 0x6d3a20, SX, BASE + 2.45, SZ + s * 4.6);
-        plaque3d('荷風水榭', SX, BASE + 5.35, SZ + 4.75, 4.4, 1.5, '#241608', '#e8c86a');
+          await det(new THREE.CylinderGeometry(0.30, 0.33, 4.2, 8), 0x7d2f26, SX + s * 5.4, BASE + 3.65, SZ - 3.6 + i * 3.6);
+        await det(BX(12.4, 0.26, 9.4), 0x5c3a26, SX, BASE + 5.85, SZ);
+        for (let k = -3; k <= 3; k++) await det(BX(13.6, 0.24, 1.70), (k % 2 ? CY_TILE : 0x49505a), SX, BASE + 6.35 + Math.cos(k * 0.16) * 0.45, SZ + k * 1.55, k * 0.16, 0, 0);
+        await det(BX(13.8, 0.30, 0.8), 0x453e34, SX, BASE + 6.95, SZ);
+        for (const s of [-1, 1]) await det(BX(12.4, 0.16, 0.22), 0x6d3a20, SX, BASE + 2.45, SZ + s * 4.6);
+        await plaque3d('荷風水榭', SX, BASE + 5.35, SZ + 4.75, 4.4, 1.5, '#241608', '#e8c86a');
       }
       // 荷叶 + 荷花（浮在水面）
-      for (let lp = 0; lp < 14; lp++) {
+      for (let lp = 0; lp < 14; lp++) {await __cfYieldIfDue();
         const lx3 = AX - 26 + (lp * 37) % 52, lz3 = PZ - 14 + (lp * 23) % 28;
-        det(new THREE.CylinderGeometry(1.15 + (lp % 3) * 0.25, 1.15 + (lp % 3) * 0.25, 0.06, 12), 0x2f6b3a, lx3, BASE + 0.98, lz3);
+        await det(new THREE.CylinderGeometry(1.15 + (lp % 3) * 0.25, 1.15 + (lp % 3) * 0.25, 0.06, 12), 0x2f6b3a, lx3, BASE + 0.98, lz3);
       }
-      for (const hp of [[AX - 18, PZ - 6], [AX + 8, PZ + 8], [AX - 4, PZ - 12]]) {
-        det(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 6), 0x3a7c4a, hp[0], BASE + 1.45, hp[1]);
-        det(new THREE.SphereGeometry(0.42, 8, 6), 0xd8657a, hp[0], BASE + 2.05, hp[1]);
-        det(new THREE.SphereGeometry(0.24, 6, 5), 0xe8a0b0, hp[0] + 0.3, BASE + 2.30, hp[1] + 0.2);
+      for (const hp of [[AX - 18, PZ - 6], [AX + 8, PZ + 8], [AX - 4, PZ - 12]]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 6), 0x3a7c4a, hp[0], BASE + 1.45, hp[1]);
+        await det(new THREE.SphereGeometry(0.42, 8, 6), 0xd8657a, hp[0], BASE + 2.05, hp[1]);
+        await det(new THREE.SphereGeometry(0.24, 6, 5), 0xe8a0b0, hp[0] + 0.3, BASE + 2.30, hp[1] + 0.2);
       }
       // 叠石假山（三组，每组 5 块湖石，高低错落）
-      for (const gp of [[AX - 30, PZ - 16], [AX + 30, PZ + 4], [AX - 34, PZ + 12]]) {
-        for (let r2 = 0; r2 < 5; r2++) {
+      for (const gp of [[AX - 30, PZ - 16], [AX + 30, PZ + 4], [AX - 34, PZ + 12]]) {await __cfYieldIfDue();
+        for (let r2 = 0; r2 < 5; r2++) {await __cfYieldIfDue();
           const rx2 = gp[0] + (r2 % 3) * 2.4 - 2.0, rz2 = gp[1] + Math.floor(r2 / 3) * 2.6 - 1.0;
           const rh = 2.2 + (r2 % 3) * 1.5;
-          det(BX(3.4 - r2 * 0.35, rh, 3.0 - r2 * 0.3), (r2 % 2 ? 0x9a958c : 0x8a8578), rx2, BASE + rh / 2 + r2 * 1.4, rz2, 0, r2 * 0.55, 0.07 * (r2 % 3));
+          await det(BX(3.4 - r2 * 0.35, rh, 3.0 - r2 * 0.3), (r2 % 2 ? 0x9a958c : 0x8a8578), rx2, BASE + rh / 2 + r2 * 1.4, rz2, 0, r2 * 0.55, 0.07 * (r2 % 3));
         }
       }
       // 【fix327】园路：小块石板铺成环池小径（分块，不用整片大网格）
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 9; i++) {await __cfYieldIfDue();
         const pz2 = -726 - i * 10.5;
-        det(BX(9.0, 0.14, 8.0), 0xa8a294, AX - 26, BASE + 0.20, pz2);
-        det(BX(9.0, 0.14, 8.0), 0xa8a294, AX + 26, BASE + 0.20, pz2);
+        await det(BX(9.0, 0.14, 8.0), 0xa8a294, AX - 26, BASE + 0.20, pz2);
+        await det(BX(9.0, 0.14, 8.0), 0xa8a294, AX + 26, BASE + 0.20, pz2);
       }
-      for (let i = 0; i < 5; i++) det(BX(8.0, 0.14, 8.0), 0xa8a294, AX - 18 + i * 9, BASE + 0.20, -726);
+      for (let i = 0; i < 5; i++) await det(BX(8.0, 0.14, 8.0), 0xa8a294, AX - 18 + i * 9, BASE + 0.20, -726);
       // 【fix334】后院古槐（三棵，让屋顶轮廓不单调）
-      for (const p4 of [[X0 + 12, -700], [X1 - 12, -700], [AX - 46, -686]]) {
-        det(new THREE.CylinderGeometry(0.7, 0.95, 8.0, 8), 0x4a3020, p4[0], 4.0, p4[1]);
-        det(new THREE.SphereGeometry(4.2, 9, 7), 0x2f6238, p4[0], 10.5, p4[1]);
-        det(new THREE.SphereGeometry(3.0, 8, 6), 0x36703f, p4[0] + 3.0, 9.0, p4[1] + 2.2);
-        det(new THREE.SphereGeometry(2.6, 8, 6), 0x2b5730, p4[0] - 3.2, 8.6, p4[1] - 2.0);
+      for (const p4 of [[X0 + 12, -700], [X1 - 12, -700], [AX - 46, -686]]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.7, 0.95, 8.0, 8), 0x4a3020, p4[0], 4.0, p4[1]);
+        await det(new THREE.SphereGeometry(4.2, 9, 7), 0x2f6238, p4[0], 10.5, p4[1]);
+        await det(new THREE.SphereGeometry(3.0, 8, 6), 0x36703f, p4[0] + 3.0, 9.0, p4[1] + 2.2);
+        await det(new THREE.SphereGeometry(2.6, 8, 6), 0x2b5730, p4[0] - 3.2, 8.6, p4[1] - 2.0);
       }
       // 【fix356】竹林：池东一片（14 竿，三节竹身 + 竹叶）
-      for (let i12 = 0; i12 < 14; i12++) {
+      for (let i12 = 0; i12 < 14; i12++) {await __cfYieldIfDue();
         const px12 = 2122 + (i12 % 4) * 3.2 + (i12 % 3) * 0.8;
         const pz12 = -746 - Math.floor(i12 / 4) * 4.2 - (i12 % 2) * 1.4;
         const h12 = 6.5 + (i12 % 3) * 0.9;
-        det(new THREE.CylinderGeometry(0.16, 0.20, h12, 7), 0x6d8a3a, px12, BASE + h12 / 2, pz12);
-        for (let j12 = 0; j12 < 3; j12++) det(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 7), 0x55702c, px12, BASE + 1.6 + j12 * 1.7, pz12);
-        for (let k12 = 0; k12 < 3; k12++) det(new THREE.SphereGeometry(0.72, 5, 4), 0x4d8f52, px12 + (k12 - 1) * 0.9, BASE + h12 - 0.4 - k12 * 0.5, pz12 + (k12 % 2 ? 0.7 : -0.7));
+        await det(new THREE.CylinderGeometry(0.16, 0.20, h12, 7), 0x6d8a3a, px12, BASE + h12 / 2, pz12);
+        for (let j12 = 0; j12 < 3; j12++) await det(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 7), 0x55702c, px12, BASE + 1.6 + j12 * 1.7, pz12);
+        for (let k12 = 0; k12 < 3; k12++) await det(new THREE.SphereGeometry(0.72, 5, 4), 0x4d8f52, px12 + (k12 - 1) * 0.9, BASE + h12 - 0.4 - k12 * 0.5, pz12 + (k12 % 2 ? 0.7 : -0.7));
       }
       // 【fix354】后园石桌石凳（两组）
-      for (const sp of [[1938, -822], [2112, -822]]) {
-        det(new THREE.CylinderGeometry(1.0, 1.0, 0.20, 12), 0xb6b0a2, sp[0], BASE + 1.62, sp[1]);
-        det(new THREE.CylinderGeometry(0.26, 0.30, 0.95, 8), 0xa8a294, sp[0], BASE + 1.10, sp[1]);
-        for (const sd2 of [-1, 1]) det(new THREE.CylinderGeometry(0.48, 0.44, 0.55, 10), 0xb0aa9e, sp[0] + sd2 * 1.9, BASE + 0.90, sp[1]);
+      for (const sp of [[1938, -822], [2112, -822]]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(1.0, 1.0, 0.20, 12), 0xb6b0a2, sp[0], BASE + 1.62, sp[1]);
+        await det(new THREE.CylinderGeometry(0.26, 0.30, 0.95, 8), 0xa8a294, sp[0], BASE + 1.10, sp[1]);
+        for (const sd2 of [-1, 1]) await det(new THREE.CylinderGeometry(0.48, 0.44, 0.55, 10), 0xb0aa9e, sp[0] + sd2 * 1.9, BASE + 0.90, sp[1]);
       }
       // 【fix351】花架：水池北侧一座紫藤架（6 柱 + 横梁 + 藤条）
       {
         const pz8 = -836;
-        for (let i8 = 0; i8 < 3; i8++) for (const s8 of [-1, 1]) {
-          det(new THREE.CylinderGeometry(0.18, 0.20, 3.0, 7), 0x6d3a20, AX - 6 + i8 * 6, BASE + 1.5, pz8 + s8 * 2.0);
+        for (let i8 = 0; i8 < 3; i8++) for (const s8 of [-1, 1]) {await __cfYieldIfDue();
+          await det(new THREE.CylinderGeometry(0.18, 0.20, 3.0, 7), 0x6d3a20, AX - 6 + i8 * 6, BASE + 1.5, pz8 + s8 * 2.0);
         }
-        for (const s8 of [-1, 1]) det(BX(13.0, 0.22, 0.24), 0x6d3a20, AX, BASE + 3.06, pz8 + s8 * 2.0);
-        for (let i8 = 0; i8 < 7; i8++) det(BX(0.16, 0.16, 4.4), 0x6d3a20, AX - 6 + i8 * 2, BASE + 3.24, pz8);
-        for (let i8 = 0; i8 < 5; i8++) det(new THREE.SphereGeometry(0.55, 6, 4), 0x4d8f52, AX - 4 + i8 * 2, BASE + 3.55, pz8 + (i8 % 2 ? 1.1 : -1.1));
+        for (const s8 of [-1, 1]) await det(BX(13.0, 0.22, 0.24), 0x6d3a20, AX, BASE + 3.06, pz8 + s8 * 2.0);
+        for (let i8 = 0; i8 < 7; i8++) await det(BX(0.16, 0.16, 4.4), 0x6d3a20, AX - 6 + i8 * 2, BASE + 3.24, pz8);
+        for (let i8 = 0; i8 < 5; i8++) await det(new THREE.SphereGeometry(0.55, 6, 4), 0x4d8f52, AX - 4 + i8 * 2, BASE + 3.55, pz8 + (i8 % 2 ? 1.1 : -1.1));
       }
       // 【fix349】池中荷叶（12 片，贴水面）
-      for (const lp of []) {
-        det(new THREE.CylinderGeometry(0.85, 0.85, 0.06, 10), 0x3f7a44, lp[0], BASE + 0.92, lp[1]);
-        det(new THREE.CylinderGeometry(0.10, 0.10, 0.10, 6), 0x2f6238, lp[0], BASE + 0.97, lp[1]);
+      for (const lp of []) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.85, 0.85, 0.06, 10), 0x3f7a44, lp[0], BASE + 0.92, lp[1]);
+        await det(new THREE.CylinderGeometry(0.10, 0.10, 0.10, 6), 0x2f6238, lp[0], BASE + 0.97, lp[1]);
       }
       // 【fix346】叠石加密：再加 6 组假山（原 4 组）
-      for (const p5 of []) {
-        det(new THREE.SphereGeometry(2.0, 7, 6), 0x8a8578, p5[0], BASE + 1.2, p5[1]);
-        det(new THREE.SphereGeometry(1.5, 7, 5), 0x7d786c, p5[0] + 1.6, BASE + 0.9, p5[1] + 1.2);
-        det(new THREE.SphereGeometry(1.1, 6, 5), 0x94907f, p5[0] - 1.4, BASE + 0.7, p5[1] - 1.1);
-        det(new THREE.SphereGeometry(0.8, 6, 5), 0x8a8578, p5[0] + 0.6, BASE + 2.5, p5[1] - 0.6);
+      for (const p5 of []) {await __cfYieldIfDue();
+        await det(new THREE.SphereGeometry(2.0, 7, 6), 0x8a8578, p5[0], BASE + 1.2, p5[1]);
+        await det(new THREE.SphereGeometry(1.5, 7, 5), 0x7d786c, p5[0] + 1.6, BASE + 0.9, p5[1] + 1.2);
+        await det(new THREE.SphereGeometry(1.1, 6, 5), 0x94907f, p5[0] - 1.4, BASE + 0.7, p5[1] - 1.1);
+        await det(new THREE.SphereGeometry(0.8, 6, 5), 0x8a8578, p5[0] + 0.6, BASE + 2.5, p5[1] - 0.6);
       }
       // 【fix341】池岸石矶：自然石护岸（沿池边 20 块）
-      for (let i = 0; i < 0; i++) {
+      for (let i = 0; i < 0; i++) {await __cfYieldIfDue();
         const ang = i / 20 * Math.PI * 2;
         const rx = AX + Math.cos(ang) * 24.5, rz = -772 + Math.sin(ang) * 16.5;
-        det(new THREE.SphereGeometry(1.25, 6, 5), 0x8a8578, rx, BASE + 0.62, rz);
-        det(new THREE.SphereGeometry(0.85, 6, 4), 0x7d786c, rx + 1.0, BASE + 0.42, rz + 0.7);
+        await det(new THREE.SphereGeometry(1.25, 6, 5), 0x8a8578, rx, BASE + 0.62, rz);
+        await det(new THREE.SphereGeometry(0.85, 6, 4), 0x7d786c, rx + 1.0, BASE + 0.42, rz + 0.7);
       }
       // 【fix333】花园花木：池边低矮花丛 + 两棵松
-      for (const p2 of [[1940, -742], [2110, -742], [1940, -802], [2110, -802], [1975, -730], [2075, -730]]) {
-        det(new THREE.SphereGeometry(1.5, 8, 6), 0x3f7a44, p2[0], BASE + 1.3, p2[1]);
-        det(new THREE.SphereGeometry(1.1, 7, 5), 0x4d8f52, p2[0] + 1.2, BASE + 1.0, p2[1] + 0.9);
+      for (const p2 of [[1940, -742], [2110, -742], [1940, -802], [2110, -802], [1975, -730], [2075, -730]]) {await __cfYieldIfDue();
+        await det(new THREE.SphereGeometry(1.5, 8, 6), 0x3f7a44, p2[0], BASE + 1.3, p2[1]);
+        await det(new THREE.SphereGeometry(1.1, 7, 5), 0x4d8f52, p2[0] + 1.2, BASE + 1.0, p2[1] + 0.9);
       }
-      for (const p3 of [[1930, -770], [2120, -770]]) {
-        det(new THREE.CylinderGeometry(0.45, 0.55, 6.0, 8), 0x5a3a24, p3[0], BASE + 3.0, p3[1]);
-        det(new THREE.SphereGeometry(3.0, 9, 7), 0x2f6238, p3[0], BASE + 7.0, p3[1]);
+      for (const p3 of [[1930, -770], [2120, -770]]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.45, 0.55, 6.0, 8), 0x5a3a24, p3[0], BASE + 3.0, p3[1]);
+        await det(new THREE.SphereGeometry(3.0, 9, 7), 0x2f6238, p3[0], BASE + 7.0, p3[1]);
       }
       // 【fix345】花园游廊：凉亭两侧接出一段廊子（8 柱 + 瓦顶）
-      for (const s of [-1, 1]) {
-        for (let i6 = 1; i6 <= 4; i6++) {
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        for (let i6 = 1; i6 <= 4; i6++) {await __cfYieldIfDue();
           const cxp = AX + s * (5.0 + i6 * 3.0);
-          det(new THREE.CylinderGeometry(0.26, 0.28, 3.4, 8), 0x7d2f26, cxp, BASE + 1.7 + 1.2, -812);
-          det(new THREE.CylinderGeometry(0.42, 0.42, 0.22, 8), 0xa8a294, cxp, BASE + 1.32, -812);
+          await det(new THREE.CylinderGeometry(0.26, 0.28, 3.4, 8), 0x7d2f26, cxp, BASE + 1.7 + 1.2, -812);
+          await det(new THREE.CylinderGeometry(0.42, 0.42, 0.22, 8), 0xa8a294, cxp, BASE + 1.32, -812);
         }
-        det(BX(12.0, 0.26, 3.4), 0x49505a, AX + s * 11.0, BASE + 4.55, -812);
-        det(BX(12.0, 0.30, 0.5), 0x453e34, AX + s * 11.0, BASE + 4.72, -812);
-        det(BX(12.0, 0.34, 0.5), 0x6d3a20, AX + s * 11.0, BASE + 4.30, -813.6);
+        await det(BX(12.0, 0.26, 3.4), 0x49505a, AX + s * 11.0, BASE + 4.55, -812);
+        await det(BX(12.0, 0.30, 0.5), 0x453e34, AX + s * 11.0, BASE + 4.72, -812);
+        await det(BX(12.0, 0.34, 0.5), 0x6d3a20, AX + s * 11.0, BASE + 4.30, -813.6);
       }
-      for (const s of [-1, 1]) det(BX(0.5, 0.5, 3.4), 0x453e34, AX + s * 17.0, BASE + 4.90, -812);
+      for (const s of [-1, 1]) await det(BX(0.5, 0.5, 3.4), 0x453e34, AX + s * 17.0, BASE + 4.90, -812);
       // 【fix371】园子细节：中轴花街铺地 + 三座太湖石峰 + 桥头石灯 + 水榭石桌
-      for (let zz = -714; zz > -756; zz -= 2.2) {
-        det(BX(7.0, 0.12, 1.6), 0xb0aa9e, AX, BASE + 0.20, zz);
-        det(BX(1.4, 0.12, 1.6), 0x8f8877, AX - 2.4, BASE + 0.21, zz);
-        det(BX(1.4, 0.12, 1.6), 0x8f8877, AX + 2.4, BASE + 0.21, zz);
+      for (let zz = -714; zz > -756; zz -= 2.2) {await __cfYieldIfDue();
+        await det(BX(7.0, 0.12, 1.6), 0xb0aa9e, AX, BASE + 0.20, zz);
+        await det(BX(1.4, 0.12, 1.6), 0x8f8877, AX - 2.4, BASE + 0.21, zz);
+        await det(BX(1.4, 0.12, 1.6), 0x8f8877, AX + 2.4, BASE + 0.21, zz);
       }
-      for (const zw of [[AX - 30, -726], [AX + 32, -790], [AX - 26, -800]]) {
-        for (let q = 0; q < 4; q++) {
+      for (const zw of [[AX - 30, -726], [AX + 32, -790], [AX - 26, -800]]) {await __cfYieldIfDue();
+        for (let q = 0; q < 4; q++) {await __cfYieldIfDue();
           const qh = 1.6 + q * 1.35;
-          det(BX(2.6 - q * 0.42, qh, 2.2 - q * 0.34), (q % 2 ? 0x9a958c : 0x8a8578), zw[0] + q * 0.3, BASE + 0.6 + qh / 2 + q * 0.55, zw[1], 0, q * 0.6, 0.05 + q * 0.03);
+          await det(BX(2.6 - q * 0.42, qh, 2.2 - q * 0.34), (q % 2 ? 0x9a958c : 0x8a8578), zw[0] + q * 0.3, BASE + 0.6 + qh / 2 + q * 0.55, zw[1], 0, q * 0.6, 0.05 + q * 0.03);
         }
-        det(BX(1.1, 0.5, 1.1), 0xb0aa9e, zw[0], BASE + 0.25, zw[1]);
+        await det(BX(1.1, 0.5, 1.1), 0xb0aa9e, zw[0], BASE + 0.25, zw[1]);
       }
-      for (const s of [-1, 1]) for (const zl of [-757, -744]) {
-        det(new THREE.CylinderGeometry(0.16, 0.22, 2.4, 8), 0x9a948a, AX + s * 3.6, BASE + 1.2, zl);
-        det(BX(0.62, 0.72, 0.62), 0xf3d9a4, AX + s * 3.6, BASE + 2.70, zl);
-        det(BX(0.78, 0.14, 0.78), 0x5a3a24, AX + s * 3.6, BASE + 3.10, zl);
+      for (const s of [-1, 1]) for (const zl of [-757, -744]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.16, 0.22, 2.4, 8), 0x9a948a, AX + s * 3.6, BASE + 1.2, zl);
+        await det(BX(0.62, 0.72, 0.62), 0xf3d9a4, AX + s * 3.6, BASE + 2.70, zl);
+        await det(BX(0.78, 0.14, 0.78), 0x5a3a24, AX + s * 3.6, BASE + 3.10, zl);
       }
-      for (const sp of [[AX + 12, -796], [AX - 12, -760]]) {
-        det(new THREE.CylinderGeometry(0.95, 0.95, 0.18, 14), 0xb6b0a2, sp[0], BASE + 1.55, sp[1]);
-        det(new THREE.CylinderGeometry(0.24, 0.28, 0.95, 8), 0xa8a294, sp[0], BASE + 1.05, sp[1]);
-        for (let a4 = 0; a4 < 4; a4++) {
+      for (const sp of [[AX + 12, -796], [AX - 12, -760]]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.95, 0.95, 0.18, 14), 0xb6b0a2, sp[0], BASE + 1.55, sp[1]);
+        await det(new THREE.CylinderGeometry(0.24, 0.28, 0.95, 8), 0xa8a294, sp[0], BASE + 1.05, sp[1]);
+        for (let a4 = 0; a4 < 4; a4++) {await __cfYieldIfDue();
           const ag = a4 / 4 * Math.PI * 2;
-          det(new THREE.CylinderGeometry(0.42, 0.40, 0.48, 10), 0xb0aa9e, sp[0] + Math.cos(ag) * 1.75, BASE + 0.86, sp[1] + Math.sin(ag) * 1.75);
+          await det(new THREE.CylinderGeometry(0.42, 0.40, 0.48, 10), 0xb0aa9e, sp[0] + Math.cos(ag) * 1.75, BASE + 0.86, sp[1] + Math.sin(ag) * 1.75);
         }
       }
-      pavilion(AX, -812, 9, 6.0);
+      await pavilion(AX, -812, 9, 6.0);
       // 【fix383】院内增景：六房前花坛 + 石凳 + 石灯笼
-      for (const sd of [[1924, 1], [2126, -1]]) {
+      for (const sd of [[1924, 1], [2126, -1]]) {await __cfYieldIfDue();
         const fx = sd[0], dir = sd[1];
-        for (let zb = -330; zb > -470; zb -= 20) {
-          det(BX(2.6, 0.55, 2.6), 0x9a948a, fx + dir * 8.0, BASE + 0.28, zb);
-          det(BX(2.2, 0.10, 2.2), 0x4a3a26, fx + dir * 8.0, BASE + 0.56, zb);
-          det(new THREE.SphereGeometry(0.78, 7, 5), 0x3f7a44, fx + dir * 8.0, BASE + 1.15, zb);
-          det(new THREE.SphereGeometry(0.44, 6, 5), 0x4d8f52, fx + dir * 7.4, BASE + 1.75, zb + 0.5);
-          det(new THREE.SphereGeometry(0.22, 6, 4), 0xd8657a, fx + dir * 7.2, BASE + 2.05, zb - 0.4);
+        for (let zb = -330; zb > -470; zb -= 20) {await __cfYieldIfDue();
+          await det(BX(2.6, 0.55, 2.6), 0x9a948a, fx + dir * 8.0, BASE + 0.28, zb);
+          await det(BX(2.2, 0.10, 2.2), 0x4a3a26, fx + dir * 8.0, BASE + 0.56, zb);
+          await det(new THREE.SphereGeometry(0.78, 7, 5), 0x3f7a44, fx + dir * 8.0, BASE + 1.15, zb);
+          await det(new THREE.SphereGeometry(0.44, 6, 5), 0x4d8f52, fx + dir * 7.4, BASE + 1.75, zb + 0.5);
+          await det(new THREE.SphereGeometry(0.22, 6, 4), 0xd8657a, fx + dir * 7.2, BASE + 2.05, zb - 0.4);
         }
       }
-      for (const sp2 of [[AX - 30, -300], [AX + 30, -300], [AX - 30, -620], [AX + 30, -620]]) {
-        det(new THREE.CylinderGeometry(0.34, 0.40, 1.05, 8), 0xa8a294, sp2[0], BASE + 0.52, sp2[1]);
-        det(new THREE.CylinderGeometry(0.52, 0.46, 0.35, 10), 0xb0aa9e, sp2[0], BASE + 1.20, sp2[1]);
+      for (const sp2 of [[AX - 30, -300], [AX + 30, -300], [AX - 30, -620], [AX + 30, -620]]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.34, 0.40, 1.05, 8), 0xa8a294, sp2[0], BASE + 0.52, sp2[1]);
+        await det(new THREE.CylinderGeometry(0.52, 0.46, 0.35, 10), 0xb0aa9e, sp2[0], BASE + 1.20, sp2[1]);
       }
-      for (const lp2 of [[AX - 14, -168], [AX + 14, -168], [AX - 14, -704], [AX + 14, -704]]) {
-        det(new THREE.CylinderGeometry(0.42, 0.46, 0.55, 8), 0x9a948a, lp2[0], BASE + 0.27, lp2[1]);
-        det(new THREE.CylinderGeometry(0.26, 0.30, 1.9, 8), 0xa8a294, lp2[0], BASE + 1.45, lp2[1]);
-        det(BX(0.86, 0.86, 0.86), 0xf3d9a4, lp2[0], BASE + 2.75, lp2[1]);
-        det(BX(1.10, 0.16, 1.10), 0x4a3020, lp2[0], BASE + 3.28, lp2[1]);
+      for (const lp2 of [[AX - 14, -168], [AX + 14, -168], [AX - 14, -704], [AX + 14, -704]]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.42, 0.46, 0.55, 8), 0x9a948a, lp2[0], BASE + 0.27, lp2[1]);
+        await det(new THREE.CylinderGeometry(0.26, 0.30, 1.9, 8), 0xa8a294, lp2[0], BASE + 1.45, lp2[1]);
+        await det(BX(0.86, 0.86, 0.86), 0xf3d9a4, lp2[0], BASE + 2.75, lp2[1]);
+        await det(BX(1.10, 0.16, 1.10), 0x4a3020, lp2[0], BASE + 3.28, lp2[1]);
       }
       // 【fix377】园子东、北两侧石栏：钩爪到边沿不会再跨出去掉下落差
       {
         const ny = BASE;
-        for (let zl = -716; zl > -834; zl -= 3.0) {
-          det(BX(0.34, 1.15, 0.34), 0xc0bab0, 2158, ny + 0.58, zl);
-          det(new THREE.SphereGeometry(0.20, 6, 5), 0xbdb6a6, 2158, ny + 1.24, zl);
-          det(BX(0.16, 0.20, 2.8), 0xb6b0a6, 2158, ny + 1.05, zl - 1.5);
-          det(BX(0.14, 0.38, 2.6), 0xa8a294, 2158, ny + 0.66, zl - 1.5);
+        for (let zl = -716; zl > -834; zl -= 3.0) {await __cfYieldIfDue();
+          await det(BX(0.34, 1.15, 0.34), 0xc0bab0, 2158, ny + 0.58, zl);
+          await det(new THREE.SphereGeometry(0.20, 6, 5), 0xbdb6a6, 2158, ny + 1.24, zl);
+          await det(BX(0.16, 0.20, 2.8), 0xb6b0a6, 2158, ny + 1.05, zl - 1.5);
+          await det(BX(0.14, 0.38, 2.6), 0xa8a294, 2158, ny + 0.66, zl - 1.5);
         }
-        for (let xl = AX - 28; xl < 2156; xl += 3.0) {
-          det(BX(0.34, 1.15, 0.34), 0xc0bab0, xl, ny + 0.58, -834);
-          det(new THREE.SphereGeometry(0.20, 6, 5), 0xbdb6a6, xl, ny + 1.24, -834);
-          det(BX(2.8, 0.20, 0.16), 0xb6b0a6, xl + 1.5, ny + 1.05, -834);
-          det(BX(2.6, 0.38, 0.14), 0xa8a294, xl + 1.5, ny + 0.66, -834);
+        for (let xl = AX - 28; xl < 2156; xl += 3.0) {await __cfYieldIfDue();
+          await det(BX(0.34, 1.15, 0.34), 0xc0bab0, xl, ny + 0.58, -834);
+          await det(new THREE.SphereGeometry(0.20, 6, 5), 0xbdb6a6, xl, ny + 1.24, -834);
+          await det(BX(2.8, 0.20, 0.16), 0xb6b0a6, xl + 1.5, ny + 1.05, -834);
+          await det(BX(2.6, 0.38, 0.14), 0xa8a294, xl + 1.5, ny + 0.66, -834);
         }
       }
       // 【fix372】给衙署内部登记几处可钩目标：水榭顶 / 东西六房檐口 / 穿堂顶（原来园里、院里钩爪没目标）
@@ -36510,15 +36521,15 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       );
     })();
     // 【fix312】按舆图补建：东西三房 / 申明亭 / 乐亭 / 马王庙 / 库楼
-    wing(1905, -186, 10, 48, 4.8); plaque3d('西三房', 1905, 4.5, -161.2, 5.2, 1.8, '#1b2a4a', '#e8c86a');
-    wing(2145, -186, 10, 48, 4.8); plaque3d('东三房', 2145, 4.5, -161.2, 5.2, 1.8, '#1b2a4a', '#e8c86a');
-    pavilion(1962, -224, 7.0, 5.4); det(BX(5.6, 2.0, 0.26), 0x2a1c12, 1962, 5.35, -217.2); plaque3d('申明亭', 1962, 5.35, -216.9, 4.4, 1.5, '#1b2a4a', '#e8c86a');
-    pavilion(2088, -224, 7.0, 5.4); det(BX(5.2, 2.0, 0.26), 0x2a1c12, 2088, 5.35, -217.2); plaque3d('乐亭', 2088, 5.35, -216.9, 4.0, 1.5, '#1b2a4a', '#e8c86a');
-    wing(1950, -690, 14, 16, 5.2); plaque3d('马王庙', 1950, 4.6, -681.4, 5.4, 1.8, '#1b2a4a', '#e8c86a');
-    wing(2100, -690, 14, 16, 5.2); plaque3d('库楼', 2100, 4.6, -681.4, 4.6, 1.8, '#1b2a4a', '#e8c86a');
+    await wing(1905, -186, 10, 48, 4.8); await plaque3d('西三房', 1905, 4.5, -161.2, 5.2, 1.8, '#1b2a4a', '#e8c86a');
+    await wing(2145, -186, 10, 48, 4.8); await plaque3d('东三房', 2145, 4.5, -161.2, 5.2, 1.8, '#1b2a4a', '#e8c86a');
+    await pavilion(1962, -224, 7.0, 5.4); await det(BX(5.6, 2.0, 0.26), 0x2a1c12, 1962, 5.35, -217.2); await plaque3d('申明亭', 1962, 5.35, -216.9, 4.4, 1.5, '#1b2a4a', '#e8c86a');
+    await pavilion(2088, -224, 7.0, 5.4); await det(BX(5.2, 2.0, 0.26), 0x2a1c12, 2088, 5.35, -217.2); await plaque3d('乐亭', 2088, 5.35, -216.9, 4.0, 1.5, '#1b2a4a', '#e8c86a');
+    await wing(1950, -690, 14, 16, 5.2); await plaque3d('马王庙', 1950, 4.6, -681.4, 5.4, 1.8, '#1b2a4a', '#e8c86a');
+    await wing(2100, -690, 14, 16, 5.2); await plaque3d('库楼', 2100, 4.6, -681.4, 4.6, 1.8, '#1b2a4a', '#e8c86a');
 
     // ==================== 7) 亲民堂（大堂） ====================
-    (function datong() {
+    await (async function datong() {
       const Z = -470;
       // 【fix329】月台整体南移到殿前（原来半个压在殿身下面）
       const YC = Z + 34;
@@ -36541,55 +36552,55 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       const detL = function (geo, hex, x, y, z, a, b, c, d, e) {
         return det(geo, hex, x, y + LIFT, z, a, b, c, d, e);
       };
-      det(BX(58, 1.6, 20), 0xb6b0a2, AX, 0.8, YC);
-      for (const s of [-1, 1]) det(BX(1.0, 1.15, 20), 0xc8c2b4, AX + s * 28.6, 2.02, YC);
-      det(BX(58, 1.15, 1.0), 0xc8c2b4, AX, 2.02, YC + 9.5);
+      await det(BX(58, 1.6, 20), 0xb6b0a2, AX, 0.8, YC);
+      for (const s of [-1, 1]) await det(BX(1.0, 1.15, 20), 0xc8c2b4, AX + s * 28.6, 2.02, YC);
+      await det(BX(58, 1.15, 1.0), 0xc8c2b4, AX, 2.02, YC + 9.5);
       // 望柱 + 栏板（月台南沿 + 两翼）
-      for (let i = -6; i <= 6; i++) {
+      for (let i = -6; i <= 6; i++) {await __cfYieldIfDue();
         const px = AX + i * 3.0;
-        det(BX(0.36, 1.2, 0.36), 0xc8c2b4, px, 2.75, YC + 9.5);
-        det(new THREE.SphereGeometry(0.26, 6, 5), 0xbdb6a6, px, 3.45, YC + 9.5);
+        await det(BX(0.36, 1.2, 0.36), 0xc8c2b4, px, 2.75, YC + 9.5);
+        await det(new THREE.SphereGeometry(0.26, 6, 5), 0xbdb6a6, px, 3.45, YC + 9.5);
         if (i < 6) {
-          det(BX(2.7, 0.62, 0.18), 0xc0bab0, px + 1.5, 2.62, YC + 9.5);
-          det(BX(2.2, 0.34, 0.12), 0xa8a294, px + 1.5, 2.62, YC + 9.44);
+          await det(BX(2.7, 0.62, 0.18), 0xc0bab0, px + 1.5, 2.62, YC + 9.5);
+          await det(BX(2.2, 0.34, 0.12), 0xa8a294, px + 1.5, 2.62, YC + 9.44);
         }
       }
-      for (const s of [-1, 1]) for (let i = -3; i <= 3; i++) {
-        det(BX(0.36, 1.2, 0.36), 0xc8c2b4, AX + s * 28.6, 2.75, YC + i * 3.0);
-        det(new THREE.SphereGeometry(0.26, 6, 5), 0xbdb6a6, AX + s * 28.6, 3.45, YC + i * 3.0);
+      for (const s of [-1, 1]) for (let i = -3; i <= 3; i++) {await __cfYieldIfDue();
+        await det(BX(0.36, 1.2, 0.36), 0xc8c2b4, AX + s * 28.6, 2.75, YC + i * 3.0);
+        await det(new THREE.SphereGeometry(0.26, 6, 5), 0xbdb6a6, AX + s * 28.6, 3.45, YC + i * 3.0);
       }
       // 【fix355】大堂刑具架：杖刑具靠在西墙（六根刑杖 + 板 + 枷）
       {
         const rxk = AX - 27.5, rzk = -470;
-        det(BX(0.5, 2.6, 6.6), 0x5a3a24, rxk, BASE + 1.30, rzk);
-        for (const s2 of [-1, 1]) det(BX(0.6, 0.24, 0.6), 0x4a2416, rxk, BASE + 2.62, rzk + s2 * 3.1);
-        for (let i9 = 0; i9 < 6; i9++) {
+        await det(BX(0.5, 2.6, 6.6), 0x5a3a24, rxk, BASE + 1.30, rzk);
+        for (const s2 of [-1, 1]) await det(BX(0.6, 0.24, 0.6), 0x4a2416, rxk, BASE + 2.62, rzk + s2 * 3.1);
+        for (let i9 = 0; i9 < 6; i9++) {await __cfYieldIfDue();
           const zz9 = rzk - 2.5 + i9 * 1.0;
-          det(new THREE.CylinderGeometry(0.09, 0.11, 3.2, 6), 0x8a6a3a, rxk + 0.45, BASE + 1.60, zz9);
-          det(new THREE.CylinderGeometry(0.16, 0.16, 0.22, 6), 0x5a3a24, rxk + 0.45, BASE + 3.25, zz9);
+          await det(new THREE.CylinderGeometry(0.09, 0.11, 3.2, 6), 0x8a6a3a, rxk + 0.45, BASE + 1.60, zz9);
+          await det(new THREE.CylinderGeometry(0.16, 0.16, 0.22, 6), 0x5a3a24, rxk + 0.45, BASE + 3.25, zz9);
         }
-        det(BX(0.22, 1.5, 0.9), 0x6d3a20, rxk + 0.6, BASE + 2.10, rzk + 3.4);
-        det(BX(0.9, 0.9, 0.20), 0x6d3a20, rxk + 0.6, BASE + 1.55, rzk - 3.6);
-        det(BX(1.05, 1.05, 0.24), 0x4a2416, rxk + 0.6, BASE + 1.55, rzk - 3.72);
+        await det(BX(0.22, 1.5, 0.9), 0x6d3a20, rxk + 0.6, BASE + 2.10, rzk + 3.4);
+        await det(BX(0.9, 0.9, 0.20), 0x6d3a20, rxk + 0.6, BASE + 1.55, rzk - 3.6);
+        await det(BX(1.05, 1.05, 0.24), 0x4a2416, rxk + 0.6, BASE + 1.55, rzk - 3.72);
       }
       // 【fix354】大堂地毯 + 三个拜垫（审案时原告被告跪的地方）
-      det(BX(9.0, 0.08, 14.0), 0x8a2f2a, AX, 1.38, Z - 1.0);
-      det(BX(8.4, 0.05, 13.2), 0xa8402f, AX, 1.46, Z - 1.0);
-      for (const s of [-1, 1]) det(BX(1.6, 0.18, 1.6), 0x6d3a20, AX + s * 4.2, 1.42, Z + 4.5);
-      det(BX(1.8, 0.18, 1.8), 0x6d3a20, AX, 1.42, Z + 6.0);
+      await det(BX(9.0, 0.08, 14.0), 0x8a2f2a, AX, 1.38, Z - 1.0);
+      await det(BX(8.4, 0.05, 13.2), 0xa8402f, AX, 1.46, Z - 1.0);
+      for (const s of [-1, 1]) await det(BX(1.6, 0.18, 1.6), 0x6d3a20, AX + s * 4.2, 1.42, Z + 4.5);
+      await det(BX(1.8, 0.18, 1.8), 0x6d3a20, AX, 1.42, Z + 6.0);
       // 【fix349】大堂前仪仗：肃静 / 回避 牌（成对立在踏跺两侧）
       {
         const nm = ['肃静', '回避', '荷芷署', '正堂'];
         let kk = 0;
-        for (const s of [-1, 1]) for (const s2 of [0, 1]) {
+        for (const s of [-1, 1]) for (const s2 of [0, 1]) {await __cfYieldIfDue();
           const bx9 = AX + s * (6.2 + s2 * 2.6), bz9 = YC + 13.2;
           // 【fix494】整组 +LIFT：牌座底 5.10 落地、牌面 6.00~8.40 完整露出，
           // 柱子/顶横木同量抬升，保持"牌嵌在两柱之间"的原有相对关系。
-          det(BX(1.4, 0.20, 0.9), 0x4a2416, bx9, 0.10 + LIFT, bz9);
-          det(BX(0.20, 3.0, 0.20), 0x5a2f18, bx9 - 0.42, 1.65 + LIFT, bz9);
-          det(BX(0.20, 3.0, 0.20), 0x5a2f18, bx9 + 0.42, 1.65 + LIFT, bz9);
-          det(BX(1.25, 0.18, 0.26), 0x6d3a20, bx9, 3.24 + LIFT, bz9);
-          plaque3d(nm[kk % 4], bx9, 2.10 + LIFT, bz9 + 0.18, 1.15, 2.40, '#241608', '#e8c86a');
+          await det(BX(1.4, 0.20, 0.9), 0x4a2416, bx9, 0.10 + LIFT, bz9);
+          await det(BX(0.20, 3.0, 0.20), 0x5a2f18, bx9 - 0.42, 1.65 + LIFT, bz9);
+          await det(BX(0.20, 3.0, 0.20), 0x5a2f18, bx9 + 0.42, 1.65 + LIFT, bz9);
+          await det(BX(1.25, 0.18, 0.26), 0x6d3a20, bx9, 3.24 + LIFT, bz9);
+          await plaque3d(nm[kk % 4], bx9, 2.10 + LIFT, bz9 + 0.18, 1.15, 2.40, '#241608', '#e8c86a');
           kk++;
         }
       }
@@ -36600,7 +36611,7 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       //   不改各自的 y 数值，内部相对造型（鹤颈/龟头/晷针）完全保持原样。
       {
         const BR = 0x6f6a52, BR2 = 0x837c5e;
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const hx = AX + s * 9.5, hz = YC + 11.5;
           detL(BX(1.6, 0.30, 1.6), 0x9d968a, hx, 0.15, hz);
           for (const s2 of [-1, 1]) detL(new THREE.CylinderGeometry(0.07, 0.07, 1.3, 6), BR, hx + s2 * 0.22, 0.95, hz);
@@ -36610,7 +36621,7 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
           detL(new THREE.CylinderGeometry(0.02, 0.09, 0.55, 6), 0xb08a3a, hx + s * 1.22, 3.42, hz, 0, 0, Math.PI / 2);
           detL(new THREE.CylinderGeometry(0.02, 0.34, 0.85, 8), BR, hx - s * 0.95, 2.20, hz, 0, 0, Math.PI / 2 - s * 0.35);
         }
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const gx2 = AX + s * 15.5, gz2 = YC + 11.5;
           detL(BX(2.0, 0.34, 1.6), 0x9d968a, gx2, 0.17, gz2);
           detL(new THREE.SphereGeometry(0.72, 10, 6), BR, gx2, 0.80, gz2);
@@ -36625,21 +36636,21 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       // 【fix336】月台四角宫灯
       {
         const lm4 = new THREE.MeshBasicMaterial({ color: 0xffc07a, fog: false });
-        for (const s of [-1, 1]) for (const s2 of [-1, 1]) {
+        for (const s of [-1, 1]) for (const s2 of [-1, 1]) {await __cfYieldIfDue();
           const b4 = new THREE.Mesh(new THREE.SphereGeometry(0.44, 8, 6), lm4);
           b4.position.set(AX + s * 18.5, BASE + 4.2, YC + s2 * 8.6); g.add(b4);
-          det(BX(0.10, 1.2, 0.10), 0x5a2f18, AX + s * 18.5, 4.9, YC + s2 * 8.6);
+          await det(BX(0.10, 1.2, 0.10), 0x5a2f18, AX + s * 18.5, 4.9, YC + s2 * 8.6);
         }
       }
       // 御路：中间雕石斜坡，两侧踏跺
-      for (const s of [-1, 1]) stairs(AX + s * 5.4, YC + 11.0, 4.6, 5, 0.32, 1);
-      det(BX(5.4, 0.34, 6.6), 0xc0bab0, AX, 0.94, YC + 10.6, 0.29, 0, 0);
-      for (let i = 0; i < 3; i++) det(BX(3.8, 0.10, 1.10), 0xa8a294, AX, 0.66 + i * 0.64, YC + 13.0 - i * 1.7, 0.29, 0, 0);
-      for (const s of [-1, 1]) det(BX(0.55, 0.44, 6.7), 0xb0aa9e, AX + s * 2.85, 1.00, YC + 10.6, 0.29, 0, 0);
+      for (const s of [-1, 1]) await stairs(AX + s * 5.4, YC + 11.0, 4.6, 5, 0.32, 1);
+      await det(BX(5.4, 0.34, 6.6), 0xc0bab0, AX, 0.94, YC + 10.6, 0.29, 0, 0);
+      for (let i = 0; i < 3; i++) await det(BX(3.8, 0.10, 1.10), 0xa8a294, AX, 0.66 + i * 0.64, YC + 13.0 - i * 1.7, 0.29, 0, 0);
+      for (const s of [-1, 1]) await det(BX(0.55, 0.44, 6.7), 0xb0aa9e, AX + s * 2.85, 1.00, YC + 10.6, 0.29, 0, 0);
       (window.__FLOORS = window.__FLOORS || []).push({ x0: AX - 20, x1: AX + 20, z0: YC - 10, z1: YC + 10, top: BASE + 1.6 });
-      hall(AX, Z - 8, 104, 50, 20.6, { plaque: '亲民堂', steps: false, painted: true, plaqueW: 0.17, plaqueH: 5.2, plaqueDrop: 3.2 });
+      await hall(AX, Z - 8, 104, 50, 20.6, { plaque: '亲民堂', steps: false, painted: true, plaqueW: 0.17, plaqueH: 5.2, plaqueDrop: 3.2 });
       // 【fix311】大堂内景：屏风 + 公案 + 三块匾 + 楹联 + 宫灯（照片里知州审案的场面）
-      (function courtroom() {
+      await (async function courtroom() {
         const IZ = Z + 2;
         const BACK = (Z - 4) - 16.6;
         // 屏风：海水朝阳（深蓝底 + 金色圆日）
@@ -36648,149 +36659,149 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
         scr.position.set(AX, BASE + 5.6, BACK + 0.55); g.add(scr);
         const sun = new THREE.Mesh(new THREE.CircleGeometry(1.7, 20), new THREE.MeshBasicMaterial({ color: 0xc8a24a }));
         sun.position.set(AX + 2.4, BASE + 6.4, BACK + 0.62); g.add(sun);
-        det(BX(16.6, 8.8, 0.30), 0x6d3a20, AX, BASE + 5.6, BACK + 0.35);
-        det(BX(17.2, 0.4, 0.5), 0xc8a24a, AX, BASE + 9.9, BACK + 0.4);
+        await det(BX(16.6, 8.8, 0.30), 0x6d3a20, AX, BASE + 5.6, BACK + 0.35);
+        await det(BX(17.2, 0.4, 0.5), 0xc8a24a, AX, BASE + 9.9, BACK + 0.4);
         // 三块匾：正大光明 / 执法如山 / 克己奉公
-        plaque3d('正大光明', AX, 10.9, BACK + 0.75, 8.6, 2.9, '#24407a', '#e8c86a');
-        plaque3d('執法如山', AX - 11.0, 9.2, BACK + 0.75, 6.4, 2.2, '#1f5c3a', '#e8c86a');
-        plaque3d('克己奉公', AX + 11.0, 9.2, BACK + 0.75, 6.4, 2.2, '#1f5c3a', '#e8c86a');
+        await plaque3d('正大光明', AX, 10.9, BACK + 0.75, 8.6, 2.9, '#24407a', '#e8c86a');
+        await plaque3d('執法如山', AX - 11.0, 9.2, BACK + 0.75, 6.4, 2.2, '#1f5c3a', '#e8c86a');
+        await plaque3d('克己奉公', AX + 11.0, 9.2, BACK + 0.75, 6.4, 2.2, '#1f5c3a', '#e8c86a');
         // 【fix367】照霍州署照片：砖砌审案高台 + 台前原告石/被告石 + 顶梁"正廳"竖匾
-        det(BX(11.0, 0.52, 4.2), 0x9a958c, AX, BASE + 1.62, IZ - 5.4);     // 砖台
-        det(BX(11.6, 0.12, 4.8), 0xa8a29a, AX, BASE + 1.94, IZ - 5.4);
-        for (let q = 0; q < 13; q++) det(BX(0.9, 0.50, 0.14), 0x8a8578, AX - 5.0 + q * 0.83, BASE + 1.66, IZ - 3.36);
-        det(BX(4.6, 0.10, 2.2), 0x2b2f33, AX, BASE + 1.42, IZ - 1.2);       // 原告石
-        det(BX(4.6, 0.10, 2.2), 0x2b2f33, AX, BASE + 1.42, IZ + 2.6);       // 被告石
-        plaque3d('正廳', AX, BASE + 12.4, IZ - 9.6, 3.0, 4.4, '#241608', '#e8c86a');
+        await det(BX(11.0, 0.52, 4.2), 0x9a958c, AX, BASE + 1.62, IZ - 5.4);     // 砖台
+        await det(BX(11.6, 0.12, 4.8), 0xa8a29a, AX, BASE + 1.94, IZ - 5.4);
+        for (let q = 0; q < 13; q++) await det(BX(0.9, 0.50, 0.14), 0x8a8578, AX - 5.0 + q * 0.83, BASE + 1.66, IZ - 3.36);
+        await det(BX(4.6, 0.10, 2.2), 0x2b2f33, AX, BASE + 1.42, IZ - 1.2);       // 原告石
+        await det(BX(4.6, 0.10, 2.2), 0x2b2f33, AX, BASE + 1.42, IZ + 2.6);       // 被告石
+        await plaque3d('正廳', AX, BASE + 12.4, IZ - 9.6, 3.0, 4.4, '#241608', '#e8c86a');
         // 公案（红漆大案，架在台上）
         // 【fix431】加落地台座：原来台体底面离地 0.63 米，看着悬空
-        det(BX(6.4, 0.62, 2.4), 0x5a1f1c, AX, BASE + 1.36 + 0.31, IZ - 4.6);
+        await det(BX(6.4, 0.62, 2.4), 0x5a1f1c, AX, BASE + 1.36 + 0.31, IZ - 4.6);
         // 【fix433】公案实体：整张案子（含台座）不能穿过
         try { buildings.push({ minX: AX - 3.8, maxX: AX + 3.8, minZ: IZ - 6.2, maxZ: IZ - 3.0, minY: BASE + 1.36, top: BASE + 3.4 }); } catch (eB2) {}
-        det(BX(7.0, 1.15, 2.8), 0x8a2f2a, AX, BASE + 2.56, IZ - 4.6);
-        det(BX(7.6, 0.22, 3.2), 0x6d3a20, AX, BASE + 3.23, IZ - 4.6);
+        await det(BX(7.0, 1.15, 2.8), 0x8a2f2a, AX, BASE + 2.56, IZ - 4.6);
+        await det(BX(7.6, 0.22, 3.2), 0x6d3a20, AX, BASE + 3.23, IZ - 4.6);
         for (const sx of [-1, 1]) for (const sz of [-1, 1])
-          det(BX(0.50, 1.2, 0.50), 0x5a1f1c, AX + sx * 3.1, BASE + 1.98, IZ - 4.6 + sz * 1.15);
+          await det(BX(0.50, 1.2, 0.50), 0x5a1f1c, AX + sx * 3.1, BASE + 1.98, IZ - 4.6 + sz * 1.15);
         // 案上：令签筒 + 印盒 + 惊堂木
-        det(new THREE.CylinderGeometry(0.22, 0.26, 0.9, 8), 0x8a2f2a, AX - 2.0, BASE + 2.95, IZ + 0.6);
-        det(BX(0.7, 0.5, 0.7), 0xc8a24a, AX + 1.6, BASE + 2.8, IZ + 0.6);
-        det(BX(0.8, 0.24, 0.5), 0x3a2416, AX + 0.2, BASE + 2.65, IZ + 2.1);
+        await det(new THREE.CylinderGeometry(0.22, 0.26, 0.9, 8), 0x8a2f2a, AX - 2.0, BASE + 2.95, IZ + 0.6);
+        await det(BX(0.7, 0.5, 0.7), 0xc8a24a, AX + 1.6, BASE + 2.8, IZ + 0.6);
+        await det(BX(0.8, 0.24, 0.5), 0x3a2416, AX + 0.2, BASE + 2.65, IZ + 2.1);
         // 楹联（红底金边竖板）
-        for (const sx of [-1, 1]) {
-          det(BX(0.7, 7.4, 0.22), 0x2b1a10, AX + sx * 9.6, BASE + 5.4, BACK + 0.8);
-          det(BX(0.46, 6.9, 0.26), 0x7d2f26, AX + sx * 9.6, BASE + 5.4, BACK + 0.86);
+        for (const sx of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(0.7, 7.4, 0.22), 0x2b1a10, AX + sx * 9.6, BASE + 5.4, BACK + 0.8);
+          await det(BX(0.46, 6.9, 0.26), 0x7d2f26, AX + sx * 9.6, BASE + 5.4, BACK + 0.86);
         }
         // 宫灯四盏（自发光）
         const lm = new THREE.MeshBasicMaterial({ color: 0xffb765, fog: false });
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
           const b = new THREE.Mesh(new THREE.SphereGeometry(0.46, 10, 8), lm);
           b.position.set(AX + sx * 12, BASE + 8.2, IZ + sz * 7); g.add(b);
         }
         // 【fix363】大堂内景增补：金柱网 + 藻井 + 西山墙卷宗架 + 师爷案 + 香炉 + 六盏灯
-        for (let r = 0; r < 3; r++) for (let c2 = 0; c2 < 6; c2++) {
+        for (let r = 0; r < 3; r++) for (let c2 = 0; c2 < 6; c2++) {await __cfYieldIfDue();
           const cxp = AX - 30 + c2 * 12, czp = IZ - 10 + r * 10.0;
-          det(new THREE.CylinderGeometry(0.52, 0.56, 14.0, 10), 0x7d2f26, cxp, BASE + 1.36 + 7.0, czp);
-          det(new THREE.CylinderGeometry(0.78, 0.78, 0.30, 10), 0x9a9078, cxp, BASE + 1.50, czp);
-          det(BX(1.3, 0.5, 1.3), 0x6d3a20, cxp, BASE + 1.36 + 13.9, czp);
+          await det(new THREE.CylinderGeometry(0.52, 0.56, 14.0, 10), 0x7d2f26, cxp, BASE + 1.36 + 7.0, czp);
+          await det(new THREE.CylinderGeometry(0.78, 0.78, 0.30, 10), 0x9a9078, cxp, BASE + 1.50, czp);
+          await det(BX(1.3, 0.5, 1.3), 0x6d3a20, cxp, BASE + 1.36 + 13.9, czp);
           // 【fix433】金柱实体：看得见的柱子才碰（半径 0.52 → 盒 1.24）
           try { buildings.push({ minX: cxp - 0.62, maxX: cxp + 0.62, minZ: czp - 0.62, maxZ: czp + 0.62, minY: BASE + 1.36, top: BASE + 15.4 }); } catch (eB1) {}
         }
         // 藻井：3×4 方格，绿底金心
-        for (let cx2 = 0; cx2 < 4; cx2++) for (let cz2 = 0; cz2 < 3; cz2++) {
+        for (let cx2 = 0; cx2 < 4; cx2++) for (let cz2 = 0; cz2 < 3; cz2++) {await __cfYieldIfDue();
           const ox = AX - 18 + cx2 * 12, oz = IZ - 6 + cz2 * 9;
-          det(BX(6.6, 0.30, 5.0), 0x1f5c3a, ox, BASE + 15.4, oz);
-          det(BX(3.4, 0.34, 2.6), 0xc8a24a, ox, BASE + 15.7, oz);
-          det(BX(1.8, 0.36, 1.4), 0x24407a, ox, BASE + 15.9, oz);
+          await det(BX(6.6, 0.30, 5.0), 0x1f5c3a, ox, BASE + 15.4, oz);
+          await det(BX(3.4, 0.34, 2.6), 0xc8a24a, ox, BASE + 15.7, oz);
+          await det(BX(1.8, 0.36, 1.4), 0x24407a, ox, BASE + 15.9, oz);
         }
         // 西山墙卷宗架（两段）
-        for (const s of [-1, 1]) for (let k2 = 0; k2 < 2; k2++) {
+        for (const s of [-1, 1]) for (let k2 = 0; k2 < 2; k2++) {await __cfYieldIfDue();
           const ax2 = AX + s * 49.0, az2 = IZ - 6 + k2 * 13;
-          det(BX(0.6, 4.6, 9.0), 0x5a3a24, ax2, BASE + 1.36 + 2.3, az2);
-          for (let f2 = 0; f2 < 4; f2++) det(BX(0.5, 0.12, 8.4), 0x4a2416, ax2 - s * 0.1, BASE + 1.36 + 0.8 + f2 * 1.1, az2);
-          for (let b2 = 0; b2 < 12; b2++) det(BX(0.7, 0.34, 0.5), [0xc8b48a, 0x8a5a34, 0x2b3a5c][b2 % 3], ax2 - s * 0.35, BASE + 1.36 + 1.0 + Math.floor(b2 / 4) * 1.1, az2 - 3.4 + (b2 % 4) * 2.2);
+          await det(BX(0.6, 4.6, 9.0), 0x5a3a24, ax2, BASE + 1.36 + 2.3, az2);
+          for (let f2 = 0; f2 < 4; f2++) await det(BX(0.5, 0.12, 8.4), 0x4a2416, ax2 - s * 0.1, BASE + 1.36 + 0.8 + f2 * 1.1, az2);
+          for (let b2 = 0; b2 < 12; b2++) await det(BX(0.7, 0.34, 0.5), [0xc8b48a, 0x8a5a34, 0x2b3a5c][b2 % 3], ax2 - s * 0.35, BASE + 1.36 + 1.0 + Math.floor(b2 / 4) * 1.1, az2 - 3.4 + (b2 % 4) * 2.2);
         }
         // 东西师爷案（小公案 + 凳）
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const sx2 = AX + s * 17.0;
-          det(BX(4.2, 0.18, 1.6), 0x6d3a20, sx2, BASE + 2.05, IZ - 6.0);
-          for (const a2 of [-1.7, 1.7]) det(BX(0.16, 0.64, 0.16), 0x4a2416, sx2 + a2, BASE + 1.36 + 0.32, IZ - 6.0);
-          det(BX(0.8, 0.10, 0.6), 0xc8b48a, sx2 - 0.8, BASE + 2.16, IZ - 6.0);
-          det(BX(1.1, 0.16, 1.1), 0x8a2f2a, sx2, BASE + 1.36 + 0.42, IZ - 3.9);
-          det(BX(0.9, 0.72, 0.9), 0x5a3a24, sx2, BASE + 1.36 + 0.36, IZ - 3.9);
+          await det(BX(4.2, 0.18, 1.6), 0x6d3a20, sx2, BASE + 2.05, IZ - 6.0);
+          for (const a2 of [-1.7, 1.7]) await det(BX(0.16, 0.64, 0.16), 0x4a2416, sx2 + a2, BASE + 1.36 + 0.32, IZ - 6.0);
+          await det(BX(0.8, 0.10, 0.6), 0xc8b48a, sx2 - 0.8, BASE + 2.16, IZ - 6.0);
+          await det(BX(1.1, 0.16, 1.1), 0x8a2f2a, sx2, BASE + 1.36 + 0.42, IZ - 3.9);
+          await det(BX(0.9, 0.72, 0.9), 0x5a3a24, sx2, BASE + 1.36 + 0.36, IZ - 3.9);
         }
         // 香炉一对（铜）+ 六盏宫灯
-        for (const s of [-1, 1]) {
-          det(new THREE.CylinderGeometry(0.55, 0.75, 1.3, 10), 0x6f6a52, AX + s * 8.5, BASE + 1.95, IZ + 9.0);
-          det(new THREE.CylinderGeometry(0.30, 0.30, 0.55, 8), 0x837c5e, AX + s * 8.5, BASE + 2.85, IZ + 9.0);
-          det(new THREE.CylinderGeometry(0.70, 0.70, 0.16, 10), 0x8a8570, AX + s * 8.5, BASE + 1.35, IZ + 9.0);
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          await det(new THREE.CylinderGeometry(0.55, 0.75, 1.3, 10), 0x6f6a52, AX + s * 8.5, BASE + 1.95, IZ + 9.0);
+          await det(new THREE.CylinderGeometry(0.30, 0.30, 0.55, 8), 0x837c5e, AX + s * 8.5, BASE + 2.85, IZ + 9.0);
+          await det(new THREE.CylinderGeometry(0.70, 0.70, 0.16, 10), 0x8a8570, AX + s * 8.5, BASE + 1.35, IZ + 9.0);
         }
-        for (const s of [-1, 1]) for (let h2 = 0; h2 < 3; h2++) {
+        for (const s of [-1, 1]) for (let h2 = 0; h2 < 3; h2++) {await __cfYieldIfDue();
           const lx2 = AX + s * 6.5, lz2 = IZ - 8 + h2 * 8;
-          det(BX(0.08, 2.0, 0.08), 0x5a2f18, lx2, BASE + 11.0, lz2);
-          det(BX(0.72, 1.0, 0.72), 0xc0392b, lx2, BASE + 9.6, lz2);
-          det(BX(0.80, 0.14, 0.80), 0xc8a24a, lx2, BASE + 10.15, lz2);
+          await det(BX(0.08, 2.0, 0.08), 0x5a2f18, lx2, BASE + 11.0, lz2);
+          await det(BX(0.72, 1.0, 0.72), 0xc0392b, lx2, BASE + 9.6, lz2);
+          await det(BX(0.80, 0.14, 0.80), 0xc8a24a, lx2, BASE + 10.15, lz2);
         }
       })();
       // 【fix315】月台栏杆 + 石灯 + 石狮（大堂前那块高台）
       // 【fix330】旧的月台栏杆块已删除（位置压在殿身里，与新建月台重复）
       // 抱厦（卷棚）
-      det(BX(26, 0.7, 11), 0x5c3a26, AX, 8.6, Z + 23);
-      for (const s of [-1, 1]) for (const t of [0, 1]) det(new THREE.CylinderGeometry(0.42, 0.44, 7.4, 8), 0x7d2f26, AX + s * 11.4, 3.7, Z + 19.5 + t * 6.4);
+      await det(BX(26, 0.7, 11), 0x5c3a26, AX, 8.6, Z + 23);
+      for (const s of [-1, 1]) for (const t of [0, 1]) await det(new THREE.CylinderGeometry(0.42, 0.44, 7.4, 8), 0x7d2f26, AX + s * 11.4, 3.7, Z + 19.5 + t * 6.4);
       // 【fix359】抱厦两侧石栏（原来抱厦两侧是敞开的）
-      for (const s of [-1, 1]) {
-        for (let i14 = 0; i14 <= 4; i14++) {
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        for (let i14 = 0; i14 <= 4; i14++) {await __cfYieldIfDue();
           const pz14 = Z + 18.4 + i14 * 2.3;
-          det(BX(0.30, 1.10, 0.30), 0xc0bab0, AX + s * 11.2, 0.55, pz14);
-          det(new THREE.SphereGeometry(0.20, 6, 5), 0xb6b0a6, AX + s * 11.2, 1.24, pz14);
-          if (i14 < 4) det(BX(0.16, 0.46, 2.0), 0xb6b0a6, AX + s * 11.2, 0.62, pz14 + 1.15);
+          await det(BX(0.30, 1.10, 0.30), 0xc0bab0, AX + s * 11.2, 0.55, pz14);
+          await det(new THREE.SphereGeometry(0.20, 6, 5), 0xb6b0a6, AX + s * 11.2, 1.24, pz14);
+          if (i14 < 4) await det(BX(0.16, 0.46, 2.0), 0xb6b0a6, AX + s * 11.2, 0.62, pz14 + 1.15);
         }
       }
       // 【fix339】抱厦卷棚：弧形分段瓦顶（不是一块平瓦）
-      for (let k = -3; k <= 3; k++) {
+      for (let k = -3; k <= 3; k++) {await __cfYieldIfDue();
         const a3 = k * 0.155;
-        det(BX(26.6, 0.28, 1.62), (k % 2 ? CY_TILE : 0x49505a), AX, 9.72 + Math.cos(a3) * 0.62, Z + 23 + k * 1.52, a3, 0, 0);
+        await det(BX(26.6, 0.28, 1.62), (k % 2 ? CY_TILE : 0x49505a), AX, 9.72 + Math.cos(a3) * 0.62, Z + 23 + k * 1.52, a3, 0, 0);
       }
-      det(BX(26.8, 0.34, 0.9), 0x453e34, AX, 10.42, Z + 23);
-      for (const s of [-1, 1]) det(BX(0.9, 0.9, 1.1), 0x453e34, AX + s * 13.6, 10.05, Z + 23, 0, 0, s * 0.36);
+      await det(BX(26.8, 0.34, 0.9), 0x453e34, AX, 10.42, Z + 23);
+      for (const s of [-1, 1]) await det(BX(0.9, 0.9, 1.1), 0x453e34, AX + s * 13.6, 10.05, Z + 23, 0, 0, s * 0.36);
       // 东西耳房（议事厅 / 刑厅）
-      wing(AX - 56, Z - 12, 16, 14, 6.4);
-      wing(AX + 56, Z - 12, 16, 14, 6.4);
-      plaque3d('议事厅', AX - 56, 5.6, Z - 4.6, 6.0, 2.2, '#1b2a4a', '#e8c86a');
-      plaque3d('刑厅', AX + 56, 5.6, Z - 4.6, 5.2, 2.2, '#1b2a4a', '#e8c86a');
+      await wing(AX - 56, Z - 12, 16, 14, 6.4);
+      await wing(AX + 56, Z - 12, 16, 14, 6.4);
+      await plaque3d('议事厅', AX - 56, 5.6, Z - 4.6, 6.0, 2.2, '#1b2a4a', '#e8c86a');
+      await plaque3d('刑厅', AX + 56, 5.6, Z - 4.6, 5.2, 2.2, '#1b2a4a', '#e8c86a');
       // 【fix337】旧的大堂内景已删除（与 fix311 的 courtroom 重复，且旧匾是黑色平板）
     })();
 
     // 【fix357】穿堂：大堂后门到退思堂前檐的连廊（原来两进之间是空院子）
-    (function chuantang() {
+    await (async function chuantang() {
       // 【fix427】南端 -557 → -553：原来顶进退思堂北墙和台阶，柱子/格栅重叠
       const z0 = -505, z1 = -553, W = 9.0, cz9 = (z0 + z1) / 2, L9 = Math.abs(z1 - z0);
-      det(BX(W + 3, 0.55, L9 + 2), 0xb6b0a2, AX, 0.28, cz9);
-      det(BX(W, 0.14, L9), 0x8a8578, AX, 0.60, cz9);
-      for (let z9 = z0 - 1.5; z9 > z1; z9 -= 5.4) {
-        for (const s of [-1, 1]) {
-          det(new THREE.CylinderGeometry(0.28, 0.30, 3.9, 8), 0x7d2f26, AX + s * (W / 2), 2.60, z9);
-          det(new THREE.CylinderGeometry(0.44, 0.44, 0.22, 8), 0x9a9078, AX + s * (W / 2), 0.75, z9);
+      await det(BX(W + 3, 0.55, L9 + 2), 0xb6b0a2, AX, 0.28, cz9);
+      await det(BX(W, 0.14, L9), 0x8a8578, AX, 0.60, cz9);
+      for (let z9 = z0 - 1.5; z9 > z1; z9 -= 5.4) {await __cfYieldIfDue();
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          await det(new THREE.CylinderGeometry(0.28, 0.30, 3.9, 8), 0x7d2f26, AX + s * (W / 2), 2.60, z9);
+          await det(new THREE.CylinderGeometry(0.44, 0.44, 0.22, 8), 0x9a9078, AX + s * (W / 2), 0.75, z9);
         }
       }
-      for (const s of [-1, 1]) {
-        det(BX(0.40, 0.34, L9), 0x6d3a20, AX + s * (W / 2), 4.62, cz9);
-        det(BX(0.34, 0.26, L9), 0x2e6b4c, AX + s * (W / 2), 4.90, cz9);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.40, 0.34, L9), 0x6d3a20, AX + s * (W / 2), 4.62, cz9);
+        await det(BX(0.34, 0.26, L9), 0x2e6b4c, AX + s * (W / 2), 4.90, cz9);
       }
-      roof(AX, cz9, W + 1, L9, 5.25, null, null, 'yingshan');
+      await roof(AX, cz9, W + 1, L9, 5.25, null, null, 'yingshan');
       // 【fix358】穿堂两侧：1.15 米矮墙 + 每间花窗（原来两侧全开）
-      for (const s of [-1, 1]) {
-        det(BX(0.45, 1.15, L9), 0x9d968a, AX + s * (W / 2 + 0.05), 1.32, cz9);
-        det(BX(0.60, 0.18, L9), 0xa8a294, AX + s * (W / 2 + 0.05), 1.93, cz9);
-        for (let z10 = z0 - 2.7; z10 > z1; z10 -= 5.4) {
-          det(BX(0.22, 1.55, 1.15), 0x1a120c, AX + s * (W / 2 + 0.05), 2.85, z10);
-          for (let m10 = -1; m10 <= 1; m10++) det(BX(0.26, 1.55, 0.11), 0x8a5a34, AX + s * (W / 2 + 0.05), 2.85, z10 + m10 * 0.38);
-          det(BX(0.26, 0.12, 1.15), 0x8a5a34, AX + s * (W / 2 + 0.05), 2.85, z10);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.45, 1.15, L9), 0x9d968a, AX + s * (W / 2 + 0.05), 1.32, cz9);
+        await det(BX(0.60, 0.18, L9), 0xa8a294, AX + s * (W / 2 + 0.05), 1.93, cz9);
+        for (let z10 = z0 - 2.7; z10 > z1; z10 -= 5.4) {await __cfYieldIfDue();
+          await det(BX(0.22, 1.55, 1.15), 0x1a120c, AX + s * (W / 2 + 0.05), 2.85, z10);
+          for (let m10 = -1; m10 <= 1; m10++) await det(BX(0.26, 1.55, 0.11), 0x8a5a34, AX + s * (W / 2 + 0.05), 2.85, z10 + m10 * 0.38);
+          await det(BX(0.26, 0.12, 1.15), 0x8a5a34, AX + s * (W / 2 + 0.05), 2.85, z10);
         }
       }
-      for (const s of [-1, 1]) det(BX(W + 1.6, 0.5, 2.2), 0xb0aa9e, AX, 0.25, s < 0 ? z1 + 1.0 : z0 - 1.0);
+      for (const s of [-1, 1]) await det(BX(W + 1.6, 0.5, 2.2), 0xb0aa9e, AX, 0.25, s < 0 ? z1 + 1.0 : z0 - 1.0);
     })();
     // 【fix428】衙署中轴青砖路：从大门一直铺到大堂前，青灰砖逐块微差色。
     // 只铺在空地/甬道上，止于大堂前檐（-435），不进入任何建筑内部。
-    (function yamenPath() {
+    await (async function yamenPath() {
       const S = 1.25, W = 7.5, X0 = 2021.5, Z0 = -104, Z1 = -435, Y = 2.76;
       const cols = Math.round(W / S), rows = Math.round((Z0 - Z1) / S);
       const geo = new THREE.BoxGeometry(S * 0.94, 0.05, S * 0.94);
@@ -36799,7 +36810,7 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       const mesh = new THREE.InstancedMesh(geo, mat, n);
       const m4 = new THREE.Matrix4(), cc = new THREE.Color();
       let idx = 0;
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {await __cfYieldIfDue();
         const x = X0 + c * S + S / 2, z = Z0 - r * S - S / 2;
         m4.makeTranslation(x, Y, z);
         mesh.setMatrixAt(idx, m4);
@@ -36815,200 +36826,200 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
     })();
 
     // ==================== 8) 退思堂（二堂） ====================
-    hall(AX, -568, 36, 19, 10.8, { plaque: '退思堂', stepN: 4 });
+    await hall(AX, -568, 36, 19, 10.8, { plaque: '退思堂', stepN: 4 });
     // 【fix332】退思堂内景：屏风 + 条案 + 太师椅 + 匾
-    (function tuisiInner() {
+    await (async function tuisiInner() {
       const BZ = -577.2;
-      det(BX(12.0, 6.2, 0.28), 0x2b5c48, AX, BASE + 4.6, BZ + 0.55);
-      det(BX(12.8, 0.42, 0.44), 0xc8a24a, AX, BASE + 7.85, BZ + 0.55);
-      plaque3d('退思堂', AX, 8.35, BZ + 0.75, 6.4, 2.0, '#1b2a4a', '#e8c86a');
-      det(BX(5.6, 1.05, 2.2), 0x6d3a20, AX, BASE + 1.72, BZ + 3.4);
-      det(BX(5.9, 0.18, 2.5), 0x4a2416, AX, BASE + 2.32, BZ + 3.4);
+      await det(BX(12.0, 6.2, 0.28), 0x2b5c48, AX, BASE + 4.6, BZ + 0.55);
+      await det(BX(12.8, 0.42, 0.44), 0xc8a24a, AX, BASE + 7.85, BZ + 0.55);
+      await plaque3d('退思堂', AX, 8.35, BZ + 0.75, 6.4, 2.0, '#1b2a4a', '#e8c86a');
+      await det(BX(5.6, 1.05, 2.2), 0x6d3a20, AX, BASE + 1.72, BZ + 3.4);
+      await det(BX(5.9, 0.18, 2.5), 0x4a2416, AX, BASE + 2.32, BZ + 3.4);
       for (const s of [-1, 1]) for (const s2 of [-1, 1])
-        det(BX(0.28, 1.1, 0.28), 0x4a2416, AX + s * 2.5, BASE + 0.75, BZ + 3.4 + s2 * 0.9);
-      det(BX(1.6, 1.9, 0.7), 0x5a2f18, AX - 4.2, BASE + 1.6, BZ + 3.2);
-      det(BX(1.6, 1.9, 0.7), 0x5a2f18, AX + 4.2, BASE + 1.6, BZ + 3.2);
-      det(new THREE.CylinderGeometry(0.42, 0.46, 3.4, 8), 0x7d2f26, AX - 7.6, BASE + 1.8, BZ + 6.0);
-      det(new THREE.CylinderGeometry(0.42, 0.46, 3.4, 8), 0x7d2f26, AX + 7.6, BASE + 1.8, BZ + 6.0);
+        await det(BX(0.28, 1.1, 0.28), 0x4a2416, AX + s * 2.5, BASE + 0.75, BZ + 3.4 + s2 * 0.9);
+      await det(BX(1.6, 1.9, 0.7), 0x5a2f18, AX - 4.2, BASE + 1.6, BZ + 3.2);
+      await det(BX(1.6, 1.9, 0.7), 0x5a2f18, AX + 4.2, BASE + 1.6, BZ + 3.2);
+      await det(new THREE.CylinderGeometry(0.42, 0.46, 3.4, 8), 0x7d2f26, AX - 7.6, BASE + 1.8, BZ + 6.0);
+      await det(new THREE.CylinderGeometry(0.42, 0.46, 3.4, 8), 0x7d2f26, AX + 7.6, BASE + 1.8, BZ + 6.0);
       // 【fix355】退思堂：书案 + 靠墙书架 + 一函函书
-      det(BX(3.2, 0.14, 1.5), 0x6d3a20, AX + 12.0, BASE + 2.06, BZ + 7.0);
-      for (const sx9 of [-1.3, 1.3]) for (const sz9 of [-0.55, 0.55]) det(BX(0.14, 1.9, 0.14), 0x4a2416, AX + 12.0 + sx9, BASE + 1.10, BZ + 7.0 + sz9);
-      det(BX(0.9, 0.10, 0.7), 0xc8b48a, AX + 12.0, BASE + 2.16, BZ + 7.0);
-      det(BX(2.6, 2.8, 0.5), 0x5a3a24, AX + 16.6, BASE + 1.45, BZ + 5.0);
-      for (let i10 = 0; i10 < 4; i10++) det(BX(2.3, 0.14, 0.42), 0x4a2416, AX + 16.6, BASE + 0.45 + i10 * 0.66, BZ + 5.0);
-      for (let i11 = 0; i11 < 12; i11++) det(BX(0.42, 0.32, 0.30), [0xc8b48a, 0x8a5a34, 0x2b3a5c][i11 % 3], AX + 15.6 + (i11 % 6) * 0.36, BASE + 0.62 + Math.floor(i11 / 6) * 0.66, BZ + 5.0);
+      await det(BX(3.2, 0.14, 1.5), 0x6d3a20, AX + 12.0, BASE + 2.06, BZ + 7.0);
+      for (const sx9 of [-1.3, 1.3]) for (const sz9 of [-0.55, 0.55]) await det(BX(0.14, 1.9, 0.14), 0x4a2416, AX + 12.0 + sx9, BASE + 1.10, BZ + 7.0 + sz9);
+      await det(BX(0.9, 0.10, 0.7), 0xc8b48a, AX + 12.0, BASE + 2.16, BZ + 7.0);
+      await det(BX(2.6, 2.8, 0.5), 0x5a3a24, AX + 16.6, BASE + 1.45, BZ + 5.0);
+      for (let i10 = 0; i10 < 4; i10++) await det(BX(2.3, 0.14, 0.42), 0x4a2416, AX + 16.6, BASE + 0.45 + i10 * 0.66, BZ + 5.0);
+      for (let i11 = 0; i11 < 12; i11++) await det(BX(0.42, 0.32, 0.30), [0xc8b48a, 0x8a5a34, 0x2b3a5c][i11 % 3], AX + 15.6 + (i11 % 6) * 0.36, BASE + 0.62 + Math.floor(i11 / 6) * 0.66, BZ + 5.0);
     })();
-    for (const s of [-1, 1]) wing(AX + s * 28, -568, 14, 12, 5.4);
+    for (const s of [-1, 1]) await wing(AX + s * 28, -568, 14, 12, 5.4);
     // 【fix359】退思堂院内：两个花坛 + 两棵松
-    for (const s of [-1, 1]) {
-      det(BX(6.4, 0.75, 6.4), 0xa8a294, AX + s * 23, 0.37, -545);
-      det(BX(5.6, 0.30, 5.6), 0x4a3a24, AX + s * 23, 0.85, -545);
-      det(new THREE.SphereGeometry(1.7, 8, 6), 0x3f7a44, AX + s * 23, 2.0, -545);
-      det(new THREE.CylinderGeometry(0.34, 0.42, 4.4, 8), 0x4a3020, AX + s * 23, 2.6, -545);
-      det(new THREE.SphereGeometry(2.6, 9, 7), 0x2f6238, AX + s * 23, 5.6, -545);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      await det(BX(6.4, 0.75, 6.4), 0xa8a294, AX + s * 23, 0.37, -545);
+      await det(BX(5.6, 0.30, 5.6), 0x4a3a24, AX + s * 23, 0.85, -545);
+      await det(new THREE.SphereGeometry(1.7, 8, 6), 0x3f7a44, AX + s * 23, 2.0, -545);
+      await det(new THREE.CylinderGeometry(0.34, 0.42, 4.4, 8), 0x4a3020, AX + s * 23, 2.6, -545);
+      await det(new THREE.SphereGeometry(2.6, 9, 7), 0x2f6238, AX + s * 23, 5.6, -545);
     }
-    for (const s of [-1, 1]) wing(AX + s * 28, -568, 14, 12, 5.4);
+    for (const s of [-1, 1]) await wing(AX + s * 28, -568, 14, 12, 5.4);
 
     // ==================== 9) 内宅（知州宅） ====================
-    hall(AX, -644, 40, 21, 11.8, { plaque: '知州宅', stepN: 4 });
+    await hall(AX, -644, 40, 21, 11.8, { plaque: '知州宅', stepN: 4 });
     // 【fix332】知州宅内景：暖阁床榻 + 屏风 + 桌椅 + 灯架
-    (function zhaiInner() {
+    await (async function zhaiInner() {
       // 【fix366】知州宅内景重做：地坪基准统一（室内地面 = BASE + 1.36），家具全部落地，不再悬空
       const BZ = -654.4, F = BASE + 1.36;
-      det(BX(14.0, 6.6, 0.30), 0x6d3a20, AX, BASE + 4.8, BZ + 0.55);
-      plaque3d('知州宅', AX, 8.7, BZ + 0.75, 7.0, 2.2, '#1b2a4a', '#e8c86a');
+      await det(BX(14.0, 6.6, 0.30), 0x6d3a20, AX, BASE + 4.8, BZ + 0.55);
+      await plaque3d('知州宅', AX, 8.7, BZ + 0.75, 7.0, 2.2, '#1b2a4a', '#e8c86a');
       // ---------- 拔步床（架子床）：床台 + 四柱 + 顶架 + 帐 + 枕被 + 脚踏 ----------
       {
         const bx0 = AX + 6.5, bz0 = BZ + 7.0;
-        det(BX(6.6, 0.42, 4.8), 0x4a2416, bx0, F + 0.21, bz0);
-        det(BX(6.2, 0.26, 4.4), 0x8a2f2a, bx0, F + 0.55, bz0);
-        det(BX(5.9, 0.34, 4.1), 0x24506e, bx0, F + 0.80, bz0);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-          det(new THREE.CylinderGeometry(0.13, 0.13, 3.0, 8), 0x6d3a20, bx0 + sx * 3.0, F + 1.9, bz0 + sz * 2.2);
+        await det(BX(6.6, 0.42, 4.8), 0x4a2416, bx0, F + 0.21, bz0);
+        await det(BX(6.2, 0.26, 4.4), 0x8a2f2a, bx0, F + 0.55, bz0);
+        await det(BX(5.9, 0.34, 4.1), 0x24506e, bx0, F + 0.80, bz0);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
+          await det(new THREE.CylinderGeometry(0.13, 0.13, 3.0, 8), 0x6d3a20, bx0 + sx * 3.0, F + 1.9, bz0 + sz * 2.2);
         }
-        det(BX(6.6, 0.22, 4.8), 0x5a3a24, bx0, F + 3.45, bz0);
-        det(BX(6.9, 0.30, 5.1), 0x4a2416, bx0, F + 3.68, bz0);
-        for (const sx of [-1, 1]) {
-          det(BX(0.10, 2.0, 4.3), 0x27456e, bx0 + sx * 3.05, F + 2.3, bz0);
-          det(BX(5.8, 1.9, 0.10), 0x27456e, bx0, F + 2.35, bz0 - 2.25);
+        await det(BX(6.6, 0.22, 4.8), 0x5a3a24, bx0, F + 3.45, bz0);
+        await det(BX(6.9, 0.30, 5.1), 0x4a2416, bx0, F + 3.68, bz0);
+        for (const sx of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(0.10, 2.0, 4.3), 0x27456e, bx0 + sx * 3.05, F + 2.3, bz0);
+          await det(BX(5.8, 1.9, 0.10), 0x27456e, bx0, F + 2.35, bz0 - 2.25);
         }
-        det(BX(1.8, 0.22, 0.9), 0xc8b48a, bx0 - 1.6, F + 1.02, bz0 + 1.2);
-        det(BX(3.4, 0.20, 1.2), 0xc0392b, bx0 + 0.8, F + 1.02, bz0 - 0.9);
-        det(BX(6.2, 0.38, 1.0), 0x5a2f18, bx0, F + 0.19, bz0 + 2.9);
+        await det(BX(1.8, 0.22, 0.9), 0xc8b48a, bx0 - 1.6, F + 1.02, bz0 + 1.2);
+        await det(BX(3.4, 0.20, 1.2), 0xc0392b, bx0 + 0.8, F + 1.02, bz0 - 0.9);
+        await det(BX(6.2, 0.38, 1.0), 0x5a2f18, bx0, F + 0.19, bz0 + 2.9);
       }
       // ---------- 顶箱立柜两对 ----------
-      for (const s of [-1, 1]) {
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
         const cx2 = AX + s * 15.5;
-        det(BX(1.6, 3.4, 0.9), 0x5a3a24, cx2, F + 1.7, BZ + 4.2);
-        det(BX(1.75, 2.2, 1.0), 0x4a2416, cx2, F + 4.4, BZ + 4.2);
-        det(BX(0.10, 3.0, 0.14), 0xc8a24a, cx2 - 0.5, F + 1.7, BZ + 4.66);
-        det(BX(0.10, 3.0, 0.14), 0xc8a24a, cx2 + 0.5, F + 1.7, BZ + 4.66);
-        det(BX(1.5, 0.16, 0.16), 0xc8a24a, cx2, F + 2.9, BZ + 4.66);
+        await det(BX(1.6, 3.4, 0.9), 0x5a3a24, cx2, F + 1.7, BZ + 4.2);
+        await det(BX(1.75, 2.2, 1.0), 0x4a2416, cx2, F + 4.4, BZ + 4.2);
+        await det(BX(0.10, 3.0, 0.14), 0xc8a24a, cx2 - 0.5, F + 1.7, BZ + 4.66);
+        await det(BX(0.10, 3.0, 0.14), 0xc8a24a, cx2 + 0.5, F + 1.7, BZ + 4.66);
+        await det(BX(1.5, 0.16, 0.16), 0xc8a24a, cx2, F + 2.9, BZ + 4.66);
       }
       // ---------- 八仙桌 + 四只圈椅 ----------
       {
         const tx2 = AX - 9.0, tz2 = BZ + 8.0;
-        det(BX(3.0, 0.22, 3.0), 0x6d3a20, tx2, F + 1.75, tz2);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) det(BX(0.22, 1.7, 0.22), 0x4a2416, tx2 + sx * 1.3, F + 0.85, tz2 + sz * 1.3);
-        det(BX(2.4, 0.10, 2.4), 0x5a3a24, tx2, F + 0.55, tz2);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        await det(BX(3.0, 0.22, 3.0), 0x6d3a20, tx2, F + 1.75, tz2);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) await det(BX(0.22, 1.7, 0.22), 0x4a2416, tx2 + sx * 1.3, F + 0.85, tz2 + sz * 1.3);
+        await det(BX(2.4, 0.10, 2.4), 0x5a3a24, tx2, F + 0.55, tz2);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
           const qx = tx2 + sx * 2.5, qz = tz2 + sz * 2.5;
-          det(BX(1.15, 0.16, 1.15), 0x5a2f18, qx, F + 1.02, qz);
-          for (const a of [-1, 1]) for (const b of [-1, 1]) det(BX(0.14, 1.0, 0.14), 0x4a2416, qx + a * 0.45, F + 0.5, qz + b * 0.45);
-          det(BX(1.15, 1.5, 0.16), 0x5a2f18, qx, F + 1.85, qz + sz * 0.5);
+          await det(BX(1.15, 0.16, 1.15), 0x5a2f18, qx, F + 1.02, qz);
+          for (const a of [-1, 1]) for (const b of [-1, 1]) await det(BX(0.14, 1.0, 0.14), 0x4a2416, qx + a * 0.45, F + 0.5, qz + b * 0.45);
+          await det(BX(1.15, 1.5, 0.16), 0x5a2f18, qx, F + 1.85, qz + sz * 0.5);
         }
-        det(BX(0.8, 0.30, 0.8), 0xb0aa9e, tx2, F + 2.0, tz2);
+        await det(BX(0.8, 0.30, 0.8), 0xb0aa9e, tx2, F + 2.0, tz2);
       }
       // ---------- 梳妆台 + 铜镜 + 妆奁 + 绣墩 ----------
       {
         const dx2 = AX + 15.0, dz2 = BZ + 10.0;
-        det(BX(2.8, 0.16, 1.4), 0x6d3a20, dx2, F + 1.95, dz2);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) det(BX(0.16, 1.9, 0.16), 0x4a2416, dx2 + sx * 1.2, F + 0.95, dz2 + sz * 0.55);
-        det(BX(2.9, 0.12, 1.5), 0x5a3a24, dx2, F + 0.72, dz2);
-        det(new THREE.CylinderGeometry(0.66, 0.66, 0.08, 16), 0xc8b48a, dx2, F + 2.72, dz2 + 0.18);
-        det(BX(0.12, 0.75, 0.12), 0x5a3a24, dx2, F + 2.40, dz2 + 0.28);
-        det(BX(0.9, 0.45, 0.7), 0x8a2f2a, dx2 - 0.9, F + 2.26, dz2);
-        det(new THREE.CylinderGeometry(0.55, 0.50, 0.70, 12), 0x5a3a24, dx2, F + 0.35, dz2 + 1.8);
+        await det(BX(2.8, 0.16, 1.4), 0x6d3a20, dx2, F + 1.95, dz2);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) await det(BX(0.16, 1.9, 0.16), 0x4a2416, dx2 + sx * 1.2, F + 0.95, dz2 + sz * 0.55);
+        await det(BX(2.9, 0.12, 1.5), 0x5a3a24, dx2, F + 0.72, dz2);
+        await det(new THREE.CylinderGeometry(0.66, 0.66, 0.08, 16), 0xc8b48a, dx2, F + 2.72, dz2 + 0.18);
+        await det(BX(0.12, 0.75, 0.12), 0x5a3a24, dx2, F + 2.40, dz2 + 0.28);
+        await det(BX(0.9, 0.45, 0.7), 0x8a2f2a, dx2 - 0.9, F + 2.26, dz2);
+        await det(new THREE.CylinderGeometry(0.55, 0.50, 0.70, 12), 0x5a3a24, dx2, F + 0.35, dz2 + 1.8);
       }
       // ---------- 书架 + 书案 + 太师椅 ----------
       {
         const gx2 = AX - 15.5;
-        det(BX(0.7, 4.4, 6.0), 0x5a3a24, gx2, F + 2.2, BZ + 4.4);
-        for (let f2 = 0; f2 < 4; f2++) det(BX(0.6, 0.12, 5.6), 0x4a2416, gx2 + 0.15, F + 0.8 + f2 * 1.15, BZ + 4.4);
-        for (let b2 = 0; b2 < 16; b2++) det(BX(0.6, 0.34, 0.42), [0xc8b48a, 0x8a5a34, 0x2b3a5c][b2 % 3], gx2 + 0.45, F + 1.05 + Math.floor(b2 / 5) * 1.15, BZ + 2.2 + (b2 % 5) * 1.05);
-        det(BX(3.4, 0.16, 1.5), 0x6d3a20, gx2 + 3.2, F + 1.85, BZ + 8.6);
-        for (const b of [-1, 1]) for (const c3 of [-1, 1]) det(BX(0.16, 1.8, 0.16), 0x4a2416, gx2 + 3.2 + b * 1.5, F + 0.9, BZ + 8.6 + c3 * 0.6);
-        det(BX(0.9, 0.10, 0.7), 0xc8b48a, gx2 + 2.4, F + 1.96, BZ + 8.6);
-        det(BX(1.2, 0.16, 1.2), 0x5a2f18, gx2 + 3.2, F + 1.05, BZ + 10.2);
-        det(BX(1.2, 1.5, 0.16), 0x5a2f18, gx2 + 3.2, F + 1.9, BZ + 10.8);
+        await det(BX(0.7, 4.4, 6.0), 0x5a3a24, gx2, F + 2.2, BZ + 4.4);
+        for (let f2 = 0; f2 < 4; f2++) await det(BX(0.6, 0.12, 5.6), 0x4a2416, gx2 + 0.15, F + 0.8 + f2 * 1.15, BZ + 4.4);
+        for (let b2 = 0; b2 < 16; b2++) await det(BX(0.6, 0.34, 0.42), [0xc8b48a, 0x8a5a34, 0x2b3a5c][b2 % 3], gx2 + 0.45, F + 1.05 + Math.floor(b2 / 5) * 1.15, BZ + 2.2 + (b2 % 5) * 1.05);
+        await det(BX(3.4, 0.16, 1.5), 0x6d3a20, gx2 + 3.2, F + 1.85, BZ + 8.6);
+        for (const b of [-1, 1]) for (const c3 of [-1, 1]) await det(BX(0.16, 1.8, 0.16), 0x4a2416, gx2 + 3.2 + b * 1.5, F + 0.9, BZ + 8.6 + c3 * 0.6);
+        await det(BX(0.9, 0.10, 0.7), 0xc8b48a, gx2 + 2.4, F + 1.96, BZ + 8.6);
+        await det(BX(1.2, 0.16, 1.2), 0x5a2f18, gx2 + 3.2, F + 1.05, BZ + 10.2);
+        await det(BX(1.2, 1.5, 0.16), 0x5a2f18, gx2 + 3.2, F + 1.9, BZ + 10.8);
       }
       // ---------- 屏风（四扇）+ 香炉 + 灯 ----------
-      for (let p2 = 0; p2 < 4; p2++) {
-        det(BX(1.5, 3.4, 0.14), 0x24506e, AX - 2.4 + p2 * 1.6, F + 2.3, BZ + 1.4, 0, (p2 % 2 ? 0.28 : -0.28), 0);
-        det(BX(1.6, 0.24, 0.20), 0xc8a24a, AX - 2.4 + p2 * 1.6, F + 4.05, BZ + 1.4, 0, (p2 % 2 ? 0.28 : -0.28), 0);
+      for (let p2 = 0; p2 < 4; p2++) {await __cfYieldIfDue();
+        await det(BX(1.5, 3.4, 0.14), 0x24506e, AX - 2.4 + p2 * 1.6, F + 2.3, BZ + 1.4, 0, (p2 % 2 ? 0.28 : -0.28), 0);
+        await det(BX(1.6, 0.24, 0.20), 0xc8a24a, AX - 2.4 + p2 * 1.6, F + 4.05, BZ + 1.4, 0, (p2 % 2 ? 0.28 : -0.28), 0);
       }
-      for (const s of [-1, 1]) {
-        det(new THREE.CylinderGeometry(0.42, 0.55, 1.0, 10), 0x6f6a52, AX + s * 8.5, F + 0.5, BZ + 12.5);
-        det(new THREE.CylinderGeometry(0.22, 0.22, 0.45, 8), 0x837c5e, AX + s * 8.5, F + 1.2, BZ + 12.5);
-        det(new THREE.CylinderGeometry(0.10, 0.12, 3.4, 6), 0x4a2416, AX + s * 12.5, F + 1.7, BZ + 12.0);
-        det(BX(0.55, 0.75, 0.55), 0xf3d9a4, AX + s * 12.5, F + 3.6, BZ + 12.0);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.42, 0.55, 1.0, 10), 0x6f6a52, AX + s * 8.5, F + 0.5, BZ + 12.5);
+        await det(new THREE.CylinderGeometry(0.22, 0.22, 0.45, 8), 0x837c5e, AX + s * 8.5, F + 1.2, BZ + 12.5);
+        await det(new THREE.CylinderGeometry(0.10, 0.12, 3.4, 6), 0x4a2416, AX + s * 12.5, F + 1.7, BZ + 12.0);
+        await det(BX(0.55, 0.75, 0.55), 0xf3d9a4, AX + s * 12.5, F + 3.6, BZ + 12.0);
       }
       // 地毯
-      det(BX(10.0, 0.05, 8.0), 0x8a2f2a, AX, F + 0.10, BZ + 7.0);
-      det(BX(9.2, 0.06, 7.2), 0xa8402f, AX, F + 0.13, BZ + 7.0);
+      await det(BX(10.0, 0.05, 8.0), 0x8a2f2a, AX, F + 0.10, BZ + 7.0);
+      await det(BX(9.2, 0.06, 7.2), 0xa8402f, AX, F + 0.13, BZ + 7.0);
       // 【fix369】照霍州署内宅照片：暗红木地板 + 蓝色井口天花 + 红漆木栏杆围合
-      det(BX(38.0, 0.06, 21.0), 0x7a3128, AX, F - 0.02, BZ + 7.5);
-      for (let pl = -18; pl <= 18; pl += 1.2) det(BX(0.06, 0.03, 21.0), 0x4a1c16, AX + pl, F + 0.015, BZ + 7.5);
+      await det(BX(38.0, 0.06, 21.0), 0x7a3128, AX, F - 0.02, BZ + 7.5);
+      for (let pl = -18; pl <= 18; pl += 1.2) await det(BX(0.06, 0.03, 21.0), 0x4a1c16, AX + pl, F + 0.015, BZ + 7.5);
       // 【fix413】地板四周加一圈浅色压边石条，把红木和石地接缝过渡掉（不删任何东西）
-      det(BX(38.7, 0.04, 0.32), 0x9d968a, AX, F + 0.005, BZ + 7.5 - 10.66);
-      det(BX(38.7, 0.04, 0.32), 0x9d968a, AX, F + 0.005, BZ + 7.5 + 10.66);
-      det(BX(0.32, 0.04, 21.6), 0x9d968a, AX - 19.35, F + 0.005, BZ + 7.5);
-      det(BX(0.32, 0.04, 21.6), 0x9d968a, AX + 19.35, F + 0.005, BZ + 7.5);
-      for (let cy = -9; cy <= 21; cy += 4) for (let cxx = -18; cxx <= 18; cxx += 4) {
-        det(BX(3.5, 0.16, 3.5), 0x27456e, AX + cxx, BASE + 6.35, BZ + cy);
-        det(new THREE.CylinderGeometry(1.25, 1.25, 0.10, 14), 0xc8a24a, AX + cxx, BASE + 6.24, BZ + cy, Math.PI / 2, 0, 0);
+      await det(BX(38.7, 0.04, 0.32), 0x9d968a, AX, F + 0.005, BZ + 7.5 - 10.66);
+      await det(BX(38.7, 0.04, 0.32), 0x9d968a, AX, F + 0.005, BZ + 7.5 + 10.66);
+      await det(BX(0.32, 0.04, 21.6), 0x9d968a, AX - 19.35, F + 0.005, BZ + 7.5);
+      await det(BX(0.32, 0.04, 21.6), 0x9d968a, AX + 19.35, F + 0.005, BZ + 7.5);
+      for (let cy = -9; cy <= 21; cy += 4) for (let cxx = -18; cxx <= 18; cxx += 4) {await __cfYieldIfDue();
+        await det(BX(3.5, 0.16, 3.5), 0x27456e, AX + cxx, BASE + 6.35, BZ + cy);
+        await det(new THREE.CylinderGeometry(1.25, 1.25, 0.10, 14), 0xc8a24a, AX + cxx, BASE + 6.24, BZ + cy, Math.PI / 2, 0, 0);
       }
-      det(BX(40.0, 0.22, 23.0), 0x1f3a5e, AX, BASE + 6.50, BZ + 7.5);
+      await det(BX(40.0, 0.22, 23.0), 0x1f3a5e, AX, BASE + 6.50, BZ + 7.5);
       // 红漆木栏杆：围出床前一段
-      for (const s of [-1, 1]) {
-        det(BX(0.22, 1.15, 12.0), 0x8a2f2a, AX + s * 9.5, F + 0.58, BZ + 9.0);
-        det(BX(0.16, 0.16, 12.0), 0x6d1f1a, AX + s * 9.5, F + 1.14, BZ + 9.0);
-        for (let p5 = -5; p5 <= 5; p5++) det(BX(0.10, 0.95, 0.10), 0x6d1f1a, AX + s * 9.5, F + 0.50, BZ + 9.0 + p5 * 1.05);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(0.22, 1.15, 12.0), 0x8a2f2a, AX + s * 9.5, F + 0.58, BZ + 9.0);
+        await det(BX(0.16, 0.16, 12.0), 0x6d1f1a, AX + s * 9.5, F + 1.14, BZ + 9.0);
+        for (let p5 = -5; p5 <= 5; p5++) await det(BX(0.10, 0.95, 0.10), 0x6d1f1a, AX + s * 9.5, F + 0.50, BZ + 9.0 + p5 * 1.05);
       }
-      det(BX(19.0, 1.15, 0.22), 0x8a2f2a, AX, F + 0.58, BZ + 15.0);
-      det(BX(19.0, 0.16, 0.16), 0x6d1f1a, AX, F + 1.14, BZ + 15.0);
-      for (let p5 = -8; p5 <= 8; p5++) det(BX(0.10, 0.95, 0.10), 0x6d1f1a, AX + p5 * 1.1, F + 0.50, BZ + 15.0);
+      await det(BX(19.0, 1.15, 0.22), 0x8a2f2a, AX, F + 0.58, BZ + 15.0);
+      await det(BX(19.0, 0.16, 0.16), 0x6d1f1a, AX, F + 1.14, BZ + 15.0);
+      for (let p5 = -8; p5 <= 8; p5++) await det(BX(0.10, 0.95, 0.10), 0x6d1f1a, AX + p5 * 1.1, F + 0.50, BZ + 15.0);
     })();
-    for (const s of [-1, 1]) {
-      wing(AX + s * 26, -650, 12, 30, 5.6);
-      wing(AX + s * 32, -700, 12, 10, 4.6);
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
+      await wing(AX + s * 26, -650, 12, 30, 5.6);
+      await wing(AX + s * 32, -700, 12, 10, 4.6);
     }
-    wallSeg(X0, -604, 2016, -604, 4.2);
-    wallSeg(2034, -604, X1, -604, 4.2);
+    await wallSeg(X0, -604, 2016, -604, 4.2);
+    await wallSeg(2034, -604, X1, -604, 4.2);
 
     // ==================== 10) 两侧属衙：吏廨/税课局/土地祠/广福仓/库楼/仕贤馆/判官宅/申明亭/乐亭 ====================
-    wing(1906, -300, 10, 26, 4.8); plaque3d('吏廨', 1906, 4.4, -286, 4.6, 1.7, '#1b2a4a', '#e8c86a');
-    wing(2144, -300, 10, 26, 4.8); plaque3d('税课局', 2144, 4.4, -286, 5.0, 1.7, '#1b2a4a', '#e8c86a');
-    wing(2144, -352, 10, 16, 4.4); plaque3d('土地祠', 2144, 4.0, -343, 4.8, 1.7, '#1b2a4a', '#e8c86a');
-    wing(1906, -352, 10, 16, 4.4); plaque3d('广福仓', 1906, 4.0, -343, 4.8, 1.7, '#1b2a4a', '#e8c86a');
-    tower2(1906, -640, 9, 5.0); plaque3d('库楼', 1906, 12.2, -630, 4.2, 1.6, '#1b2a4a', '#e8c86a');
-    wing(2144, -636, 10, 18, 4.6); plaque3d('仕贤馆', 2144, 4.2, -626, 4.8, 1.7, '#1b2a4a', '#e8c86a');
-    wing(2144, -676, 10, 14, 4.2); plaque3d('判官宅', 2144, 3.8, -668, 4.8, 1.7, '#1b2a4a', '#e8c86a');
-    wing(1906, -676, 10, 14, 4.2); plaque3d('预储仓', 1906, 3.8, -668, 4.8, 1.7, '#1b2a4a', '#e8c86a');
-    pavilion(1958, -590, 3.4, 4.2, '申明亭');
-    pavilion(2092, -590, 3.4, 4.2, '乐亭');
-    pavilion(1962, -244, 3.0, 3.8, '');
-    pavilion(2088, -244, 3.0, 3.8, '');
+    await wing(1906, -300, 10, 26, 4.8); await plaque3d('吏廨', 1906, 4.4, -286, 4.6, 1.7, '#1b2a4a', '#e8c86a');
+    await wing(2144, -300, 10, 26, 4.8); await plaque3d('税课局', 2144, 4.4, -286, 5.0, 1.7, '#1b2a4a', '#e8c86a');
+    await wing(2144, -352, 10, 16, 4.4); await plaque3d('土地祠', 2144, 4.0, -343, 4.8, 1.7, '#1b2a4a', '#e8c86a');
+    await wing(1906, -352, 10, 16, 4.4); await plaque3d('广福仓', 1906, 4.0, -343, 4.8, 1.7, '#1b2a4a', '#e8c86a');
+    await tower2(1906, -640, 9, 5.0); await plaque3d('库楼', 1906, 12.2, -630, 4.2, 1.6, '#1b2a4a', '#e8c86a');
+    await wing(2144, -636, 10, 18, 4.6); await plaque3d('仕贤馆', 2144, 4.2, -626, 4.8, 1.7, '#1b2a4a', '#e8c86a');
+    await wing(2144, -676, 10, 14, 4.2); await plaque3d('判官宅', 2144, 3.8, -668, 4.8, 1.7, '#1b2a4a', '#e8c86a');
+    await wing(1906, -676, 10, 14, 4.2); await plaque3d('预储仓', 1906, 3.8, -668, 4.8, 1.7, '#1b2a4a', '#e8c86a');
+    await pavilion(1958, -590, 3.4, 4.2, '申明亭');
+    await pavilion(2092, -590, 3.4, 4.2, '乐亭');
+    await pavilion(1962, -244, 3.0, 3.8, '');
+    await pavilion(2088, -244, 3.0, 3.8, '');
 
     // ==================== 11) 花坛 / 石灯 / 古柏 ====================
-    (function gardens() {
-      for (const z of [-300, -338, -384, -420]) {
-        for (const s of [-1, 1]) {
-          det(BX(4.4, 0.8, 4.4), 0x8d5a3c, AX + s * 22, 0.4, z);
-          det(BX(4.0, 0.4, 4.0), 0x5a4a34, AX + s * 22, 0.9, z);
-          det(new THREE.ConeGeometry(1.5, 3.6, 7), 0x2f6b45, AX + s * 22, 2.8, z);
-          det(new THREE.ConeGeometry(1.1, 2.4, 7), 0x377a4e, AX + s * 22, 4.4, z);
+    await (async function gardens() {
+      for (const z of [-300, -338, -384, -420]) {await __cfYieldIfDue();
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(4.4, 0.8, 4.4), 0x8d5a3c, AX + s * 22, 0.4, z);
+          await det(BX(4.0, 0.4, 4.0), 0x5a4a34, AX + s * 22, 0.9, z);
+          await det(new THREE.ConeGeometry(1.5, 3.6, 7), 0x2f6b45, AX + s * 22, 2.8, z);
+          await det(new THREE.ConeGeometry(1.1, 2.4, 7), 0x377a4e, AX + s * 22, 4.4, z);
         }
       }
-      for (const z of [-262, -306, -352, -398, -444]) {
-        for (const s of [-1, 1]) {
+      for (const z of [-262, -306, -352, -398, -444]) {await __cfYieldIfDue();
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const lx = AX + s * 10.5;
-          det(new THREE.CylinderGeometry(0.62, 0.72, 0.55, 8), 0xb8b4a8, lx, 0.28, z);
-          det(new THREE.CylinderGeometry(0.24, 0.28, 1.8, 8), 0xb8b4a8, lx, 1.45, z);
-          det(BX(1.05, 1.05, 1.05), 0xc8c4b8, lx, 2.75, z);
-          det(BX(0.58, 0.58, 0.58), 0xffd9a0, lx, 2.75, z, 0, 0, 0, true);
-          det(new THREE.ConeGeometry(1.2, 0.85, 6), 0x9a958c, lx, 3.7, z);
+          await det(new THREE.CylinderGeometry(0.62, 0.72, 0.55, 8), 0xb8b4a8, lx, 0.28, z);
+          await det(new THREE.CylinderGeometry(0.24, 0.28, 1.8, 8), 0xb8b4a8, lx, 1.45, z);
+          await det(BX(1.05, 1.05, 1.05), 0xc8c4b8, lx, 2.75, z);
+          await det(BX(0.58, 0.58, 0.58), 0xffd9a0, lx, 2.75, z, 0, 0, 0, true);
+          await det(new THREE.ConeGeometry(1.2, 0.85, 6), 0x9a958c, lx, 3.7, z);
         }
       }
-      function cypress(cx, cz, h) {
-        det(new THREE.CylinderGeometry(0.5, 0.66, h * 0.42, 7), 0x5a3a24, cx, h * 0.21, cz);
-        det(new THREE.ConeGeometry(h * 0.30, h * 0.60, 8), 0x2f5f3a, cx, h * 0.60, cz);
-        det(new THREE.ConeGeometry(h * 0.22, h * 0.42, 8), 0x37694a, cx, h * 0.84, cz);
+      async function cypress(cx, cz, h) {
+        await det(new THREE.CylinderGeometry(0.5, 0.66, h * 0.42, 7), 0x5a3a24, cx, h * 0.21, cz);
+        await det(new THREE.ConeGeometry(h * 0.30, h * 0.60, 8), 0x2f5f3a, cx, h * 0.60, cz);
+        await det(new THREE.ConeGeometry(h * 0.22, h * 0.42, 8), 0x37694a, cx, h * 0.84, cz);
       }
-      for (const p of [[1902, -200], [2148, -200], [1902, -256], [2148, -256], [1902, -500], [2148, -500], [1902, -620], [2148, -620], [1970, -704], [2080, -704], [1912, -398], [2138, -398]]) cypress(p[0], p[1], 13);
+      for (const p of [[1902, -200], [2148, -200], [1902, -256], [2148, -256], [1902, -500], [2148, -500], [1902, -620], [2148, -620], [1970, -704], [2080, -704], [1912, -398], [2138, -398]]) await cypress(p[0], p[1], 13);
     })();
   // ==================== 地面铺装（按霍州署实景：青砖 / 条石 / 方砖 / 卵石，全部灰调）====================
-  function mkTex2(px, draw, rx, ry) {
+  async function mkTex2(px, draw, rx, ry) {
     const cv = document.createElement('canvas');
     cv.width = px; cv.height = px;
     draw(cv.getContext('2d'), px);
@@ -37073,10 +37084,10 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
   const M_TIAO = new THREE.MeshLambertMaterial({ map: texTiao });
   const M_FANG = new THREE.MeshLambertMaterial({ map: texFang });
   const M_PEB = new THREE.MeshLambertMaterial({ map: texPeb });
-  for (const mm of [M_QING, M_TIAO, M_FANG, M_PEB]) { mm.polygonOffset = true; mm.polygonOffsetFactor = -3; mm.polygonOffsetUnits = -8; }
+  for (const mm of [M_QING, M_TIAO, M_FANG, M_PEB]) {await __cfYieldIfDue(); mm.polygonOffset = true; mm.polygonOffsetFactor = -3; mm.polygonOffsetUnits = -8; }
 
   // 台基 + 南面大台阶 + 前广场
-    (function podiumPlaza() {
+    await (async function podiumPlaza() {
       const ZP = -136;                 // 台面南沿（台阶顶）
       const ZB = -124;                 // 台阶底（广场边）
       const SW = 26, NSTEP = 18;
@@ -37086,15 +37097,15 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
       bm.position.set(AX, BASE / 2, (ZP + ZN) / 2);
       g.add(bm);
       // 须弥座三层线脚
-      det(BX(X1 - X0 + 4.6, 0.34, 1.3), 0x9a948a, AX, 0.22, ZP + 0.65);
-      det(BX(X1 - X0 + 4.2, 0.30, 1.15), 0xa8a29a, AX, 0.62, ZP + 0.58);
-      det(BX(X1 - X0 + 5.0, 0.36, 1.45), 0xbdb6a6, AX, 0.95, ZP + 0.72);
-      for (const sx of [X0 - 1.1, X1 + 1.1]) {
-        det(BX(1.3, 0.34, ZP - ZN), 0x9a948a, sx, 0.22, (ZP + ZN) / 2);
-        det(BX(1.45, 0.36, ZP - ZN), 0xbdb6a6, sx, 0.95, (ZP + ZN) / 2);
+      await det(BX(X1 - X0 + 4.6, 0.34, 1.3), 0x9a948a, AX, 0.22, ZP + 0.65);
+      await det(BX(X1 - X0 + 4.2, 0.30, 1.15), 0xa8a29a, AX, 0.62, ZP + 0.58);
+      await det(BX(X1 - X0 + 5.0, 0.36, 1.45), 0xbdb6a6, AX, 0.95, ZP + 0.72);
+      for (const sx of [X0 - 1.1, X1 + 1.1]) {await __cfYieldIfDue();
+        await det(BX(1.3, 0.34, ZP - ZN), 0x9a948a, sx, 0.22, (ZP + ZN) / 2);
+        await det(BX(1.45, 0.36, ZP - ZN), 0xbdb6a6, sx, 0.95, (ZP + ZN) / 2);
       }
       // 18 级大台阶（每级带石棱）
-      for (let i = 0; i < NSTEP; i++) {
+      for (let i = 0; i < NSTEP; i++) {await __cfYieldIfDue();
         const hh = BASE * (i + 1) / NSTEP;
         const zz = ZB - (i + 0.5) * treadDeep;
         const st = new THREE.Mesh(new THREE.BoxGeometry(SW, hh, treadDeep + 0.02), M_TIAO);
@@ -37105,22 +37116,22 @@ LH_BLD.push({ minX: cx - B * 1.15, maxX: cx + B * 1.15, minZ: cz - B * 1.15, max
         g.add(nose);
       }
       // 垂带 + 望柱
-      for (const s2 of [-1, 1]) {
+      for (const s2 of [-1, 1]) {await __cfYieldIfDue();
         const cw = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.1, ZB - ZP + 1.6), M_BRICK);
         cw.position.set(AX + s2 * (SW / 2 + 1.0), 1.55, (ZB + ZP) / 2);
         g.add(cw);
-        det(BX(1.8, 0.26, ZB - ZP + 1.8), 0xbdb6a6, AX + s2 * (SW / 2 + 1.0), 3.18, (ZB + ZP) / 2);
-        for (let k = 0; k <= 4; k++) {
+        await det(BX(1.8, 0.26, ZB - ZP + 1.8), 0xbdb6a6, AX + s2 * (SW / 2 + 1.0), 3.18, (ZB + ZP) / 2);
+        for (let k = 0; k <= 4; k++) {await __cfYieldIfDue();
           const zz2 = ZB - k * (ZB - ZP) / 4;
-          det(new THREE.CylinderGeometry(0.26, 0.30, 1.1, 8), 0xc8c2b4, AX + s2 * (SW / 2 + 1.0), 3.85, zz2);
-          det(new THREE.SphereGeometry(0.3, 8, 6), 0xbdb6a6, AX + s2 * (SW / 2 + 1.0), 4.5, zz2);
+          await det(new THREE.CylinderGeometry(0.26, 0.30, 1.1, 8), 0xc8c2b4, AX + s2 * (SW / 2 + 1.0), 3.85, zz2);
+          await det(new THREE.SphereGeometry(0.3, 8, 6), 0xbdb6a6, AX + s2 * (SW / 2 + 1.0), 4.5, zz2);
         }
       }
       // 台面南沿望柱
-      for (let k = -7; k <= 7; k++) {
+      for (let k = -7; k <= 7; k++) {await __cfYieldIfDue();
         const px2 = AX + k * 3.9;
-        det(new THREE.CylinderGeometry(0.24, 0.28, 1.0, 8), 0xc8c2b4, px2, BASE + 0.5, ZP - 0.55);
-        det(new THREE.SphereGeometry(0.27, 8, 6), 0xbdb6a6, px2, BASE + 1.08, ZP - 0.55);
+        await det(new THREE.CylinderGeometry(0.24, 0.28, 1.0, 8), 0xc8c2b4, px2, BASE + 0.5, ZP - 0.55);
+        await det(new THREE.SphereGeometry(0.27, 8, 6), 0xbdb6a6, px2, BASE + 1.08, ZP - 0.55);
       }
       // 台面上的牌坊前石铺
       const pp2 = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0 - 6, 0.16, 66), M_TIAO);
@@ -37144,16 +37155,16 @@ m4a.position.set(AX, BASE + 0.18, -141);
     m5.position.set(AX, BASE + 0.31, -426);
     g.add(m5);
     // 横向甬道（左右两段，止于主甬道边）
-    for (const z of [-320, -430, -520]) {
+    for (const z of [-320, -430, -520]) {await __cfYieldIfDue();
       const lw = (AX - 8) - (X0 + 8);
-      for (const xx of [X0 + 8 + lw / 2, X1 - 8 - lw / 2]) {
+      for (const xx of [X0 + 8 + lw / 2, X1 - 8 - lw / 2]) {await __cfYieldIfDue();
         const m6 = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.16, 9), M_TIAO);
         m6.position.set(xx, BASE + 0.18, z);
         g.add(m6);
       }
     }
     // 内宅：方砖（左右两块，避开主甬道）
-    for (const xx of [(X0 + 6 + AX - 8) / 2, (AX + 8 + X1 - 6) / 2]) {
+    for (const xx of [(X0 + 6 + AX - 8) / 2, (AX + 8 + X1 - 6) / 2]) {await __cfYieldIfDue();
       const pf = new THREE.Mesh(new THREE.BoxGeometry((AX - 8) - (X0 + 6), 0.16, 108), M_FANG);
       pf.position.set(xx, BASE + 0.18, -656);
       g.add(pf);
@@ -37173,49 +37184,49 @@ m4a.position.set(AX, BASE + 0.18, -141);
     detG(BX(22.8, 0.5, 2.1), CY_TILE, AX, 6.2, -100);
     detG(BX(17, 3.1, 0.22), 0x9a938a, AX, 3.6, -99.4);
     for (const s2 of [-1, 1]) detG(BX(1.5, 6.3, 1.9), 0x8f887c, AX + s2 * 11.7, 3.15, -100);
-    for (const s2 of [-1, 1]) {
+    for (const s2 of [-1, 1]) {await __cfYieldIfDue();
       detG(BX(2.6, 1.0, 2.6), 0xb6b0a2, AX + s2 * 9.5, 0.5, -113);
       detG(BX(1.5, 1.7, 2.1), 0x9a958c, AX + s2 * 9.5, 1.95, -113);
       detG(new THREE.SphereGeometry(0.95, 10, 8), 0x9a958c, AX + s2 * 9.5, 3.2, -112.4);
     }
-    for (const s2 of [-1, 1]) {
+    for (const s2 of [-1, 1]) {await __cfYieldIfDue();
       detG(new THREE.CylinderGeometry(0.16, 0.2, 12, 8), 0x8a4a2c, AX + s2 * 19, 6, -116);
       detG(BX(2.6, 5.4, 0.12), 0xc0392b, AX + s2 * 20.3, 8.6, -116);
       detG(BX(2.0, 0.5, 1.4), 0xb8b4a8, AX + s2 * 25, 0.25, -108);
       detG(BX(1.4, 3.2, 0.4), 0xa8a29a, AX + s2 * 25, 1.8, -108);
       for (let k = 0; k < 3; k++) detG(BX(0.4, 2.0, 0.4), 0xa8a49a, AX + s2 * (29 + k * 2), 1.0, -112);
     }
-    for (const p of [[1906, -112], [2144, -112]]) {
+    for (const p of [[1906, -112], [2144, -112]]) {await __cfYieldIfDue();
       detG(new THREE.CylinderGeometry(0.7, 0.95, 5.2, 7), 0x5a3a24, p[0], 2.6, p[1]);
       detG(new THREE.SphereGeometry(3.4, 9, 7), 0x356e42, p[0], 7.0, p[1]);
       detG(new THREE.SphereGeometry(2.4, 8, 6), 0x2f6238, p[0], 5.6, p[1] + 1.2);
     }
 
     // 【fix300】夜间灯笼：自发光小球（MeshBasicMaterial 不受灯光影响），让夜里也能看清中轴
-    (function nightLamps() {
+    await (async function nightLamps() {
       const lampMat = new THREE.MeshBasicMaterial({ color: 0xffb765, fog: false });
       const coreMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, fog: false });
-      for (const z of [-150, -200, -252, -320, -372, -430, -470, -520, -568, -620, -680]) {
-        for (const s of [-1, 1]) {
+      for (const z of [-150, -200, -252, -320, -372, -430, -470, -520, -568, -620, -680]) {await __cfYieldIfDue();
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const x = AX + s * 11;
-          det(new THREE.CylinderGeometry(0.12, 0.14, 4.2, 6), 0x3a2a1c, x, 2.1, z);
+          await det(new THREE.CylinderGeometry(0.12, 0.14, 4.2, 6), 0x3a2a1c, x, 2.1, z);
           const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), lampMat);
           b.position.set(x, 4.45 + BASE, z); g.add(b);
           const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), coreMat);
           c2.position.set(x, 4.45 + BASE, z); g.add(c2);
         }
       }
-      for (const z of [-110, -124]) {
-        for (const s of [-1, 1]) {
+      for (const z of [-110, -124]) {await __cfYieldIfDue();
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const x = AX + s * 14;
-          det(new THREE.CylinderGeometry(0.12, 0.14, 4.2, 6), 0x3a2a1c, x, 2.1, z);
+          await det(new THREE.CylinderGeometry(0.12, 0.14, 4.2, 6), 0x3a2a1c, x, 2.1, z);
           const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), lampMat);
           b.position.set(x, 4.45 + BASE, z); g.add(b);
         }
       }
     })();
     // 台阶前的抱鼓石
-    for (const s of [-1, 1]) { det(BX(1.8, 1.0, 1.8), 0xb6b0a2, AX + s * 13.2, 0.50, -136); det(new THREE.SphereGeometry(0.85, 12, 10), 0xbdb6a6, AX + s * 13.2, 1.85, -136); }
+    for (const s of [-1, 1]) {await __cfYieldIfDue(); await det(BX(1.8, 1.0, 1.8), 0xb6b0a2, AX + s * 13.2, 0.50, -136); await det(new THREE.SphereGeometry(0.85, 12, 10), 0xbdb6a6, AX + s * 13.2, 1.85, -136); }
   })();
   })(det);  // 【fix295】荷芷署台基 + 城墙顶可站立（钩爪上墙不再被弹下来）
   try {
@@ -37272,7 +37283,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
     window.__yamenPlateau = 1;
   } catch (eY2) { window.__yamenPlateauErr = String(eY2); }
   // ---- 布置：在新扩出的东侧台地（x 1950~2160）----
-  buildWoodPagoda(1830, ZC - 275, 20);   // 【fix218】16→20   // 【fix217】塔身放大 11->16
+  await buildWoodPagoda(1830, ZC - 275, 20);   // 【fix218】16→20   // 【fix217】塔身放大 11->16
   /* fix291: 让位给霍州署 */
   /* fix291: 让位给霍州署 */
   /* fix291: 让位给霍州署 */
@@ -37280,13 +37291,13 @@ m4a.position.set(AX, BASE + 0.18, -141);
   /* fix291: 让位给霍州署 */
   // ---------- 6) 河岸护栏（现代侧：金属栏杆）----------
   const railBarM = new THREE.MeshLambertMaterial({ color: 0xb9c2cc });
-  for (const s of [-1, 1]) {
+  for (const s of [-1, 1]) {await __cfYieldIfDue();
     const wx = s < 0 ? rw0 - 1 : rw1 + 1;
-    for (let z = Z0 + 24; z < Z1 - 24; z += 4) {
+    for (let z = Z0 + 24; z < Z1 - 24; z += 4) {await __cfYieldIfDue();
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.15, 0.16), railBarM);
       post.position.set(wx, 2.55, z); add(post);
     }
-    for (const yy of [2.6, 3.15]) {
+    for (const yy of [2.6, 3.15]) {await __cfYieldIfDue();
       const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, ZLEN - 48), railBarM);
       bar.position.set(wx, yy, ZC); add(bar);
     }
@@ -37295,91 +37306,91 @@ m4a.position.set(AX, BASE + 0.18, -141);
   // 用户反馈"地面不用那么空：古代那边放国风元素，现代城市那边放城市元素"。
   // 全部走 det()（共享材质），所以件数上千而 draw call 基本不动。
   // ---------- 现代（CBD）：沿主干道两侧人行道成排布置 ----------
-  for (const rx of rdXs) {
-    for (let z = Z0 + 26; z < Z1 - 22; z += 22) {
-      for (const s of [-1, 1]) {
+  for (const rx of rdXs) {await __cfYieldIfDue();
+    for (let z = Z0 + 26; z < Z1 - 22; z += 22) {await __cfYieldIfDue();
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
         if (Math.random() < 0.32) continue;
         const px = rx + s * (17 + Math.random() * 6), pz = z + (Math.random() - 0.5) * 7;
         const r = Math.random();
         if (r < 0.15) {                                     // 长椅
-          det(BX(2.6, 0.16, 0.8), 0x9a6b3f, px, 0.48, pz);
-          det(BX(2.6, 0.7, 0.14), 0x9a6b3f, px, 0.85, pz - 0.33);
-          for (const q of [-1, 1]) det(BX(0.12, 0.5, 0.7), 0x5a5f66, px + q * 1.05, 0.25, pz);
+          await det(BX(2.6, 0.16, 0.8), 0x9a6b3f, px, 0.48, pz);
+          await det(BX(2.6, 0.7, 0.14), 0x9a6b3f, px, 0.85, pz - 0.33);
+          for (const q of [-1, 1]) await det(BX(0.12, 0.5, 0.7), 0x5a5f66, px + q * 1.05, 0.25, pz);
         } else if (r < 0.28) {                              // 垃圾桶
-          det(new THREE.CylinderGeometry(0.42, 0.38, 1.05, 10), 0x3f454c, px, 0.53, pz);
-          det(new THREE.CylinderGeometry(0.46, 0.46, 0.12, 10), 0x2b3038, px, 1.1, pz);
+          await det(new THREE.CylinderGeometry(0.42, 0.38, 1.05, 10), 0x3f454c, px, 0.53, pz);
+          await det(new THREE.CylinderGeometry(0.46, 0.46, 0.12, 10), 0x2b3038, px, 1.1, pz);
         } else if (r < 0.37) {                              // 消防栓
-          det(new THREE.CylinderGeometry(0.2, 0.24, 0.9, 8), 0xc0392b, px, 0.45, pz);
-          det(new THREE.SphereGeometry(0.22, 8, 6), 0xc0392b, px, 0.95, pz);
+          await det(new THREE.CylinderGeometry(0.2, 0.24, 0.9, 8), 0xc0392b, px, 0.45, pz);
+          await det(new THREE.SphereGeometry(0.22, 8, 6), 0xc0392b, px, 0.95, pz);
         } else if (r < 0.45) {                              // 邮筒
-          det(BX(0.7, 1.2, 0.7), 0x2e7d32, px, 0.6, pz);
-          det(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 10), 0x1b5e20, px, 1.35, pz);
+          await det(BX(0.7, 1.2, 0.7), 0x2e7d32, px, 0.6, pz);
+          await det(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 10), 0x1b5e20, px, 1.35, pz);
         } else if (r < 0.58) {                              // 广告灯箱（发光）
-          det(BX(1.5, 2.3, 0.35), 0x25303a, px, 1.35, pz);
-          det(BX(1.15, 1.9, 0.12), [0xffd9a0, 0xa8e8ff, 0xffb0c8][(Math.random() * 3) | 0], px, 1.4, pz + 0.24, 0, 0, 0, true);
+          await det(BX(1.5, 2.3, 0.35), 0x25303a, px, 1.35, pz);
+          await det(BX(1.15, 1.9, 0.12), [0xffd9a0, 0xa8e8ff, 0xffb0c8][(Math.random() * 3) | 0], px, 1.4, pz + 0.24, 0, 0, 0, true);
         } else if (r < 0.68) {                              // 自动售货机
-          det(BX(1.1, 2.0, 0.8), 0x37414b, px, 1.0, pz);
-          det(BX(0.85, 1.5, 0.12), 0xffe08a, px, 1.15, pz + 0.44, 0, 0, 0, true);
+          await det(BX(1.1, 2.0, 0.8), 0x37414b, px, 1.0, pz);
+          await det(BX(0.85, 1.5, 0.12), 0xffe08a, px, 1.15, pz + 0.44, 0, 0, 0, true);
         } else if (r < 0.78) {                              // 花坛（石栏 + 绿植）
-          det(new THREE.CylinderGeometry(1.5, 1.7, 0.6, 12), 0x8d9298, px, 0.3, pz);
-          det(new THREE.SphereGeometry(1.15, 9, 7), 0x3f7a34, px, 0.95, pz);
+          await det(new THREE.CylinderGeometry(1.5, 1.7, 0.6, 12), 0x8d9298, px, 0.3, pz);
+          await det(new THREE.SphereGeometry(1.15, 9, 7), 0x3f7a34, px, 0.95, pz);
         } else if (r < 0.88) {                              // 自行车架
-          for (let k = -1; k <= 1; k++) det(BX(0.08, 0.9, 0.08), 0xb9c2cc, px + k * 0.7, 0.45, pz);
-          det(BX(1.6, 0.08, 0.08), 0xb9c2cc, px, 0.9, pz);
+          for (let k = -1; k <= 1; k++) await det(BX(0.08, 0.9, 0.08), 0xb9c2cc, px + k * 0.7, 0.45, pz);
+          await det(BX(1.6, 0.08, 0.08), 0xb9c2cc, px, 0.9, pz);
         } else {                                            // 隔离墩
-          det(new THREE.CylinderGeometry(0.28, 0.32, 0.85, 10), 0xd8dde2, px, 0.43, pz);
+          await det(new THREE.CylinderGeometry(0.28, 0.32, 0.85, 10), 0xd8dde2, px, 0.43, pz);
         }
       }
     }
   }
   // ---------- 中式（古建区）：石灯笼 / 石桌凳 / 香炉 / 水缸 / 拴马桩 / 石碑 / 盆景 / 旗杆 ----------
-  for (let z = Z0 + 22; z < Z1 - 20; z += 20) {
-    for (let x = LH.ancX0 + 18; x < LH.ancX1 - 12; x += 26) {
+  for (let z = Z0 + 22; z < Z1 - 20; z += 20) {await __cfYieldIfDue();
+    for (let x = LH.ancX0 + 18; x < LH.ancX1 - 12; x += 26) {await __cfYieldIfDue();
       if (Math.random() < 0.18) continue;   // 【fix217】装饰更密
       const px = x + (Math.random() - 0.5) * 8, pz = z + (Math.random() - 0.5) * 8;
       // 【fix291】霍州署院墙以内不撒小摆设（院里有自己的石灯笼/古柏/月台）
       if (px > 1890 && px < 2160 && pz > -716 && pz < -136) continue;
       const r = Math.random();
       if (r < 0.20) {                                       // 石灯笼（座+柱+灯室+顶+宝珠）
-        det(new THREE.CylinderGeometry(0.5, 0.62, 0.5, 8), 0xb8b4a8, px, 0.25, pz);
-        det(new THREE.CylinderGeometry(0.2, 0.24, 1.5, 8), 0xb8b4a8, px, 1.25, pz);
-        det(BX(0.85, 0.85, 0.85), 0xc8c4b8, px, 2.42, pz);
-        det(BX(0.46, 0.46, 0.46), 0xffd9a0, px, 2.42, pz, 0, 0, 0, true);   // 灯芯发光
-        det(new THREE.ConeGeometry(1.0, 0.7, 6), 0x9a958c, px, 3.2, pz);
-        det(new THREE.SphereGeometry(0.16, 8, 6), 0xb8b4a8, px, 3.65, pz);
+        await det(new THREE.CylinderGeometry(0.5, 0.62, 0.5, 8), 0xb8b4a8, px, 0.25, pz);
+        await det(new THREE.CylinderGeometry(0.2, 0.24, 1.5, 8), 0xb8b4a8, px, 1.25, pz);
+        await det(BX(0.85, 0.85, 0.85), 0xc8c4b8, px, 2.42, pz);
+        await det(BX(0.46, 0.46, 0.46), 0xffd9a0, px, 2.42, pz, 0, 0, 0, true);   // 灯芯发光
+        await det(new THREE.ConeGeometry(1.0, 0.7, 6), 0x9a958c, px, 3.2, pz);
+        await det(new THREE.SphereGeometry(0.16, 8, 6), 0xb8b4a8, px, 3.65, pz);
       } else if (r < 0.34) {                                // 石桌 + 四石凳
-        det(new THREE.CylinderGeometry(0.25, 0.3, 0.85, 8), 0xb8b4a8, px, 0.43, pz);
-        det(new THREE.CylinderGeometry(1.15, 1.15, 0.18, 12), 0xc8c4b8, px, 0.95, pz);
-        for (let k = 0; k < 4; k++) {
+        await det(new THREE.CylinderGeometry(0.25, 0.3, 0.85, 8), 0xb8b4a8, px, 0.43, pz);
+        await det(new THREE.CylinderGeometry(1.15, 1.15, 0.18, 12), 0xc8c4b8, px, 0.95, pz);
+        for (let k = 0; k < 4; k++) {await __cfYieldIfDue();
           const a = k * Math.PI / 2 + 0.4;
-          det(new THREE.CylinderGeometry(0.45, 0.45, 0.42, 8), 0xb8b4a8, px + Math.cos(a) * 1.9, 0.21, pz + Math.sin(a) * 1.9);
+          await det(new THREE.CylinderGeometry(0.45, 0.45, 0.42, 8), 0xb8b4a8, px + Math.cos(a) * 1.9, 0.21, pz + Math.sin(a) * 1.9);
         }
       } else if (r < 0.44) {                                // 香炉（三足鼎 + 耳）
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < 3; k++) {await __cfYieldIfDue();
           const a = k * 2.094;
-          det(new THREE.CylinderGeometry(0.14, 0.16, 0.7, 6), 0x7a6a4a, px + Math.cos(a) * 0.42, 0.35, pz + Math.sin(a) * 0.42);
+          await det(new THREE.CylinderGeometry(0.14, 0.16, 0.7, 6), 0x7a6a4a, px + Math.cos(a) * 0.42, 0.35, pz + Math.sin(a) * 0.42);
         }
-        det(new THREE.CylinderGeometry(0.62, 0.5, 0.7, 10), 0x8a7a56, px, 1.05, pz);
-        det(new THREE.TorusGeometry(0.66, 0.08, 6, 12), 0x8a7a56, px, 1.42, pz, Math.PI / 2);
+        await det(new THREE.CylinderGeometry(0.62, 0.5, 0.7, 10), 0x8a7a56, px, 1.05, pz);
+        await det(new THREE.TorusGeometry(0.66, 0.08, 6, 12), 0x8a7a56, px, 1.42, pz, Math.PI / 2);
       } else if (r < 0.56) {                                // 水缸（带水面）
-        det(new THREE.CylinderGeometry(0.75, 0.6, 1.05, 12), 0x6b5a44, px, 0.53, pz);
-        det(new THREE.CylinderGeometry(0.68, 0.68, 0.06, 12), 0x3a7fa8, px, 1.02, pz);
+        await det(new THREE.CylinderGeometry(0.75, 0.6, 1.05, 12), 0x6b5a44, px, 0.53, pz);
+        await det(new THREE.CylinderGeometry(0.68, 0.68, 0.06, 12), 0x3a7fa8, px, 1.02, pz);
       } else if (r < 0.66) {                                // 拴马桩
-        det(BX(0.4, 1.9, 0.4), 0xa8a49a, px, 0.95, pz);
-        det(new THREE.SphereGeometry(0.3, 8, 7), 0x968f84, px, 2.05, pz);
+        await det(BX(0.4, 1.9, 0.4), 0xa8a49a, px, 0.95, pz);
+        await det(new THREE.SphereGeometry(0.3, 8, 7), 0x968f84, px, 2.05, pz);
       } else if (r < 0.76) {                                // 石碑（座 + 碑身）
-        det(BX(1.5, 0.5, 0.9), 0xb8b4a8, px, 0.25, pz);
-        det(BX(0.95, 1.9, 0.3), 0x9a958c, px, 1.45, pz);
+        await det(BX(1.5, 0.5, 0.9), 0xb8b4a8, px, 0.25, pz);
+        await det(BX(0.95, 1.9, 0.3), 0x9a958c, px, 1.45, pz);
       } else if (r < 0.88) {                                // 盆景（盆 + 松）
-        det(new THREE.CylinderGeometry(0.7, 0.55, 0.5, 10), 0x7a4a2c, px, 0.25, pz);
-        det(new THREE.ConeGeometry(0.85, 2.0, 7), 0x2f6b45, px, 1.4, pz);
+        await det(new THREE.CylinderGeometry(0.7, 0.55, 0.5, 10), 0x7a4a2c, px, 0.25, pz);
+        await det(new THREE.ConeGeometry(0.85, 2.0, 7), 0x2f6b45, px, 1.4, pz);
         } else if (((Math.round(px) * 7 + Math.round(pz) * 13) % 13) === 0) {   // 【fix217】旗杆只在少数点出现
-        det(new THREE.CylinderGeometry(0.12, 0.16, 6, 6), 0x8a4a2c, px, 3, pz);
-        det(BX(1.6, 1.1, 0.08), 0xc0392b, px + 0.85, 5.2, pz);
+        await det(new THREE.CylinderGeometry(0.12, 0.16, 6, 6), 0x8a4a2c, px, 3, pz);
+        await det(BX(1.6, 1.1, 0.08), 0xc0392b, px + 0.85, 5.2, pz);
         } else {                                              // 【fix217】其余位置补松树，填补空地
-          det(new THREE.CylinderGeometry(0.22, 0.3, 1.7, 6), 0x5a3a24, px, 0.85, pz);
-          det(new THREE.ConeGeometry(1.6, 3.6, 7), 0x2f6b45, px, 3.1, pz);
-          det(new THREE.ConeGeometry(1.2, 2.4, 7), 0x377a4e, px, 4.4, pz);
+          await det(new THREE.CylinderGeometry(0.22, 0.3, 1.7, 6), 0x5a3a24, px, 0.85, pz);
+          await det(new THREE.ConeGeometry(1.6, 3.6, 7), 0x2f6b45, px, 3.1, pz);
+          await det(new THREE.ConeGeometry(1.2, 2.4, 7), 0x377a4e, px, 4.4, pz);
       }
     }
   }
@@ -37396,7 +37407,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
   // 南区会露出一条没有水的干河床（linhaiHeight 里河道是按 x 判定的，与 z 无关）。
 
   // ---- ① 河道向南延伸 ----
-  (function extendRiverSouth() {
+  await (async function extendRiverSouth() {
     const rwW = LH.rivX1 - LH.rivX0, rwC = (LH.rivX0 + LH.rivX1) / 2;
     const zA = Z1, zB = 322, zC = (zA + zB) / 2, zL = zB - zA;
     const bed = new THREE.Mesh(new THREE.BoxGeometry(rwW, 0.5, zL), new THREE.MeshLambertMaterial({ color: 0x14405e }));
@@ -37405,7 +37416,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
       color: 0x3d86b8, transparent: true, opacity: 0.86, emissive: 0x0a2233, depthWrite: false
     }));
     surf.rotation.x = -Math.PI / 2; surf.position.set(rwC, 0.02, zC); add(surf);
-    for (const s of [-1, 1]) {
+    for (const s of [-1, 1]) {await __cfYieldIfDue();
       const wx = s < 0 ? LH.rivX0 : LH.rivX1;
       const wall = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.4, zL), new THREE.MeshLambertMaterial({ color: 0x7e8288 }));
       wall.position.set(wx + s * 2.2, 0.9, zC); add(wall);
@@ -37414,7 +37425,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
 
   // ---- 【fix112】贴图地面 + 精致乔木（南区 / 园林共用）----
   // 参考用户给的"云上川大校园导览"：地面有颗粒和接缝、树是分层树冠而不是一个球
-  function pbox(w, h, d, kind, x, y, z, tile) {
+  async function pbox(w, h, d, kind, x, y, z, tile) {
     tile = tile || 8;
     const geo = new THREE.BoxGeometry(w, h, d);
     const uv = geo.attributes.uv;
@@ -37423,13 +37434,13 @@ m4a.position.set(AX, BASE + 0.18, -141);
     m.position.set(x, y, z); add(m); return m;
   }
   const TREE_LEAF = [0x3f7a2e, 0x4f8f36, 0x5da33f];
-  function lushTree(x, z, s, leaf) {
+  async function lushTree(x, z, s, leaf) {
     s = s || 1;
     const H = (4.0 + Math.random() * 1.5) * s;
-    det(new THREE.CylinderGeometry(0.15 * s, 0.34 * s, H, 7), 0x6a4a30, x, H / 2, z);
-    for (const a of [0.7, 2.5]) {                      // 两根斜出的枝
+    await det(new THREE.CylinderGeometry(0.15 * s, 0.34 * s, H, 7), 0x6a4a30, x, H / 2, z);
+    for (const a of [0.7, 2.5]) {await __cfYieldIfDue();                      // 两根斜出的枝
       const len = (1.5 + Math.random() * 0.8) * s;
-      det(new THREE.CylinderGeometry(0.06 * s, 0.15 * s, len, 5), 0x5e4128,
+      await det(new THREE.CylinderGeometry(0.06 * s, 0.15 * s, len, 5), 0x5e4128,
         x + Math.cos(a) * len * 0.33, H * 0.8, z + Math.sin(a) * len * 0.33,
         -Math.sin(a) * 0.72, 0, Math.cos(a) * 0.72);
     }
@@ -37442,23 +37453,23 @@ m4a.position.set(AX, BASE + 0.18, -141);
   }
 
   // ---- ② 南岸新区：两纵三横路网 + 霓虹楼群（西岸 x 965~1518 / z -80~318）----
-  (function buildSouthDistrict() {
+  await (async function buildSouthDistrict() {
     const DX0 = 965, DX1 = 1518, DZ0 = -80, DZ1 = 318;
     const AVX = [1080, 1400], STZ = [30, 155, 280];   // 两条南北主干道 + 三条东西街道
     const AVW = 20, STW = 16;
     // 【关键】先铺一整块"城区铺装"底座：荷芷市原本压在沙滩平面（y=0.01、1040 见方）上，
     // 只铺路的话，楼与路之间会露出一片沙地，看起来像沙漠里的城市。
     // 【fix112】底座/人行道/路面全部换成 canvas 贴图（颗粒 + 接缝），不再是一片纯灰
-    pbox(DX1 - DX0 + 2, 0.05, DZ1 - DZ0 + 2, 'asphalt', (DX0 + DX1) / 2, 0.02, (DZ0 + DZ1) / 2, 12);
+    await pbox(DX1 - DX0 + 2, 0.05, DZ1 - DZ0 + 2, 'asphalt', (DX0 + DX1) / 2, 0.02, (DZ0 + DZ1) / 2, 12);
     // 先把人行道铺宽一层（比路面宽 6m），路面再压在上面 4cm —— 自然形成 3m 路肩
-    for (const rx of AVX) pbox(AVW + 6, 0.1, DZ1 - DZ0, 'concrete', rx, 0.05, (DZ0 + DZ1) / 2, 6);
-    for (const rz of STZ) pbox(DX1 - DX0, 0.1, STW + 6, 'concrete', (DX0 + DX1) / 2, 0.05, rz, 6);
-    for (const rx of AVX) pbox(AVW, 0.08, DZ1 - DZ0, 'asphalt', rx, 0.1, (DZ0 + DZ1) / 2, 8);
-    for (const rz of STZ) pbox(DX1 - DX0, 0.08, STW, 'asphalt', (DX0 + DX1) / 2, 0.1, rz, 8);
+    for (const rx of AVX) await pbox(AVW + 6, 0.1, DZ1 - DZ0, 'concrete', rx, 0.05, (DZ0 + DZ1) / 2, 6);
+    for (const rz of STZ) await pbox(DX1 - DX0, 0.1, STW + 6, 'concrete', (DX0 + DX1) / 2, 0.05, rz, 6);
+    for (const rx of AVX) await pbox(AVW, 0.08, DZ1 - DZ0, 'asphalt', rx, 0.1, (DZ0 + DZ1) / 2, 8);
+    for (const rz of STZ) await pbox(DX1 - DX0, 0.08, STW, 'asphalt', (DX0 + DX1) / 2, 0.1, rz, 8);
     // 【fix132】路口再压一块略高的沥青：横纵两块路面的顶面在交叉处严格共面（都在 y=0.14），
     // 深度值一样 → 显卡每帧随机选一个画，就是用户看到的"十字路口一直在闪"。
     // 给路口单独补一块 top=0.175 的沥青，比两块路面都高、又低于标线（0.21），闪烁消失。
-    for (const rx of AVX) for (const rz of STZ) pbox(AVW + 0.8, 0.1, STW + 0.8, 'asphalt', rx, 0.125, rz, 8);
+    for (const rx of AVX) for (const rz of STZ) await pbox(AVW + 0.8, 0.1, STW + 0.8, 'asphalt', rx, 0.125, rz, 8);
     // 【fix536·2026-11-18·用户："道路上的分割小棱还没移除，碰撞逻辑还在"】
     // 上次删的是每 12m 一块的车道虚线，用户指的其实是这圈**白色路缘石**：
     // BX(0.36, 0.34, 全长) 高 0.34m，沿主干道/街道两侧立起一圈凸条，路口处纵横交叉成十字，
@@ -37475,44 +37486,44 @@ m4a.position.set(AX, BASE + 0.18, -141);
     // 但原来厚 0.1、抬到 y=0.17，顶面 0.22，比路面 0.14 高 8cm —— 人物走过去模型会穿过凸块，
     // 看起来就是"被挡了一下"。这里压成 2cm 厚的贴地薄片（顶面 0.161，只高 2.1cm），
     // 视觉上就是刷在路面上的白漆，不再有任何台阶感；同时保留 2cm 高差避免与路面共面闪烁。
-    for (const rx of AVX) for (const rz of STZ) {
-      for (let k = -3; k <= 3; k++) {
-        det(BX(1.1, 0.02, 4.4), 0xe9ecf0, rx + k * 2.0, 0.151, rz + 12);
-        det(BX(1.1, 0.02, 4.4), 0xe9ecf0, rx + k * 2.0, 0.151, rz - 12);
-        det(BX(4.4, 0.02, 1.1), 0xe9ecf0, rx + 14, 0.151, rz + k * 2.0);
-        det(BX(4.4, 0.02, 1.1), 0xe9ecf0, rx - 14, 0.151, rz + k * 2.0);
+    for (const rx of AVX) for (const rz of STZ) {await __cfYieldIfDue();
+      for (let k = -3; k <= 3; k++) {await __cfYieldIfDue();
+        await det(BX(1.1, 0.02, 4.4), 0xe9ecf0, rx + k * 2.0, 0.151, rz + 12);
+        await det(BX(1.1, 0.02, 4.4), 0xe9ecf0, rx + k * 2.0, 0.151, rz - 12);
+        await det(BX(4.4, 0.02, 1.1), 0xe9ecf0, rx + 14, 0.151, rz + k * 2.0);
+        await det(BX(4.4, 0.02, 1.1), 0xe9ecf0, rx - 14, 0.151, rz + k * 2.0);
       }
     }
     // 路灯（沿两条主干道，两侧交错）
-    for (const rx of AVX) for (let z = DZ0 + 24; z < DZ1 - 12; z += 48) for (const s of [-1, 1]) {
+    for (const rx of AVX) for (let z = DZ0 + 24; z < DZ1 - 12; z += 48) for (const s of [-1, 1]) {await __cfYieldIfDue();
       const px = rx + s * (AVW / 2 + 1.6);
-      det(new THREE.CylinderGeometry(0.14, 0.2, 8.4, 6), 0x4a4f55, px, 4.2, z);
-      det(BX(0.6, 0.28, 2.2), 0x4a4f55, px - s * 1.1, 8.5, z);
-      det(BX(1.6, 0.12, 0.9), 0xfff0bb, px - s * 1.8, 8.36, z, 0, 0, 0, true);
+      await det(new THREE.CylinderGeometry(0.14, 0.2, 8.4, 6), 0x4a4f55, px, 4.2, z);
+      await det(BX(0.6, 0.28, 2.2), 0x4a4f55, px - s * 1.1, 8.5, z);
+      await det(BX(1.6, 0.12, 0.9), 0xfff0bb, px - s * 1.8, 8.36, z, 0, 0, 0, true);
       NEW_CITY_LAMPS.push({ x: px - s * 1.8, y: 8.36, z: z });   // 【fix493】登记灯位
     }
     // 东西向街道的路灯（原来只给两条主干道装了灯，横街夜里是**全黑**的）
-    for (const rz of STZ) for (let x = DX0 + 34; x < DX1 - 22; x += 56) for (const s of [-1, 1]) {
+    for (const rz of STZ) for (let x = DX0 + 34; x < DX1 - 22; x += 56) for (const s of [-1, 1]) {await __cfYieldIfDue();
       const pz = rz + s * (STW / 2 + 1.7);
-      det(new THREE.CylinderGeometry(0.14, 0.2, 8.0, 6), 0x4a4f55, x, 4.0, pz);
-      det(BX(2.2, 0.28, 0.6), 0x4a4f55, x, 8.1, pz - s * 1.1);
-      det(BX(1.2, 0.12, 1.6), 0xfff0bb, x, 8.0, pz - s * 1.8, 0, 0, 0, true);
+      await det(new THREE.CylinderGeometry(0.14, 0.2, 8.0, 6), 0x4a4f55, x, 4.0, pz);
+      await det(BX(2.2, 0.28, 0.6), 0x4a4f55, x, 8.1, pz - s * 1.1);
+      await det(BX(1.2, 0.12, 1.6), 0xfff0bb, x, 8.0, pz - s * 1.8, 0, 0, 0, true);
       NEW_CITY_LAMPS.push({ x: x, y: 8.0, z: pz - s * 1.8 });   // 【fix493】登记灯位
     }
     // 【fix112】人行道外侧的绿化带（3.2m 宽，树就种在里面）—— 参考图里"草地+路缘石+柏油路"的层次
     const zcuts = [DZ0];
     for (const rz of STZ) zcuts.push(rz - STW / 2 - 8, rz + STW / 2 + 8);
     zcuts.push(DZ1);
-    for (let i = 0; i < zcuts.length; i += 2) {
+    for (let i = 0; i < zcuts.length; i += 2) {await __cfYieldIfDue();
       const z0 = zcuts[i], z1 = zcuts[i + 1];
       if (z1 - z0 < 5) continue;
-      for (const rx of AVX) for (const s of [-1, 1]) pbox(3.2, 0.06, z1 - z0, 'grass', rx + s * 14.4, 0.12, (z0 + z1) / 2, 4);
+      for (const rx of AVX) for (const s of [-1, 1]) await pbox(3.2, 0.06, z1 - z0, 'grass', rx + s * 14.4, 0.12, (z0 + z1) / 2, 4);
     }
     // 行道树（fix112：换成有树池草坪、分层树冠的乔木，和主城那种"一根杆一个球"区分开）
-    for (const rx of AVX) for (let z = DZ0 + 40; z < DZ1 - 20; z += 40) for (const s of [-1, 1]) {
+    for (const rx of AVX) for (let z = DZ0 + 40; z < DZ1 - 20; z += 40) for (const s of [-1, 1]) {await __cfYieldIfDue();
       const px = rx + s * (AVW / 2 + 5.2);
-      pbox(4.6, 0.08, 4.6, 'grass', px, 0.13, z, 4);
-      lushTree(px, z, 0.92);
+      await pbox(4.6, 0.08, 4.6, 'grass', px, 0.13, z, 4);
+      await lushTree(px, z, 0.92);
     }
     // ===== 【fix113】科技城：重做霓虹楼 =====
     // 用户：「那边霓虹楼你做的不是很好，可以给我重做一下，有很大的空地，放一些更好的建筑」
@@ -37521,7 +37532,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
     //   竖向招牌 + 大幅广告牌 → 屋顶设备 + 航标灯
     // 大幅广告牌（6 张，横向）
     const bbTex = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 6; i++) {await __cfYieldIfDue();
       const c = document.createElement('canvas'); c.width = 256; c.height = 144;
       const q = c.getContext('2d');
       const pal = [['#0b0620', '#ff2d95'], ['#061420', '#39f6ff'], ['#1a0612', '#ffd23f'],
@@ -37530,7 +37541,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
       q.fillStyle = pal[1]; q.fillRect(0, 0, 256, 30);                 // 顶部色带（店名）
       q.fillStyle = '#ffffff'; q.fillRect(12, 8, 96, 14);               // 标题白条
       q.fillStyle = 'rgba(255,255,255,0.85)'; q.fillRect(150, 10, 54, 10);
-      for (let k = 0; k < 22; k++) {                                    // 画面：碎色块
+      for (let k = 0; k < 22; k++) {await __cfYieldIfDue();                                    // 画面：碎色块
         q.globalAlpha = 0.35 + Math.random() * 0.6;
         q.fillStyle = ['#ff2d95', '#39f6ff', '#ffd23f', '#7cff9a', '#ffffff', '#ff5a3c'][(Math.random() * 6) | 0];
         q.fillRect(8 + Math.random() * 236, 40 + Math.random() * 92, 4 + Math.random() * 46, 3 + Math.random() * 12);
@@ -37542,14 +37553,14 @@ m4a.position.set(AX, BASE + 0.18, -141);
     }
     // 竖向招牌（8 张，竖排"文字块"）
     const signTex = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 8; i++) {await __cfYieldIfDue();
       const c = document.createElement('canvas'); c.width = 64; c.height = 256;
       const q = c.getContext('2d');
       const bg = ['#f4f1e6', '#14161b', '#c9161b', '#0d2a5c', '#f5c400', '#0b0d10', '#e8e8ea', '#122e1e'][i];
       const light = (i === 0 || i === 4 || i === 6);
       q.fillStyle = bg; q.fillRect(0, 0, 64, 256);
       q.fillStyle = light ? '#1b1b1b' : '#ffffff';
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < 6; k++) {await __cfYieldIfDue();
         const y0 = 14 + k * 38;
         q.fillRect(16, y0, 32, 3);                                       // 字块
         q.fillRect(16, y0 + 6, 32, 3);
@@ -37563,7 +37574,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
     const signMats = signTex.map((t) => new THREE.MeshBasicMaterial({ map: t }));
     const bbMats = bbTex.map((t) => new THREE.MeshBasicMaterial({ map: t }));
     // 贴面广告牌（自带发光感，不需要灯光）
-    function adPanel(w, h, mat, x, y, z, ry) {
+    async function adPanel(w, h, mat, x, y, z, ry) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
       m.position.set(x, y, z);
       if (ry) m.rotation.y = ry;
@@ -37596,7 +37607,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
       ['#FF57B9', '#4D6AFF']    // 桃粉 + 靛蓝
     ];
     // 把 #RRGGBB 按系数变亮/变暗（f<1 变暗，f>1 变亮）
-    function neonShade(hex, f) {
+    async function neonShade(hex, f) {
       const n = parseInt(hex.slice(1), 16);
       const r = Math.min(255, Math.round(((n >> 16) & 255) * f));
       const g = Math.min(255, Math.round(((n >> 8) & 255) * f));
@@ -37605,7 +37616,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
     }
     const cbdHex = (s) => parseInt(s.slice(1), 16);
     // 一栋楼的幕墙贴图：深底玻璃 + 亮色竖挺 + 撞色层间带
-    function facadeTex(styleIdx) {
+    async function facadeTex(styleIdx) {
       const c = document.createElement('canvas'); c.width = 128; c.height = 256;
       const q = c.getContext('2d');
       const P = NEON_PAIRS[styleIdx % NEON_PAIRS.length];
@@ -37616,24 +37627,24 @@ m4a.position.set(AX, BASE + 0.18, -141);
       g1.addColorStop(0, A2); g1.addColorStop(0.5, A3); g1.addColorStop(1, A2);
       q.fillStyle = g1; q.fillRect(0, 0, 128, 256);
       // 撞色层间带（每层楼一条细线）
-      for (let y = 0; y < 256; y += 16) {
+      for (let y = 0; y < 256; y += 16) {await __cfYieldIfDue();
         q.fillStyle = B; q.globalAlpha = 0.30 + Math.random() * 0.15;
         q.fillRect(0, y + 12, 128, 2);
       }
       q.globalAlpha = 1;
       // 主色竖挺
-      for (let x = 0; x < 128; x += 8) {
+      for (let x = 0; x < 128; x += 8) {await __cfYieldIfDue();
         q.fillStyle = A; q.globalAlpha = (x % 16 === 0) ? 0.85 : 0.40;
         q.fillRect(x, 0, 2, 256);
       }
       q.globalAlpha = 1;
       // 反光斜条
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 6; i++) {await __cfYieldIfDue();
         q.fillStyle = 'rgba(255,255,255,0.10)';
         q.fillRect(Math.random() * 120, 0, 3 + Math.random() * 10, 256);
       }
       // 零星亮窗（撞色）
-      for (let y = 0; y < 256; y += 16) for (let x = 0; x < 128; x += 16) {
+      for (let y = 0; y < 256; y += 16) for (let x = 0; x < 128; x += 16) {await __cfYieldIfDue();
         if (Math.random() < 0.16) {
           q.fillStyle = B; q.globalAlpha = 0.35 + Math.random() * 0.45;
           q.fillRect(x + 2, y + 2, 12, 10);
@@ -37645,19 +37656,19 @@ m4a.position.set(AX, BASE + 0.18, -141);
       return t;
     }
     // 【fix117】夜里点亮：每栋楼的竖挺灯带写进 emissiveMap，白天 intensity=0 完全不亮
-    function facadeEmisTex(styleIdx) {
+    async function facadeEmisTex(styleIdx) {
       const c = document.createElement('canvas'); c.width = 128; c.height = 256;
       const q = c.getContext('2d');
       const P = NEON_PAIRS[styleIdx % NEON_PAIRS.length];
       q.fillStyle = '#000'; q.fillRect(0, 0, 128, 256);
-      for (let x = 0; x < 128; x += 8) {
+      for (let x = 0; x < 128; x += 8) {await __cfYieldIfDue();
         q.fillStyle = P[0]; q.globalAlpha = (x % 16 === 0) ? 0.95 : 0.5;
         q.fillRect(x, 0, 2, 256);
       }
       q.globalAlpha = 1;
-      for (let y = 0; y < 256; y += 16) { q.fillStyle = P[1]; q.globalAlpha = 0.5; q.fillRect(0, y + 12, 128, 2); }
+      for (let y = 0; y < 256; y += 16) {await __cfYieldIfDue(); q.fillStyle = P[1]; q.globalAlpha = 0.5; q.fillRect(0, y + 12, 128, 2); }
       q.globalAlpha = 1;
-      for (let y = 0; y < 256; y += 16) for (let x = 0; x < 128; x += 16) {
+      for (let y = 0; y < 256; y += 16) for (let x = 0; x < 128; x += 16) {await __cfYieldIfDue();
         if (Math.random() < 0.22) { q.fillStyle = 'rgba(255,243,214,0.85)'; q.fillRect(x + 2, y + 2, 12, 10); }
       }
       const t = new THREE.CanvasTexture(c);
@@ -37665,7 +37676,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
       return t;
     }
     const cbdMats = [];
-    for (let k = 0; k < NEON_PAIRS.length; k++) {
+    for (let k = 0; k < NEON_PAIRS.length; k++) {await __cfYieldIfDue();
       cbdMats.push(new THREE.MeshLambertMaterial({
         map: facadeTex(k), emissive: 0xffffff,
         emissiveMap: facadeEmisTex(k), emissiveIntensity: 0
@@ -37673,29 +37684,29 @@ m4a.position.set(AX, BASE + 0.18, -141);
       towerGlowMats.push(cbdMats[k]);
     }
     // 少量白色石材楼（留一点对比，不然整城太花）
-    function stoneTex(k) {
+    async function stoneTex(k) {
       const c = document.createElement('canvas'); c.width = 128; c.height = 256;
       const q = c.getContext('2d');
       const base = ['#F4F3EF', '#F7F7F7', '#E8E2D6'][k % 3];
       q.fillStyle = base; q.fillRect(0, 0, 128, 256);
-      for (let i = 0; i < 220; i++) {
+      for (let i = 0; i < 220; i++) {await __cfYieldIfDue();
         q.fillStyle = 'rgba(0,0,0,' + (0.012 + Math.random() * 0.03).toFixed(3) + ')';
         q.fillRect(Math.random() * 128, Math.random() * 256, 3 + Math.random() * 12, 1 + Math.random() * 2);
       }
-      for (let y = 8; y < 248; y += 18) for (let x = 6; x < 128; x += 18) {
+      for (let y = 8; y < 248; y += 18) for (let x = 6; x < 128; x += 18) {await __cfYieldIfDue();
         q.fillStyle = '#33363A'; q.fillRect(x, y, 11, 12);
         q.fillStyle = 'rgba(255,255,255,' + (0.30 + Math.random() * 0.35).toFixed(2) + ')'; q.fillRect(x + 1, y + 1, 9, 3);
       }
-      for (let y = 0; y < 256; y += 18) { q.fillStyle = 'rgba(0,0,0,0.08)'; q.fillRect(0, y + 15, 128, 1); }
+      for (let y = 0; y < 256; y += 18) {await __cfYieldIfDue(); q.fillStyle = 'rgba(0,0,0,0.08)'; q.fillRect(0, y + 15, 128, 1); }
       const t = new THREE.CanvasTexture(c);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       return t;
     }
-    function stoneEmisTex(k) {
+    async function stoneEmisTex(k) {
       const c = document.createElement('canvas'); c.width = 128; c.height = 256;
       const q = c.getContext('2d');
       q.fillStyle = '#000'; q.fillRect(0, 0, 128, 256);
-      for (let y = 8; y < 248; y += 18) for (let x = 6; x < 128; x += 18) {
+      for (let y = 8; y < 248; y += 18) for (let x = 6; x < 128; x += 18) {await __cfYieldIfDue();
         if (Math.random() < 0.5) { q.fillStyle = 'rgba(255,236,190,' + (0.45 + Math.random() * 0.4).toFixed(2) + ')'; q.fillRect(x, y, 11, 12); }
       }
       const t = new THREE.CanvasTexture(c);
@@ -37716,7 +37727,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
       blending: THREE.AdditiveBlending, depthWrite: false
     });
     const stoneMats = [];
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 3; k++) {await __cfYieldIfDue();
       stoneMats.push(new THREE.MeshLambertMaterial({
         map: stoneTex(k), emissive: 0xffffff,
         emissiveMap: stoneEmisTex(k), emissiveIntensity: 0
@@ -37724,13 +37735,13 @@ m4a.position.set(AX, BASE + 0.18, -141);
       towerGlowMats.push(stoneMats[k]);
     }
 
-    function tileUV(geo, ru, rv) {
+    async function tileUV(geo, ru, rv) {
       const uv = geo.attributes.uv;
       if (uv) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * ru, uv.getY(i) * rv);
       return geo;
     }
     // 三棱柱（做"斜顶"楼冠）
-    function wedgeGeo(w, h, d) {
+    async function wedgeGeo(w, h, d) {
       const s = new THREE.Shape();
       s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, 0);
       const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false });
@@ -37738,7 +37749,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
       return g;
     }
     // 裙楼（八边形平面 + 底商），颜色跟着这栋楼的配色走
-    function cbdPodium(x, z, w, d, idx, styleIdx) {
+    async function cbdPodium(x, z, w, d, idx, styleIdx) {
       const podW = w + 12, podD = d + 12, podH = 8.6;
       const podR = podW / 1.8478;
       const PAIR = NEON_PAIRS[styleIdx % NEON_PAIRS.length];
@@ -37748,27 +37759,27 @@ m4a.position.set(AX, BASE + 0.18, -141);
       const pod = new THREE.Mesh(tileUV(new THREE.CylinderGeometry(podR, podR * 1.02, podH, 8), 34, 2), podMat);
       pod.rotation.y = Math.PI / 8; pod.scale.z = podD / podW;
       pod.position.set(x, podH / 2, z); add(pod);
-      det(new THREE.CylinderGeometry(podR + 0.7, podR + 0.7, 0.5, 8), 0x4a4f56, x, podH + 0.25, z, 0, Math.PI / 8, 0);
-      det(new THREE.CylinderGeometry(podR + 1.0, podR + 1.2, 1.1, 8), wall, x, 0.55, z, 0, Math.PI / 8, 0);
-      for (const sz of [-1, 1]) {
+      await det(new THREE.CylinderGeometry(podR + 0.7, podR + 0.7, 0.5, 8), 0x4a4f56, x, podH + 0.25, z, 0, Math.PI / 8, 0);
+      await det(new THREE.CylinderGeometry(podR + 1.0, podR + 1.2, 1.1, 8), wall, x, 0.55, z, 0, Math.PI / 8, 0);
+      for (const sz of [-1, 1]) {await __cfYieldIfDue();
         const n = Math.max(4, Math.round(podW / 5.5));
-        for (let k = 0; k < n; k++) {
+        for (let k = 0; k < n; k++) {await __cfYieldIfDue();
           const px = x - podW / 2 + (k + 0.5) * podW / n;
-          det(BX(podW / n - 1.8, 3.4, 0.3), 0xd6e6f2, px, 2.5, z + sz * (podD / 2 + 0.2), 0, 0, 0, true);
-          det(BX(1.1, 6.4, 0.5), wall, px + podW / n / 2, 3.2, z + sz * (podD / 2 + 0.15));
-          det(BX(podW / n - 2.2, 1.5, 0.25), 0x8fb6d4, px, 6.5, z + sz * (podD / 2 + 0.2), 0, 0, 0, true);
+          await det(BX(podW / n - 1.8, 3.4, 0.3), 0xd6e6f2, px, 2.5, z + sz * (podD / 2 + 0.2), 0, 0, 0, true);
+          await det(BX(1.1, 6.4, 0.5), wall, px + podW / n / 2, 3.2, z + sz * (podD / 2 + 0.15));
+          await det(BX(podW / n - 2.2, 1.5, 0.25), 0x8fb6d4, px, 6.5, z + sz * (podD / 2 + 0.2), 0, 0, 0, true);
         }
-        det(BX(podW, 0.5, 2.0), wall, x, 5.7, z + sz * (podD / 2 + 1.0));
+        await det(BX(podW, 0.5, 2.0), wall, x, 5.7, z + sz * (podD / 2 + 1.0));
       }
-      for (const sx of [-1, 1]) {
+      for (const sx of [-1, 1]) {await __cfYieldIfDue();
         const n = Math.max(4, Math.round(podD / 5.5));
-        for (let k = 0; k < n; k++) {
+        for (let k = 0; k < n; k++) {await __cfYieldIfDue();
           const pz2 = z - podD / 2 + (k + 0.5) * podD / n;
-          det(BX(0.3, 3.4, podD / n - 1.8), 0xd6e6f2, x + sx * (podW / 2 + 0.2), 2.5, pz2, 0, 0, 0, true);
+          await det(BX(0.3, 3.4, podD / n - 1.8), 0xd6e6f2, x + sx * (podW / 2 + 0.2), 2.5, pz2, 0, 0, 0, true);
         }
       }
       if (towerPoolMat) {
-        for (const sz of [-1, 1]) {
+        for (const sz of [-1, 1]) {await __cfYieldIfDue();
           const pool = new THREE.Mesh(new THREE.CircleGeometry(podW * 0.42, 16), towerPoolMat);
           pool.rotation.x = -Math.PI / 2;
           pool.position.set(x, 0.14, z + sz * (podD * 0.5 + 7));
@@ -37779,7 +37790,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
       return podH;
     }
     // 一栋楼：7 种体形
-    function heroTower(x, z, w, d, h, idx) {
+    async function heroTower(x, z, w, d, h, idx) {
       const shape = idx % 7;
       const styleIdx = idx % NEON_PAIRS.length;
       const mat = (idx % 5 === 0) ? stoneMats[idx % stoneMats.length] : cbdMats[styleIdx];
@@ -37796,46 +37807,46 @@ m4a.position.set(AX, BASE + 0.18, -141);
           ? [[1.0, 0.42], [0.78, 0.26], [0.6, 0.2], [0.42, 0.12]]
           : [[1.0, 0.78], [0.74, 0.22]];
         let cy = y0;
-        for (let t = 0; t < tiers.length; t++) {
+        for (let t = 0; t < tiers.length; t++) {await __cfYieldIfDue();
           const [fw, fh] = tiers[t];
           const tw = w * fw, td = d * fw, th = h * fh;
           const g = tileUV(new THREE.BoxGeometry(tw, th, td), Math.max(1, Math.round(tw / 26)), Math.max(1, Math.round(th / 56)));
           const m = new THREE.Mesh(g, mat);
           m.position.set(x, cy + th / 2, z); add(m);
-          det(BX(tw + 1.8, 0.7, td + 1.8), lightC, x, cy + th, z);
-          det(BX(tw * 0.94, 0.3, td * 0.94), 0x6a6e73, x, cy + th + 0.5, z);              // 檐口线脚（同色系浅色）
-          for (const sz of [-1, 1]) for (const k of [-2, -1, 1, 2]) {
-            det(BX(0.8, th * 0.98, 1.0), accent, x + k * tw / 6, cy + th / 2, z + sz * (td / 2 + 0.35));
+          await det(BX(tw + 1.8, 0.7, td + 1.8), lightC, x, cy + th, z);
+          await det(BX(tw * 0.94, 0.3, td * 0.94), 0x6a6e73, x, cy + th + 0.5, z);              // 檐口线脚（同色系浅色）
+          for (const sz of [-1, 1]) for (const k of [-2, -1, 1, 2]) {await __cfYieldIfDue();
+            await det(BX(0.8, th * 0.98, 1.0), accent, x + k * tw / 6, cy + th / 2, z + sz * (td / 2 + 0.35));
           }
           cy += th;
         }
-        det(new THREE.CylinderGeometry(0.3, 1.0, 12, 6), 0xb9c0c8, x, cy + 6, z);
-        det(new THREE.SphereGeometry(0.5, 8, 6), 0xff2b2b, x, cy + 12.4, z, 0, 0, 0, true);
+        await det(new THREE.CylinderGeometry(0.3, 1.0, 12, 6), 0xb9c0c8, x, cy + 6, z);
+        await det(new THREE.SphereGeometry(0.5, 8, 6), 0xff2b2b, x, cy + 12.4, z, 0, 0, 0, true);
         yTop = cy + 12;
-        det(BX(w * 0.74 + 2.0, 0.26, d * 0.74 + 2.0), accent, x, y0 + h * 0.78 + 0.8, z, 0, 0, 0, true);
+        await det(BX(w * 0.74 + 2.0, 0.26, d * 0.74 + 2.0), accent, x, y0 + h * 0.78 + 0.8, z, 0, 0, 0, true);
       } else if (shape === 1) {
         // ---- 央视式弯折环楼：两条斜腿 + 顶部横桥 ----
         const legW = w * 0.40, legH = h * 0.90;
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const leg = new THREE.Mesh(tileUV(new THREE.BoxGeometry(legW, legH, d), Math.max(1, Math.round(legW / 26)), Math.max(1, Math.round(legH / 56))), mat);
           leg.position.set(x + s * w * 0.33, y0 + legH / 2, z);
           leg.rotation.z = -s * 0.085;
           add(leg);
-          det(BX(0.7, legH * 0.9, 0.9), accent, x + s * (w * 0.33 + legW / 2 + 0.2), y0 + legH / 2, z + d / 2 + 0.25);
+          await det(BX(0.7, legH * 0.9, 0.9), accent, x + s * (w * 0.33 + legW / 2 + 0.2), y0 + legH / 2, z + d / 2 + 0.25);
         }
         const bridgeH = h * 0.17, bridgeW = w * 0.86;
         const br = new THREE.Mesh(tileUV(new THREE.BoxGeometry(bridgeW, bridgeH, d), Math.max(1, Math.round(bridgeW / 26)), 3), mat);
         br.position.set(x, y0 + legH + bridgeH / 2, z); add(br);
-        det(BX(bridgeW + 1.6, 0.7, d + 1.6), lightC, x, y0 + legH + bridgeH, z);
-          det(BX(bridgeW * 0.94, 0.3, d * 0.94), 0x6a6e73, x, y0 + legH + bridgeH + 0.5, z);
-        det(BX(bridgeW, 0.22, 0.5), accent, x, y0 + legH + 0.35, z + d / 2 + 0.1, 0, 0, 0, true);
+        await det(BX(bridgeW + 1.6, 0.7, d + 1.6), lightC, x, y0 + legH + bridgeH, z);
+          await det(BX(bridgeW * 0.94, 0.3, d * 0.94), 0x6a6e73, x, y0 + legH + bridgeH + 0.5, z);
+        await det(BX(bridgeW, 0.22, 0.5), accent, x, y0 + legH + 0.35, z + d / 2 + 0.1, 0, 0, 0, true);
         yTop = y0 + legH + bridgeH;
-        det(new THREE.CylinderGeometry(0.2, 0.45, 6, 6), 0xb9c0c8, x, yTop + 2.6, z);
-        det(new THREE.SphereGeometry(0.45, 8, 6), 0xff2b2b, x, yTop + 5.6, z, 0, 0, 0, true);
+        await det(new THREE.CylinderGeometry(0.2, 0.45, 6, 6), 0xb9c0c8, x, yTop + 2.6, z);
+        await det(new THREE.SphereGeometry(0.45, 8, 6), 0xff2b2b, x, yTop + 5.6, z, 0, 0, 0, true);
       } else if (shape === 2) {
         // ---- 中国尊式：宽底 → 收腰 → 顶部分叉外扩 ----
         const r = Math.min(w, d) / 2, pts2 = [], N = 14;
-        for (let i = 0; i <= N; i++) {
+        for (let i = 0; i <= N; i++) {await __cfYieldIfDue();
           const t = i / N;
           let rr;
           if (t < 0.14) rr = 1.02 - t * 0.5;
@@ -37845,9 +37856,9 @@ m4a.position.set(AX, BASE + 0.18, -141);
         }
         const g = tileUV(new THREE.LatheGeometry(pts2, 20), Math.max(10, Math.round(6.28 * r / 26)), Math.max(3, Math.round(h / 56)));
         const m = new THREE.Mesh(g, mat); m.scale.z = d / w; m.position.set(x, y0, z); add(m);
-        det(new THREE.CylinderGeometry(r * 0.94, r * 0.94, 1.0, 20), 0x6a6e73, x, y0 + h, z);
-        det(new THREE.CylinderGeometry(0.6, 0.9, 10, 8), 0xb9c0c8, x, y0 + h + 5, z);
-        det(new THREE.SphereGeometry(0.42, 8, 6), 0xff2b2b, x, y0 + h + 10.4, z, 0, 0, 0, true);
+        await det(new THREE.CylinderGeometry(r * 0.94, r * 0.94, 1.0, 20), 0x6a6e73, x, y0 + h, z);
+        await det(new THREE.CylinderGeometry(0.6, 0.9, 10, 8), 0xb9c0c8, x, y0 + h + 5, z);
+        await det(new THREE.SphereGeometry(0.42, 8, 6), 0xff2b2b, x, y0 + h + 10.4, z, 0, 0, 0, true);
         yTop = y0 + h + 10;
       } else if (shape === 4) {
         // ---- 斜顶楼：平顶切一刀 ----
@@ -37856,30 +37867,30 @@ m4a.position.set(AX, BASE + 0.18, -141);
         const m = new THREE.Mesh(g, mat); m.position.set(x, y0 + bodyH / 2, z); add(m);
         const wg = new THREE.Mesh(wedgeGeo(w, h * 0.15, d), new THREE.MeshLambertMaterial({ color: 0x2f3439 }));
         wg.position.set(x, y0 + bodyH, z); add(wg);
-        det(BX(w + 1.4, 0.6, d + 1.4), lightC, x, y0 + bodyH, z);
-        det(BX(0.5, h * 0.15, 0.5), neon, x, y0 + bodyH + h * 0.075, z - d / 2 - 0.2, 0, 0, 0, true);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-          det(BX(1.3, bodyH, 1.3), accent, x + sx * (w / 2 - 0.2), y0 + bodyH / 2, z + sz * (d / 2 - 0.2));
+        await det(BX(w + 1.4, 0.6, d + 1.4), lightC, x, y0 + bodyH, z);
+        await det(BX(0.5, h * 0.15, 0.5), neon, x, y0 + bodyH + h * 0.075, z - d / 2 - 0.2, 0, 0, 0, true);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
+          await det(BX(1.3, bodyH, 1.3), accent, x + sx * (w / 2 - 0.2), y0 + bodyH / 2, z + sz * (d / 2 - 0.2));
         }
         yTop = y0 + bodyH + h * 0.15;
-        det(new THREE.SphereGeometry(0.45, 8, 6), 0xff2b2b, x, yTop + 2.4, z, 0, 0, 0, true);
+        await det(new THREE.SphereGeometry(0.45, 8, 6), 0xff2b2b, x, yTop + 2.4, z, 0, 0, 0, true);
       } else if (shape === 5) {
         // ---- 双塔 + 空中连桥 ----
         const w2 = w * 0.42, d2 = d * 0.6, h2 = h * 0.95;
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const g = tileUV(new THREE.BoxGeometry(w2, h2, d2), Math.max(1, Math.round(w2 / 26)), Math.max(1, Math.round(h2 / 56)));
           const m = new THREE.Mesh(g, mat);
           m.position.set(x + s * (w * 0.29), y0 + h2 / 2, z); add(m);
-          det(BX(w2 + 1.2, 0.6, d2 + 1.2), lightC, x + s * (w * 0.29), y0 + h2, z);
-          det(BX(w2 * 0.92, 0.28, d2 * 0.92), 0x6a6e73, x + s * (w * 0.29), y0 + h2 + 0.45, z);
-          det(BX(w2 + 0.6, 0.22, 0.4), accent, x + s * (w * 0.29), y0 + h2 + 0.4, z + d2 / 2 + 0.1, 0, 0, 0, true);
-          det(new THREE.CylinderGeometry(0.18, 0.5, 9, 6), 0xb9c0c8, x + s * (w * 0.29), y0 + h2 + 4.5, z);
-          det(new THREE.SphereGeometry(0.4, 8, 6), 0xff2b2b, x + s * (w * 0.29), y0 + h2 + 9.2, z, 0, 0, 0, true);
+          await det(BX(w2 + 1.2, 0.6, d2 + 1.2), lightC, x + s * (w * 0.29), y0 + h2, z);
+          await det(BX(w2 * 0.92, 0.28, d2 * 0.92), 0x6a6e73, x + s * (w * 0.29), y0 + h2 + 0.45, z);
+          await det(BX(w2 + 0.6, 0.22, 0.4), accent, x + s * (w * 0.29), y0 + h2 + 0.4, z + d2 / 2 + 0.1, 0, 0, 0, true);
+          await det(new THREE.CylinderGeometry(0.18, 0.5, 9, 6), 0xb9c0c8, x + s * (w * 0.29), y0 + h2 + 4.5, z);
+          await det(new THREE.SphereGeometry(0.4, 8, 6), 0xff2b2b, x + s * (w * 0.29), y0 + h2 + 9.2, z, 0, 0, 0, true);
         }
-        for (const [fy, fh] of [[0.56, 4.4], [0.74, 3.2]]) {
-          det(BX(w * 0.52, fh, d2 * 0.62), accent, x, y0 + h2 * fy, z);
-          det(BX(w * 0.52 + 0.6, 0.3, d2 * 0.62 + 0.6), neon, x, y0 + h2 * fy - fh / 2, z, 0, 0, 0, true);
-          for (let k = -3; k <= 3; k++) det(BX(1.5, fh * 0.55, 0.25), 0x9fd8ff, x + k * w * 0.065, y0 + h2 * fy, z + d2 * 0.31, 0, 0, 0, true);
+        for (const [fy, fh] of [[0.56, 4.4], [0.74, 3.2]]) {await __cfYieldIfDue();
+          await det(BX(w * 0.52, fh, d2 * 0.62), accent, x, y0 + h2 * fy, z);
+          await det(BX(w * 0.52 + 0.6, 0.3, d2 * 0.62 + 0.6), neon, x, y0 + h2 * fy - fh / 2, z, 0, 0, 0, true);
+          for (let k = -3; k <= 3; k++) await det(BX(1.5, fh * 0.55, 0.25), 0x9fd8ff, x + k * w * 0.065, y0 + h2 * fy, z + d2 * 0.31, 0, 0, 0, true);
         }
         yTop = y0 + h2 + 9;
       } else {
@@ -37890,22 +37901,22 @@ m4a.position.set(AX, BASE + 0.18, -141);
         const cap = new THREE.Mesh(tileUV(new THREE.CylinderGeometry(r * 0.6, r * 0.86, 7, 12), 10, 2), mat);
         cap.scale.z = d / w; cap.position.set(x, y0 + h + 3.5, z); add(cap);
         const ring = det(new THREE.TorusGeometry(r * 0.62, 0.18, 6, 20), neon, x, y0 + h + 7.1, z, -Math.PI / 2, 0, 0, true); ring.scale.z = d / w;
-        det(new THREE.CylinderGeometry(0.3, 0.8, 11, 8), 0xb9c0c8, x, y0 + h + 12, z);
-        det(new THREE.SphereGeometry(0.45, 8, 6), 0xff2b2b, x, y0 + h + 17.6, z, 0, 0, 0, true);
-        for (let k = 0; k < 6; k++) {
+        await det(new THREE.CylinderGeometry(0.3, 0.8, 11, 8), 0xb9c0c8, x, y0 + h + 12, z);
+        await det(new THREE.SphereGeometry(0.45, 8, 6), 0xff2b2b, x, y0 + h + 17.6, z, 0, 0, 0, true);
+        for (let k = 0; k < 6; k++) {await __cfYieldIfDue();
           const a = k * 1.047;
-          det(BX(0.6, h * 0.9, 0.6), accent, x + Math.cos(a) * r * 0.93, y0 + h * 0.48, z + Math.sin(a) * r * 0.93);
+          await det(BX(0.6, h * 0.9, 0.6), accent, x + Math.cos(a) * r * 0.93, y0 + h * 0.48, z + Math.sin(a) * r * 0.93);
         }
         yTop = y0 + h + 7;
       }
       // 竖向招牌
-      for (let k = 0; k < 2 + (idx % 2); k++) {
+      for (let k = 0; k < 2 + (idx % 2); k++) {await __cfYieldIfDue();
         const sy = podH + 8 + k * (h * 0.2) + (idx % 3);
-        adPanel(2.6, 6.5 + ((idx + k) % 5), signMats[(idx * 3 + k) % signMats.length], x - w / 3 + k * (w * 0.33), sy, z + d / 2 + 0.5, 0);
+        await adPanel(2.6, 6.5 + ((idx + k) % 5), signMats[(idx * 3 + k) % signMats.length], x - w / 3 + k * (w * 0.33), sy, z + d / 2 + 0.5, 0);
       }
       if (idx % 3 !== 2) {
         const bw = Math.min(w + 4, 24), bh = 7 + (idx % 3) * 2;
-        adPanel(bw, bh, bbMats[idx % bbMats.length], x, podH + bh / 2 + 0.8, z + (d + 12) / 2 + 0.5, 0);
+        await adPanel(bw, bh, bbMats[idx % bbMats.length], x, podH + bh / 2 + 0.8, z + (d + 12) / 2 + 0.5, 0);
       }
       LH_BLD.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, minY: 0, top: yTop });
       LH_BLD.push({ minX: x - (w + 12) / 2, maxX: x + (w + 12) / 2, minZ: z - (d + 12) / 2, maxZ: z + (d + 12) / 2, minY: 0, top: yTop });
@@ -37914,8 +37925,8 @@ m4a.position.set(AX, BASE + 0.18, -141);
     const neonC = [0xff3fa4, 0x3ff0ff, 0x8a2fff, 0xffd24a, 0x44ff9a];
     const used = [];
     let bi = 0;
-    for (let z = DZ0 + 34; z < DZ1 - 24; z += 56) {
-      for (let x = DX0 + 30; x < DX1 - 28; x += 56) {
+    for (let z = DZ0 + 34; z < DZ1 - 24; z += 56) {await __cfYieldIfDue();
+      for (let x = DX0 + 30; x < DX1 - 28; x += 56) {await __cfYieldIfDue();
         if (Math.random() < 0.10) continue;
         const w = 28 + Math.random() * 12, d = 28 + Math.random() * 10;
         // 【必须】先按"楼的实际半宽 + 12m 退界"判是否压到路：
@@ -37928,38 +37939,38 @@ m4a.position.set(AX, BASE + 0.18, -141);
         if (used.some((u) => Math.abs(x - u.x) < (w + u.w) / 2 + 4 && Math.abs(z - u.z) < (d + u.d) / 2 + 4)) continue;
         used.push({ x, z, w, d });
         const h = 40 + Math.random() * 150 + (Math.random() < 0.14 ? 80 : 0);
-        heroTower(x, z, w, d, h, bi);
+        await heroTower(x, z, w, d, h, bi);
         bi++;
       }
     }
 
     // ---- 地标：电视塔（新宿/东京那种细高塔） + 塔前广场 ----
-    (function tvTower() {
+    await (async function tvTower() {
       const cx = 1240, cz = 300;
-      pbox(96, 0.14, 96, 'concrete', cx, 0.11, cz, 6);
-      det(new THREE.CylinderGeometry(14, 16, 0.9, 20), 0xb9bcc0, cx, 0.5, cz);   // 台座
-      det(new THREE.CylinderGeometry(3.2, 7.5, 96, 16), 0xdfe3e8, cx, 48, cz);   // 塔身
+      await pbox(96, 0.14, 96, 'concrete', cx, 0.11, cz, 6);
+      await det(new THREE.CylinderGeometry(14, 16, 0.9, 20), 0xb9bcc0, cx, 0.5, cz);   // 台座
+      await det(new THREE.CylinderGeometry(3.2, 7.5, 96, 16), 0xdfe3e8, cx, 48, cz);   // 塔身
       // 塔身竖向装饰肋
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 8; i++) {await __cfYieldIfDue();
         const a = i * Math.PI / 4;
-        det(BX(0.7, 92, 0.7), 0xaeb4bb, cx + Math.cos(a) * 5.4, 48, cz + Math.sin(a) * 5.4, 0, 0, 0);
+        await det(BX(0.7, 92, 0.7), 0xaeb4bb, cx + Math.cos(a) * 5.4, 48, cz + Math.sin(a) * 5.4, 0, 0, 0);
       }
-      for (const y of [26, 52, 74]) {                                            // 三层观景环廊
-        det(new THREE.CylinderGeometry(7.6, 8.2, 0.9, 20), 0x8f979f, cx, y - 1.0, cz);
-        det(new THREE.CylinderGeometry(9.5, 9.5, 1.4, 20), 0x9aa2ab, cx, y, cz);
-        det(new THREE.CylinderGeometry(9.9, 9.9, 0.3, 20), 0x3ff0ff, cx, y + 0.85, cz, 0, 0, 0, true);
+      for (const y of [26, 52, 74]) {await __cfYieldIfDue();                                            // 三层观景环廊
+        await det(new THREE.CylinderGeometry(7.6, 8.2, 0.9, 20), 0x8f979f, cx, y - 1.0, cz);
+        await det(new THREE.CylinderGeometry(9.5, 9.5, 1.4, 20), 0x9aa2ab, cx, y, cz);
+        await det(new THREE.CylinderGeometry(9.9, 9.9, 0.3, 20), 0x3ff0ff, cx, y + 0.85, cz, 0, 0, 0, true);
       }
-      det(new THREE.SphereGeometry(9.2, 16, 12), 0x6d7f92, cx, 86, cz);          // 顶部观景球
-      det(new THREE.CylinderGeometry(4.2, 4.2, 1.0, 16), 0x3ff0ff, cx, 78.5, cz, 0, 0, 0, true);
-      det(new THREE.CylinderGeometry(0.6, 1.6, 30, 8), 0xb9c0c8, cx, 105, cz);   // 天线
-      det(new THREE.SphereGeometry(1.0, 8, 6), 0xff2b2b, cx, 121, cz, 0, 0, 0, true);
+      await det(new THREE.SphereGeometry(9.2, 16, 12), 0x6d7f92, cx, 86, cz);          // 顶部观景球
+      await det(new THREE.CylinderGeometry(4.2, 4.2, 1.0, 16), 0x3ff0ff, cx, 78.5, cz, 0, 0, 0, true);
+      await det(new THREE.CylinderGeometry(0.6, 1.6, 30, 8), 0xb9c0c8, cx, 105, cz);   // 天线
+      await det(new THREE.SphereGeometry(1.0, 8, 6), 0xff2b2b, cx, 121, cz, 0, 0, 0, true);
       LH_BLD.push({ minX: cx - 8, maxX: cx + 8, minZ: cz - 8, maxZ: cz + 8, minY: 0, top: 96 });
       // 广场上的花坛与座椅
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 8; i++) {await __cfYieldIfDue();
         const a = i * Math.PI / 4 + 0.3;
         const fx = cx + Math.cos(a) * 30, fz = cz + Math.sin(a) * 30;
-        det(new THREE.CylinderGeometry(3.0, 3.2, 0.8, 8), 0xb0aa9a, fx, 0.45, fz);
-        det(new THREE.SphereGeometry(2.1, 9, 7), 0x466b34, fx, 2.1, fz);
+        await det(new THREE.CylinderGeometry(3.0, 3.2, 0.8, 8), 0xb0aa9a, fx, 0.45, fz);
+        await det(new THREE.SphereGeometry(2.1, 9, 7), 0x466b34, fx, 2.1, fz);
       }
     })();
   })();
@@ -37968,7 +37979,7 @@ m4a.position.set(AX, BASE + 0.18, -141);
   // 【fix242】把 __bindTap / 捕获拦截 / 建筑图鉴移到全局（原来误插在 openRetPanel 里，只有面板打开才执行）
 // 【fix240】手机端点不动的通用解决：不依赖 click（游戏全局 touchstart 会 preventDefault 把 click 吃掉），
 // 直接监听 touchstart / mousedown，自己 stopPropagation + preventDefault 后执行回调。
-function __bindTap(el, fn) {
+async function __bindTap(el, fn) {
   if (!el) return;
   el.__tapFn = fn;
   el.style.touchAction = "manipulation";
@@ -38000,48 +38011,48 @@ window.__bindTap = __bindTap;
 // 【fix237】民居百科：走近显示「查看」按钮 + 百科面板（房屋本体在 buildSuzhouGarden 里建）
 
 
-(function buildSuzhouGarden() {
+await (async function buildSuzhouGarden() {
     const GX0 = 1700, GX1 = 2040, GZ0 = 10, GZ1 = 292;
     const WHITE = 0xefeade, TILE = 0x474b51, WOOD = 0x7c4a2c, STONE = 0x9aa0a4, PAVE = 0xc3bdaf;
     const WALL_H = 3.4;
-    function wallSeg(x, z, w, d) {
-      det(BX(w, WALL_H, d), WHITE, x, WALL_H / 2, z);
-      det(BX(w + 0.5, 0.36, d + 0.5), TILE, x, WALL_H + 0.18, z);        // 压顶瓦
+    async function wallSeg(x, z, w, d) {
+      await det(BX(w, WALL_H, d), WHITE, x, WALL_H / 2, z);
+      await det(BX(w + 0.5, 0.36, d + 0.5), TILE, x, WALL_H + 0.18, z);        // 压顶瓦
       LH_BLD.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, minY: 0, top: WALL_H + 0.36 });
     }
     // 园内地面：先铺一层"苔绿 + 石屑"的园地，不然会直接看到城区的灰色沥青
     // fix112：换成草地贴图（参考图那种一块深一块浅的草坪），不再是单色平面
-    pbox(GX1 - GX0 - 1.4, 0.08, GZ1 - GZ0 - 1.4, 'grass', (GX0 + GX1) / 2, 0.04, (GZ0 + GZ1) / 2, 13);
+    await pbox(GX1 - GX0 - 1.4, 0.08, GZ1 - GZ0 - 1.4, 'grass', (GX0 + GX1) / 2, 0.04, (GZ0 + GZ1) / 2, 13);
     // 北墙中间留 8m 给月洞门（圆环外径 6.8m，正好盖住洞口）；其余三面整面
-    wallSeg((GX0 + 1866) / 2, GZ0, 1866 - GX0, 0.7);
-    wallSeg((1874 + GX1) / 2, GZ0, GX1 - 1874, 0.7);
-    wallSeg((GX0 + GX1) / 2, GZ1, GX1 - GX0, 0.7);
-    wallSeg(GX0, (GZ0 + GZ1) / 2, 0.7, GZ1 - GZ0);
-    wallSeg(GX1, (GZ0 + GZ1) / 2, 0.7, GZ1 - GZ0);
+    await wallSeg((GX0 + 1866) / 2, GZ0, 1866 - GX0, 0.7);
+    await wallSeg((1874 + GX1) / 2, GZ0, GX1 - 1874, 0.7);
+    await wallSeg((GX0 + GX1) / 2, GZ1, GX1 - GX0, 0.7);
+    await wallSeg(GX0, (GZ0 + GZ1) / 2, 0.7, GZ1 - GZ0);
+    await wallSeg(GX1, (GZ0 + GZ1) / 2, 0.7, GZ1 - GZ0);
     // 月洞门：白色圆环 + 石门槛
     const ringM = new THREE.MeshLambertMaterial({ color: WHITE });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.6, 8, 26), ringM);
     ring.position.set(1870, 3.4, GZ0); add(ring);
-    det(BX(7.4, 0.22, 3.0), STONE, 1870, 0.11, GZ0);
+    await det(BX(7.4, 0.22, 3.0), STONE, 1870, 0.11, GZ0);
     // 花窗（南墙 4 个：白框 + 深色窗芯 + 十字棂条）
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 4; i++) {await __cfYieldIfDue();
       const wx = GX0 + 60 + i * 70;
-      det(BX(3.2, 3.2, 0.35), 0xf7f3e8, wx, 2.0, GZ1 - 0.45);
-      det(BX(2.4, 2.4, 0.3), 0x2b3138, wx, 2.0, GZ1 - 0.62);
-      det(BX(0.24, 2.2, 0.2), 0xf7f3e8, wx, 2.0, GZ1 - 0.7);
-      det(BX(2.2, 0.24, 0.2), 0xf7f3e8, wx, 2.0, GZ1 - 0.7);
+      await det(BX(3.2, 3.2, 0.35), 0xf7f3e8, wx, 2.0, GZ1 - 0.45);
+      await det(BX(2.4, 2.4, 0.3), 0x2b3138, wx, 2.0, GZ1 - 0.62);
+      await det(BX(0.24, 2.2, 0.2), 0xf7f3e8, wx, 2.0, GZ1 - 0.7);
+      await det(BX(2.2, 0.24, 0.2), 0xf7f3e8, wx, 2.0, GZ1 - 0.7);
     }
     // 园前小广场（月洞门外）：铺石板 + 两排树，接住从城里走过来的路，
     // 否则门口是一片沙滩，很出戏
-    pbox(120, 0.07, 58, 'stone', 1870, 0.03, -19, 2.5);
-    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
+    await pbox(120, 0.07, 58, 'stone', 1870, 0.03, -19, 2.5);
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {await __cfYieldIfDue();
       const tx = 1870 + s * 26, tz = -44 + k * 15;
-      lushTree(tx, tz, 0.95);
+      await lushTree(tx, tz, 0.95);
     }
     // 水池：不规则多边形（Shape → 平放），水面 + 一圈石岸
     const PC = { x: 1878, z: 178 }, PRX = 42, PRZ = 34;
     const pts = [];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 30; i++) {await __cfYieldIfDue();
       const a = i / 30 * Math.PI * 2;
       const k = 1 + Math.sin(a * 3 + 0.7) * 0.12 + Math.cos(a * 2 - 0.4) * 0.08;
       pts.push(new THREE.Vector2(Math.cos(a) * PRX * k, Math.sin(a) * PRZ * k));
@@ -38062,28 +38073,28 @@ window.__bindTap = __bindTap;
     const rim = new THREE.Mesh(rimGeo, new THREE.MeshLambertMaterial({ color: 0x8e8a7d }));
     rim.position.set(PC.x, 0.40, PC.z); add(rim);   // 挤出方向是 -Y，所以基准放在 0.40（顶面 = 石岸面）
     // 荷叶 + 荷花
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 46; i++) {await __cfYieldIfDue();
       const rr = Math.sqrt(Math.random()) * 0.84, aa = Math.random() * Math.PI * 2;
       const lx = PC.x + Math.cos(aa) * PRX * rr, lz = PC.z + Math.sin(aa) * PRZ * rr;
-      det(new THREE.CircleGeometry(0.7 + Math.random() * 0.8, 7), 0x3f7a44, lx, 0.13, lz, -Math.PI / 2);
-      if (i % 4 === 0) det(new THREE.SphereGeometry(0.34, 7, 6), 0xf2a6c8, lx, 0.36, lz);
+      await det(new THREE.CircleGeometry(0.7 + Math.random() * 0.8, 7), 0x3f7a44, lx, 0.13, lz, -Math.PI / 2);
+      if (i % 4 === 0) await det(new THREE.SphereGeometry(0.34, 7, 6), 0xf2a6c8, lx, 0.36, lz);
     }
     // 曲桥（三段折线）+ 栏杆
     const bridge = [[1852, 158, 4, 18, 0], [1863, 166, 22, 4, 0], [1876, 182, 4, 22, 0]];
-    for (const [bx, bz, bw, bd] of bridge) {
-      det(BX(bw, 0.34, bd), 0xb9b4a6, bx, 0.36, bz);
-      for (const s of [-1, 1]) {
+    for (const [bx, bz, bw, bd] of bridge) {await __cfYieldIfDue();
+      await det(BX(bw, 0.34, bd), 0xb9b4a6, bx, 0.36, bz);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
         const lx = bw > bd ? bx : bx + s * (bw / 2 - 0.2);
         const lz = bw > bd ? bz + s * (bd / 2 - 0.2) : bz;
-        det(BX(bw > bd ? bw : 0.16, 0.9, bw > bd ? 0.16 : bd), WOOD, lx, 0.95, lz);
+        await det(BX(bw > bd ? bw : 0.16, 0.9, bw > bd ? 0.16 : bd), WOOD, lx, 0.95, lz);
       }
     }
     // ===== 【fix113】古建重做：正经的中式屋顶 / 木格窗 / 斗拱 / 楼阁 =====
     // 用户：「新城区的古建筑做得不是很好，重做一下」。原来屋顶是个四棱锥（太矮、没出檐、没翘角），
     // 现在统一走 cnRoof()：出檐薄板 + 椽底 + 四坡屋面 + 正脊 + 四角起翘。
     const roofMat = new THREE.MeshLambertMaterial({ color: TILE, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });   // 【fix131】共面闪烁
-    function cnRoof(cx, cz, w, d, y0, rh) {
-      det(BX(w + 3.6, 0.42, d + 3.6), 0x3a3f45, cx, y0 + 0.21, cz);                 // 檐口
+    async function cnRoof(cx, cz, w, d, y0, rh) {
+      await det(BX(w + 3.6, 0.42, d + 3.6), 0x3a3f45, cx, y0 + 0.21, cz);                 // 檐口
       const under = new THREE.Mesh(BX(w + 3.0, 0.26, d + 3.0), new THREE.MeshLambertMaterial({ color: 0x6a5140 }));
       under.position.set(cx, y0 - 0.14, cz); add(under);                             // 椽底
       const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.72, 1, 4, 1), roofMat);
@@ -38092,219 +38103,219 @@ window.__bindTap = __bindTap;
       roof.position.set(cx, y0 + 0.46 + rh / 2, cz);   // 【fix131】+0.04：原来和檐口顶面严格共面，远处一直闪烁
       add(roof);
       const along = w >= d;
-      det(BX(along ? w * 0.5 : 0.5, 0.5, along ? 0.5 : d * 0.5), 0x2b3036, cx, y0 + 0.44 + rh + 0.12, cz);   // 正脊
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      await det(BX(along ? w * 0.5 : 0.5, 0.5, along ? 0.5 : d * 0.5), 0x2b3036, cx, y0 + 0.44 + rh + 0.12, cz);   // 正脊
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
         // 四角起翘：沿 45° 斜出的小翘角
-        det(BX(3.4, 0.24, 0.55), 0x2f343a, cx + sx * (w / 2 + 0.9), y0 + 0.66, cz + sz * (d / 2 + 0.9), 0, sx * sz * Math.PI / 4, sz * 0.30);
+        await det(BX(3.4, 0.24, 0.55), 0x2f343a, cx + sx * (w / 2 + 0.9), y0 + 0.66, cz + sz * (d / 2 + 0.9), 0, sx * sz * Math.PI / 4, sz * 0.30);
       }
       return y0 + 0.42 + rh;
     }
     // 木格窗：深色窗芯 + 竖棂 3 根 + 横棂 2 根 + 木框
-    function latticeWin(x, y, z, w, h, faceZ) {
-      det(BX(w, h, 0.22), 0x2b3138, x, y, z + faceZ * 0.02);                       // 窗芯
-      det(BX(w + 0.5, 0.18, 0.26), 0x7a4a2a, x, y + h / 2, z + faceZ * 0.08);       // 上框
-      det(BX(w + 0.5, 0.18, 0.26), 0x7a4a2a, x, y - h / 2, z + faceZ * 0.08);       // 下框
-      for (let k = -1; k <= 1; k++) det(BX(0.14, h, 0.24), 0xc9a06a, x + k * w / 3.2, y, z + faceZ * 0.10);
-      for (let k = -1; k <= 1; k += 2) det(BX(w, 0.12, 0.24), 0xc9a06a, x, y + k * h / 4, z + faceZ * 0.10);
+    async function latticeWin(x, y, z, w, h, faceZ) {
+      await det(BX(w, h, 0.22), 0x2b3138, x, y, z + faceZ * 0.02);                       // 窗芯
+      await det(BX(w + 0.5, 0.18, 0.26), 0x7a4a2a, x, y + h / 2, z + faceZ * 0.08);       // 上框
+      await det(BX(w + 0.5, 0.18, 0.26), 0x7a4a2a, x, y - h / 2, z + faceZ * 0.08);       // 下框
+      for (let k = -1; k <= 1; k++) await det(BX(0.14, h, 0.24), 0xc9a06a, x + k * w / 3.2, y, z + faceZ * 0.10);
+      for (let k = -1; k <= 1; k += 2) await det(BX(w, 0.12, 0.24), 0xc9a06a, x, y + k * h / 4, z + faceZ * 0.10);
     }
     // 两字匾额（黑底 + 金边 + 两枚"字"）
-    function plaque(x, y, z, w, h) {
-      det(BX(w, h, 0.26), 0x1e1a14, x, y, z);
-      det(BX(w + 0.4, 0.16, 0.3), 0xc8a24a, x, y + h / 2, z);
-      det(BX(w + 0.4, 0.16, 0.3), 0xc8a24a, x, y - h / 2, z);
-      for (const s of [-1, 1]) det(BX(w * 0.22, h * 0.5, 0.3), 0xd8b45c, x + s * w * 0.2, y, z + 0.03);
+    async function plaque(x, y, z, w, h) {
+      await det(BX(w, h, 0.26), 0x1e1a14, x, y, z);
+      await det(BX(w + 0.4, 0.16, 0.3), 0xc8a24a, x, y + h / 2, z);
+      await det(BX(w + 0.4, 0.16, 0.3), 0xc8a24a, x, y - h / 2, z);
+      for (const s of [-1, 1]) await det(BX(w * 0.22, h * 0.5, 0.3), 0xd8b45c, x + s * w * 0.2, y, z + 0.03);
     }
     // 水榭（平台 + 四柱 + 美人靠 + 歇山顶）
-    (function waterside() {
+    await (async function waterside() {
       const px = 1832, pz = 139;
-      det(BX(15, 0.6, 11), 0xb9b4a6, px, 0.3, pz);
-      det(BX(16, 0.2, 12), 0xa8a294, px, 0.62, pz);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        det(new THREE.CylinderGeometry(0.28, 0.3, 3.6, 8), WOOD, px + sx * 6.2, 2.5, pz + sz * 4.2);
+      await det(BX(15, 0.6, 11), 0xb9b4a6, px, 0.3, pz);
+      await det(BX(16, 0.2, 12), 0xa8a294, px, 0.62, pz);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.28, 0.3, 3.6, 8), WOOD, px + sx * 6.2, 2.5, pz + sz * 4.2);
       }
-      det(BX(14.4, 0.55, 10.4), 0x5a3b26, px, 4.4, pz);                            // 檐枋
-      for (let k = -2; k <= 2; k++) {                                              // 斗拱（小方块 + 挑出）
-        det(BX(0.5, 0.5, 0.5), 0x8a5a34, px + k * 3.0, 4.85, pz + 4.6);
-        det(BX(0.35, 0.35, 1.4), 0x8a5a34, px + k * 3.0, 4.85, pz + 5.2);
-        det(BX(0.5, 0.5, 0.5), 0x8a5a34, px + k * 3.0, 4.85, pz - 4.6);
-        det(BX(0.35, 0.35, 1.4), 0x8a5a34, px + k * 3.0, 4.85, pz - 5.2);
+      await det(BX(14.4, 0.55, 10.4), 0x5a3b26, px, 4.4, pz);                            // 檐枋
+      for (let k = -2; k <= 2; k++) {await __cfYieldIfDue();                                              // 斗拱（小方块 + 挑出）
+        await det(BX(0.5, 0.5, 0.5), 0x8a5a34, px + k * 3.0, 4.85, pz + 4.6);
+        await det(BX(0.35, 0.35, 1.4), 0x8a5a34, px + k * 3.0, 4.85, pz + 5.2);
+        await det(BX(0.5, 0.5, 0.5), 0x8a5a34, px + k * 3.0, 4.85, pz - 4.6);
+        await det(BX(0.35, 0.35, 1.4), 0x8a5a34, px + k * 3.0, 4.85, pz - 5.2);
       }
-      cnRoof(px, pz, 14.4, 10.4, 5.15, 3.1);
-      det(new THREE.SphereGeometry(0.42, 10, 8), 0xc8a24a, px, 9.4, pz, 0, 0, 0, true);   // 宝顶
+      await cnRoof(px, pz, 14.4, 10.4, 5.15, 3.1);
+      await det(new THREE.SphereGeometry(0.42, 10, 8), 0xc8a24a, px, 9.4, pz, 0, 0, 0, true);   // 宝顶
       // 美人靠（靠椅栏杆）：横杆 + 细竖条
-      for (const sz of [-1, 1]) {
-        det(BX(12.6, 0.16, 0.16), WOOD, px, 1.55, pz + sz * 4.3);
-        det(BX(12.6, 0.14, 0.14), WOOD, px, 2.35, pz + sz * 4.3);
-        for (let k = -6; k <= 6; k++) det(BX(0.12, 0.8, 0.12), WOOD, px + k * 1.0, 1.95, pz + sz * 4.3);
+      for (const sz of [-1, 1]) {await __cfYieldIfDue();
+        await det(BX(12.6, 0.16, 0.16), WOOD, px, 1.55, pz + sz * 4.3);
+        await det(BX(12.6, 0.14, 0.14), WOOD, px, 2.35, pz + sz * 4.3);
+        for (let k = -6; k <= 6; k++) await det(BX(0.12, 0.8, 0.12), WOOD, px + k * 1.0, 1.95, pz + sz * 4.3);
       }
       LH_BLD.push({ minX: px - 7.5, maxX: px + 7.5, minZ: pz - 5.5, maxZ: pz + 5.5, minY: 0, top: 4.6 });
     })();
     // 主厅（三开间厅堂：台基 + 前廊红柱 + 白墙木格窗 + 斗拱 + 歇山顶 + 匾额）
-    (function mainHall() {
+    await (async function mainHall() {
       const px = 1962, pz = 248, HW = 26, HD = 15, WALL_H = 7.0;
-      det(BX(HW + 6, 0.9, HD + 6), 0xb9b4a6, px, 0.45, pz);                        // 台基
-      det(BX(HW + 6.6, 0.28, HD + 6.6), 0xa8a294, px, 1.04, pz);
-      for (let k = 0; k < 4; k++) {                                                // 正面台阶
-        det(BX(9.0, 0.24, 1.3), STONE, px, 0.14 + k * 0.23, pz - HD / 2 - 4.2 - (3 - k) * 1.2);
+      await det(BX(HW + 6, 0.9, HD + 6), 0xb9b4a6, px, 0.45, pz);                        // 台基
+      await det(BX(HW + 6.6, 0.28, HD + 6.6), 0xa8a294, px, 1.04, pz);
+      for (let k = 0; k < 4; k++) {await __cfYieldIfDue();                                                // 正面台阶
+        await det(BX(9.0, 0.24, 1.3), STONE, px, 0.14 + k * 0.23, pz - HD / 2 - 4.2 - (3 - k) * 1.2);
       }
-      det(BX(HW, WALL_H, HD), WHITE, px, 1.18 + WALL_H / 2, pz);                    // 墙身
-      det(BX(HW + 0.36, 2.0, HD + 0.36), 0x8a5a34, px, 1.18 + 1.0, pz);             // 木裙板
-      det(BX(HW + 0.5, 0.35, HD + 0.5), 0x6a5140, px, 1.18 + WALL_H, pz);           // 檐枋
+      await det(BX(HW, WALL_H, HD), WHITE, px, 1.18 + WALL_H / 2, pz);                    // 墙身
+      await det(BX(HW + 0.36, 2.0, HD + 0.36), 0x8a5a34, px, 1.18 + 1.0, pz);             // 木裙板
+      await det(BX(HW + 0.5, 0.35, HD + 0.5), 0x6a5140, px, 1.18 + WALL_H, pz);           // 檐枋
       // 正面木格窗（左右各 3 扇）+ 中间大门
-      for (const k of [-3, -2, -1, 1, 2, 3]) {
-        latticeWin(px + k * 3.6, 1.18 + 4.3, pz - HD / 2 - 0.16, 2.8, 3.4, -1);
+      for (const k of [-3, -2, -1, 1, 2, 3]) {await __cfYieldIfDue();
+        await latticeWin(px + k * 3.6, 1.18 + 4.3, pz - HD / 2 - 0.16, 2.8, 3.4, -1);
       }
-      det(BX(4.4, 5.4, 0.3), 0x6a4030, px, 1.18 + 2.7, pz - HD / 2 - 0.2);          // 大门
-      det(BX(4.9, 0.3, 0.4), 0x8a5a34, px, 1.18 + 5.5, pz - HD / 2 - 0.2);
-      plaque(px, 1.18 + 6.6, pz - HD / 2 - 0.3, 5.0, 1.3);
+      await det(BX(4.4, 5.4, 0.3), 0x6a4030, px, 1.18 + 2.7, pz - HD / 2 - 0.2);          // 大门
+      await det(BX(4.9, 0.3, 0.4), 0x8a5a34, px, 1.18 + 5.5, pz - HD / 2 - 0.2);
+      await plaque(px, 1.18 + 6.6, pz - HD / 2 - 0.3, 5.0, 1.3);
       // 前廊：一排红柱 + 挂落
-      for (let k = -3; k <= 3; k++) {
-        det(new THREE.CylinderGeometry(0.34, 0.36, 4.6, 10), 0x9a3b2c, px + k * 4.3, 1.18 + 2.3, pz - HD / 2 - 3.6);
+      for (let k = -3; k <= 3; k++) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.34, 0.36, 4.6, 10), 0x9a3b2c, px + k * 4.3, 1.18 + 2.3, pz - HD / 2 - 3.6);
       }
       // 廊顶：向外倾斜的坡屋面 + 檐口（原来是一块平板"雨棚"，近看很假）
-      det(BX(HW + 2, 0.4, 8.6), TILE, px, 1.18 + 5.15, pz - HD / 2 - 3.4, -0.19, 0, 0);
-      det(BX(HW + 2.8, 0.22, 0.55), 0x3a3f45, px, 1.18 + 4.4, pz - HD / 2 - 7.5, -0.19, 0, 0);
-      det(BX(HW + 2, 0.3, 0.4), 0x6a5140, px, 1.18 + 5.9, pz - HD / 2 + 0.4);       // 与墙交接的脊
+      await det(BX(HW + 2, 0.4, 8.6), TILE, px, 1.18 + 5.15, pz - HD / 2 - 3.4, -0.19, 0, 0);
+      await det(BX(HW + 2.8, 0.22, 0.55), 0x3a3f45, px, 1.18 + 4.4, pz - HD / 2 - 7.5, -0.19, 0, 0);
+      await det(BX(HW + 2, 0.3, 0.4), 0x6a5140, px, 1.18 + 5.9, pz - HD / 2 + 0.4);       // 与墙交接的脊
       // 斗拱带
-      for (let k = -6; k <= 6; k++) {
-        det(BX(0.55, 0.55, 0.55), 0x8a5a34, px + k * 2.0, 1.18 + WALL_H + 0.45, pz - HD / 2 - 0.4);
-        det(BX(0.4, 0.36, 1.6), 0x8a5a34, px + k * 2.0, 1.18 + WALL_H + 0.45, pz - HD / 2 - 1.0);
+      for (let k = -6; k <= 6; k++) {await __cfYieldIfDue();
+        await det(BX(0.55, 0.55, 0.55), 0x8a5a34, px + k * 2.0, 1.18 + WALL_H + 0.45, pz - HD / 2 - 0.4);
+        await det(BX(0.4, 0.36, 1.6), 0x8a5a34, px + k * 2.0, 1.18 + WALL_H + 0.45, pz - HD / 2 - 1.0);
       }
-      cnRoof(px, pz - 1.2, HW + 2, HD + 2, 1.18 + WALL_H + 0.7, 7.0);
-      det(new THREE.SphereGeometry(0.5, 10, 8), 0xc8a24a, px, 1.18 + WALL_H + 7.9, pz - 1.2, 0, 0, 0, true);
+      await cnRoof(px, pz - 1.2, HW + 2, HD + 2, 1.18 + WALL_H + 0.7, 7.0);
+      await det(new THREE.SphereGeometry(0.5, 10, 8), 0xc8a24a, px, 1.18 + WALL_H + 7.9, pz - 1.2, 0, 0, 0, true);
       // 廊下灯笼（夜里暖光）
-      for (const k of [-2, 2]) {
-        det(new THREE.SphereGeometry(0.42, 8, 6), 0xffd070, px + k * 8.2, 1.18 + 4.1, pz - HD / 2 - 3.6, 0, 0, 0, true);
+      for (const k of [-2, 2]) {await __cfYieldIfDue();
+        await det(new THREE.SphereGeometry(0.42, 8, 6), 0xffd070, px + k * 8.2, 1.18 + 4.1, pz - HD / 2 - 3.6, 0, 0, 0, true);
       }
       LH_BLD.push({ minX: px - HW / 2 - 2, maxX: px + HW / 2 + 2, minZ: pz - HD / 2 - 5.5, maxZ: pz + HD / 2 + 1.5, minY: 0, top: 1.2 + WALL_H });
     })();
     // 六角亭（假山台基 + 六柱 + 翘角攒尖顶 + 宝顶 + 坐凳）
-    (function hexPavilion() {
+    await (async function hexPavilion() {
       const px = 1772, pz = 232;
-      det(new THREE.CylinderGeometry(5.2, 5.6, 1.1, 6), STONE, px, 0.55, pz);
-      det(new THREE.CylinderGeometry(4.9, 4.9, 0.2, 6), 0xa8a294, px, 1.15, pz);
-      for (let i = 0; i < 6; i++) {
+      await det(new THREE.CylinderGeometry(5.2, 5.6, 1.1, 6), STONE, px, 0.55, pz);
+      await det(new THREE.CylinderGeometry(4.9, 4.9, 0.2, 6), 0xa8a294, px, 1.15, pz);
+      for (let i = 0; i < 6; i++) {await __cfYieldIfDue();
         const a = i * Math.PI / 3 + Math.PI / 6;
-        det(new THREE.CylinderGeometry(0.24, 0.26, 3.4, 8), 0x9a3b2c, px + Math.cos(a) * 3.9, 2.9, pz + Math.sin(a) * 3.9);
+        await det(new THREE.CylinderGeometry(0.24, 0.26, 3.4, 8), 0x9a3b2c, px + Math.cos(a) * 3.9, 2.9, pz + Math.sin(a) * 3.9);
         // 坐凳
-        det(BX(3.0, 0.16, 0.5), WOOD, px + Math.cos(a) * 4.3, 1.75, pz + Math.sin(a) * 4.3, 0, -a + Math.PI / 2, 0);
+        await det(BX(3.0, 0.16, 0.5), WOOD, px + Math.cos(a) * 4.3, 1.75, pz + Math.sin(a) * 4.3, 0, -a + Math.PI / 2, 0);
       }
-      det(new THREE.CylinderGeometry(4.3, 4.3, 0.5, 6), 0x5a3b26, px, 4.75, pz);   // 檐枋
-      cnRoof(px, pz, 8.4, 8.4, 5.0, 3.0);
-      det(new THREE.SphereGeometry(0.4, 10, 8), 0xc8a24a, px, 9.1, pz, 0, 0, 0, true);
+      await det(new THREE.CylinderGeometry(4.3, 4.3, 0.5, 6), 0x5a3b26, px, 4.75, pz);   // 檐枋
+      await cnRoof(px, pz, 8.4, 8.4, 5.0, 3.0);
+      await det(new THREE.SphereGeometry(0.4, 10, 8), 0xc8a24a, px, 9.1, pz, 0, 0, 0, true);
       LH_BLD.push({ minX: px - 5.6, maxX: px + 5.6, minZ: pz - 5.6, maxZ: pz + 5.6, minY: 0, top: 5.2 });
     })();
     // 三层楼阁（园子里最高的那座：台基 + 三层木构 + 三重檐 + 塔刹）
-    (function pagoda() {
+    await (async function pagoda() {
       const px = 1930, pz = 126;
   try {
     if (window.__folkAddSpot) window.__folkAddSpot("楼阁", px, pz, 0xffe0a8, -13);
     else (window.__folkPending = window.__folkPending || []).push(["楼阁", px, pz, 0xffe0a8, -13]);
   } catch (e0) {}
       let y = 0;
-      det(BX(18, 1.0, 18), 0xb0aa9a, px, 0.5, pz);                                  // 台基
-      det(BX(19, 0.26, 19), 0xa8a294, px, 1.13, pz);
+      await det(BX(18, 1.0, 18), 0xb0aa9a, px, 0.5, pz);                                  // 台基
+      await det(BX(19, 0.26, 19), 0xa8a294, px, 1.13, pz);
       y = 1.26;
       const tiers = [[14, 14, 3.8], [11.4, 11.4, 3.4], [9, 9, 3.0]];
-      for (let t = 0; t < tiers.length; t++) {
+      for (let t = 0; t < tiers.length; t++) {await __cfYieldIfDue();
         const [tw, td, th] = tiers[t];
-        det(BX(tw, th, td), WHITE, px, y + th / 2, pz);                              // 墙体
-        det(BX(tw + 0.3, 1.2, td + 0.3), 0x8a5a34, px, y + 0.6, pz);                 // 木裙板
-        for (const s of [-1, 1]) {
-          latticeWin(px + s * tw * 0.28, y + th * 0.62, pz - td / 2 - 0.14, tw * 0.3, th * 0.5, -1);
-          latticeWin(px + s * tw * 0.28, y + th * 0.62, pz + td / 2 + 0.14, tw * 0.3, th * 0.5, 1);
+        await det(BX(tw, th, td), WHITE, px, y + th / 2, pz);                              // 墙体
+        await det(BX(tw + 0.3, 1.2, td + 0.3), 0x8a5a34, px, y + 0.6, pz);                 // 木裙板
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
+          await latticeWin(px + s * tw * 0.28, y + th * 0.62, pz - td / 2 - 0.14, tw * 0.3, th * 0.5, -1);
+          await latticeWin(px + s * tw * 0.28, y + th * 0.62, pz + td / 2 + 0.14, tw * 0.3, th * 0.5, 1);
         }
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {                         // 角柱
-          det(new THREE.CylinderGeometry(0.26, 0.28, th, 8), 0x9a3b2c, px + sx * (tw / 2 - 0.2), y + th / 2, pz + sz * (td / 2 - 0.2));
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();                         // 角柱
+          await det(new THREE.CylinderGeometry(0.26, 0.28, th, 8), 0x9a3b2c, px + sx * (tw / 2 - 0.2), y + th / 2, pz + sz * (td / 2 - 0.2));
         }
         y += th;
-        cnRoof(px, pz, tw + 3.0, td + 3.0, y, 2.4);                                   // 每层一圈檐
+        await cnRoof(px, pz, tw + 3.0, td + 3.0, y, 2.4);                                   // 每层一圈檐
         y += 1.1;
       }
-      det(new THREE.CylinderGeometry(0.16, 0.3, 5.0, 8), 0xc8a24a, px, y + 2.4, pz);  // 塔刹
-      for (let k = 0; k < 4; k++) det(new THREE.SphereGeometry(0.42 - k * 0.06, 8, 6), 0xd8b45c, px, y + 0.6 + k * 0.9, pz);
+      await det(new THREE.CylinderGeometry(0.16, 0.3, 5.0, 8), 0xc8a24a, px, y + 2.4, pz);  // 塔刹
+      for (let k = 0; k < 4; k++) await det(new THREE.SphereGeometry(0.42 - k * 0.06, 8, 6), 0xd8b45c, px, y + 0.6 + k * 0.9, pz);
       LH_BLD.push({ minX: px - 9, maxX: px + 9, minZ: pz - 9, maxZ: pz + 9, minY: 0, top: y });
     })();
     // 桥亭（曲桥中段起一座小亭子）
-    (function bridgePavilion() {
+    await (async function bridgePavilion() {
       const px = 1863, pz = 166;
   try {
     if (window.__folkAddSpot) window.__folkAddSpot("桥亭", px, pz, 0xc9f0ff, -9);
     else (window.__folkPending = window.__folkPending || []).push(["桥亭", px, pz, 0xc9f0ff, -9]);
   } catch (e0) {}
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        det(new THREE.CylinderGeometry(0.2, 0.22, 2.8, 8), 0x9a3b2c, px + sx * 3.0, 1.8, pz + sz * 3.0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.2, 0.22, 2.8, 8), 0x9a3b2c, px + sx * 3.0, 1.8, pz + sz * 3.0);
       }
-      det(BX(7.4, 0.4, 7.4), 0x5a3b26, px, 3.4, pz);
-      cnRoof(px, pz, 7.0, 7.0, 3.6, 1.9);
-      det(new THREE.SphereGeometry(0.34, 9, 7), 0xc8a24a, px, 6.4, pz, 0, 0, 0, true);
+      await det(BX(7.4, 0.4, 7.4), 0x5a3b26, px, 3.4, pz);
+      await cnRoof(px, pz, 7.0, 7.0, 3.6, 1.9);
+      await det(new THREE.SphereGeometry(0.34, 9, 7), 0xc8a24a, px, 6.4, pz, 0, 0, 0, true);
     })();
     // 茶室（西侧草坪：小三间 + 前檐 + 木格窗，把大片空草坪填住）
-    (function teaHouse() {
+    await (async function teaHouse() {
       const px = 1736, pz = 256, HW = 15, HD = 10, WH = 4.6;
-      det(BX(HW + 4, 0.7, HD + 4), 0xb9b4a6, px, 0.35, pz);
-      det(BX(HW, WH, HD), WHITE, px, 0.7 + WH / 2, pz);
-      det(BX(HW + 0.3, 1.4, HD + 0.3), 0x8a5a34, px, 0.7 + 0.7, pz);
-      for (const k of [-1, 1]) {
-        latticeWin(px + k * 4.2, 0.7 + 2.9, pz - HD / 2 - 0.15, 3.4, 2.4, -1);
-        latticeWin(px + k * 4.2, 0.7 + 2.9, pz + HD / 2 + 0.15, 3.4, 2.4, 1);
+      await det(BX(HW + 4, 0.7, HD + 4), 0xb9b4a6, px, 0.35, pz);
+      await det(BX(HW, WH, HD), WHITE, px, 0.7 + WH / 2, pz);
+      await det(BX(HW + 0.3, 1.4, HD + 0.3), 0x8a5a34, px, 0.7 + 0.7, pz);
+      for (const k of [-1, 1]) {await __cfYieldIfDue();
+        await latticeWin(px + k * 4.2, 0.7 + 2.9, pz - HD / 2 - 0.15, 3.4, 2.4, -1);
+        await latticeWin(px + k * 4.2, 0.7 + 2.9, pz + HD / 2 + 0.15, 3.4, 2.4, 1);
       }
-      for (const k of [-2, -1, 0, 1, 2]) {
-        det(new THREE.CylinderGeometry(0.24, 0.26, 3.6, 8), 0x9a3b2c, px + k * 3.6, 0.7 + 1.8, pz - HD / 2 - 2.4);
+      for (const k of [-2, -1, 0, 1, 2]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.24, 0.26, 3.6, 8), 0x9a3b2c, px + k * 3.6, 0.7 + 1.8, pz - HD / 2 - 2.4);
       }
-      det(BX(HW + 1.6, 0.36, 5.2), TILE, px, 0.7 + 3.9, pz - HD / 2 - 2.4, -0.16, 0, 0);
-      det(BX(HW + 1.4, 0.32, HD + 1.4), 0x6a5140, px, 0.7 + WH, pz);
-      cnRoof(px, pz, HW + 1.4, HD + 1.4, 0.7 + WH + 0.3, 3.4);
+      await det(BX(HW + 1.6, 0.36, 5.2), TILE, px, 0.7 + 3.9, pz - HD / 2 - 2.4, -0.16, 0, 0);
+      await det(BX(HW + 1.4, 0.32, HD + 1.4), 0x6a5140, px, 0.7 + WH, pz);
+      await cnRoof(px, pz, HW + 1.4, HD + 1.4, 0.7 + WH + 0.3, 3.4);
       LH_BLD.push({ minX: px - HW / 2 - 2, maxX: px + HW / 2 + 2, minZ: pz - HD / 2 - 3.5, maxZ: pz + HD / 2 + 1, minY: 0, top: 0.7 + WH });
     })();
     // 牌楼（月洞门前的入口标志：四柱三间 + 三重檐 + 匾额）
-    (function paifang() {
+    await (async function paifang() {
       const px = 1870, pz = -4, RH = 7.6;
       // 【fix130】整座牌楼"只画不挡"：横梁(5.6m)、檐口(7.6m)、斗拱这些小构件
       // 以前被 det() 自动登记成 minY=0 的碰撞盒，等于在门洞里砌了一堵透明墙。
       // 这里临时关掉自动登记，最后只手工给四根柱子登记碰撞。
       _detNoCol = true;
-      for (const sx of [-1, 1]) for (const k of [2.6, 6.6]) {
-        det(new THREE.CylinderGeometry(0.42, 0.46, RH, 10), 0x9a3b2c, px + sx * k, RH / 2, pz);
-        det(BX(1.3, 0.4, 1.3), 0x9aa0a4, px + sx * k, 0.2, pz);
+      for (const sx of [-1, 1]) for (const k of [2.6, 6.6]) {await __cfYieldIfDue();
+        await det(new THREE.CylinderGeometry(0.42, 0.46, RH, 10), 0x9a3b2c, px + sx * k, RH / 2, pz);
+        await det(BX(1.3, 0.4, 1.3), 0x9aa0a4, px + sx * k, 0.2, pz);
       }
-      det(BX(16.6, 0.55, 1.1), 0x6a5140, px, 5.3, pz);
-      for (let k = -4; k <= 4; k++) det(BX(0.3, 0.55, 0.9), 0x8a5a34, px + k * 1.8, 5.9, pz);
-      cnRoof(px, pz, 9.0, 3.6, 7.2, 2.6);
-      cnRoof(px - 6.6, pz, 4.4, 3.4, 5.7, 1.9);
-      cnRoof(px + 6.6, pz, 4.4, 3.4, 5.7, 1.9);
-      plaque(px, 6.4, pz - 0.62, 4.2, 1.2);
+      await det(BX(16.6, 0.55, 1.1), 0x6a5140, px, 5.3, pz);
+      for (let k = -4; k <= 4; k++) await det(BX(0.3, 0.55, 0.9), 0x8a5a34, px + k * 1.8, 5.9, pz);
+      await cnRoof(px, pz, 9.0, 3.6, 7.2, 2.6);
+      await cnRoof(px - 6.6, pz, 4.4, 3.4, 5.7, 1.9);
+      await cnRoof(px + 6.6, pz, 4.4, 3.4, 5.7, 1.9);
+      await plaque(px, 6.4, pz - 0.62, 4.2, 1.2);
       _detNoCol = false;
       // 只登记四根柱子（每根 1.1m 宽），中间三开间全部走通
-      for (const sx of [-1, 1]) for (const k of [2.6, 6.6]) {
+      for (const sx of [-1, 1]) for (const k of [2.6, 6.6]) {await __cfYieldIfDue();
         LH_BLD.push({ minX: px + sx * k - 0.55, maxX: px + sx * k + 0.55, minZ: pz - 0.55, maxZ: pz + 0.55, minY: 0, top: RH });
       }
     })();    // 石灯（夜里给园子一点光：灯罩用发光材质，不额外加点光源，省性能）
-    for (const [lx, lz] of [[1870, 40], [1870, 92], [1832, 120], [1908, 120], [1812, 196], [1946, 214], [1794, 258], [1930, 96]]) {
-      det(new THREE.CylinderGeometry(0.5, 0.62, 0.45, 6), 0x9a958c, lx, 0.22, lz);
-      det(new THREE.CylinderGeometry(0.22, 0.26, 1.5, 6), 0x9a958c, lx, 1.1, lz);
-      det(new THREE.BoxGeometry(0.95, 0.85, 0.95), 0xfff2c2, lx, 2.15, lz, 0, 0, 0, true);
-      det(new THREE.ConeGeometry(0.85, 0.55, 4), 0x4a4f55, lx, 2.85, lz, 0, Math.PI / 4, 0);
+    for (const [lx, lz] of [[1870, 40], [1870, 92], [1832, 120], [1908, 120], [1812, 196], [1946, 214], [1794, 258], [1930, 96]]) {await __cfYieldIfDue();
+      await det(new THREE.CylinderGeometry(0.5, 0.62, 0.45, 6), 0x9a958c, lx, 0.22, lz);
+      await det(new THREE.CylinderGeometry(0.22, 0.26, 1.5, 6), 0x9a958c, lx, 1.1, lz);
+      await det(new THREE.BoxGeometry(0.95, 0.85, 0.95), 0xfff2c2, lx, 2.15, lz, 0, 0, 0, true);
+      await det(new THREE.ConeGeometry(0.85, 0.55, 4), 0x4a4f55, lx, 2.85, lz, 0, Math.PI / 4, 0);
     }
     // 假山（湖石：几块多面体，深浅错落）
     const rockC = [0x8d938f, 0x7b817d, 0x9aa09b];
     // 假山碰撞：每块石头按它自己的实际半径生成碰撞盒（看得见的才挡人，石头之间能走过去）
     const _rockBoxes = [];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 16; i++) {await __cfYieldIfDue();
       const rx2 = 1792 + Math.random() * 62, rz2 = 198 + Math.random() * 52;
       const r = 1.8 + Math.random() * 3.0;
-      det(new THREE.IcosahedronGeometry(r, 0), rockC[i % 3], rx2, r * 0.72, rz2, Math.random(), Math.random(), Math.random());
+      await det(new THREE.IcosahedronGeometry(r, 0), rockC[i % 3], rx2, r * 0.72, rz2, Math.random(), Math.random(), Math.random());
       const rr = r * 0.72;
       _rockBoxes.push({ minX: rx2 - rr, maxX: rx2 + rr, minZ: rz2 - rr, maxZ: rz2 + rr, minY: 0, top: r * 1.30 });
     }
     for (const rb of _rockBoxes) LH_BLD.push(rb);
     // 长廊（贴东墙：柱 + 坡顶 + 坐凳栏杆）
-    for (let z = 62; z <= 244; z += 6) {
-      det(new THREE.CylinderGeometry(0.16, 0.18, 3.2, 6), WOOD, 2016, 1.6, z);
-      det(new THREE.CylinderGeometry(0.16, 0.18, 3.2, 6), WOOD, 2024, 1.6, z);
-      det(BX(1.8, 0.5, 6.2), WOOD, 2020, 0.55, z + 3);
+    for (let z = 62; z <= 244; z += 6) {await __cfYieldIfDue();
+      await det(new THREE.CylinderGeometry(0.16, 0.18, 3.2, 6), WOOD, 2016, 1.6, z);
+      await det(new THREE.CylinderGeometry(0.16, 0.18, 3.2, 6), WOOD, 2024, 1.6, z);
+      await det(BX(1.8, 0.5, 6.2), WOOD, 2020, 0.55, z + 3);
     }
-    det(BX(11, 0.42, 190), TILE, 2020, 3.55, 153, 0, 0, 0.06);
+    await det(BX(11, 0.42, 190), TILE, 2020, 3.55, 153, 0, 0, 0.06);
 
 
 // 【fix534·2026-11-18·用户："古建筑的光束，玩家走过去触发过就弄成绿色的，然后显示已收集"】
@@ -38314,8 +38325,8 @@ var FOLK_COLLECT_KEY = 'cf_folk_collected_v1';
 try { window.__folkCollected = JSON.parse(localStorage.getItem(FOLK_COLLECT_KEY) || '{}') || {}; }
 catch (e) { window.__folkCollected = {}; }
 var FOLK_COLOR_GOT = 0x54ff8a;     // 已收集：亮绿色
-function folkIsCollected(name) { return !!(window.__folkCollected && window.__folkCollected[name]); }
-function folkSaveCollected() {
+async function folkIsCollected(name) { return !!(window.__folkCollected && window.__folkCollected[name]); }
+async function folkSaveCollected() {
   try { localStorage.setItem(FOLK_COLLECT_KEY, JSON.stringify(window.__folkCollected || {})); } catch (e) {}
 }
 // 【fix249】给"原有的"民居/古建加光柱的统一入口：谁建的房子，谁自己报坐标，避免我手写坐标对不上
@@ -38396,15 +38407,15 @@ window.__folkLabel = function (name) {
 };
 // 【fix534】走近光柱 = 收集：三块网格（外束/内芯/地环）一起变绿，名字牌换成"✔ 已收集 · 名字"。
 // 状态写进 localStorage，重建光柱时由 __folkAddSpot / __folkLabel 读回来。
-function folkCollectSpot(m) {
+async function folkCollectSpot(m) {
   try {
     if (!m || !m.name) return;
     if (folkIsCollected(m.name)) return;
     window.__folkCollected = window.__folkCollected || {};
     window.__folkCollected[m.name] = 1;
-    folkSaveCollected();
+    await folkSaveCollected();
     const objs = Array.isArray(m.obj) ? m.obj : (m.obj ? [m.obj] : []);
-    for (const o of objs) {
+    for (const o of objs) {await __cfYieldIfDue();
       try { if (o.material && o.material.color) o.material.color.setHex(FOLK_COLOR_GOT); } catch (e) {}
     }
     // 名字牌还是旧的金色文字，必须重建（直接改 Sprite 贴图没有现成接口）
@@ -38420,7 +38431,7 @@ function folkCollectSpot(m) {
   } catch (e) {}
 }
 // 【fix247】民居/古建图鉴：常驻按钮 + 走近光柱自动显示简介
-(function folkWikiAll() {
+await (async function folkWikiAll() {
   const INFO = [
     { name: '鼓楼', tag: '重檐 · 晨钟暮鼓',
       text: '古代城市的报时与报警建筑，多立于城中心十字街口。下层为砖石台基、中开券门供人车通行；上层架设大鼓，晨钟暮鼓报时，遇警则击鼓传讯。屋顶多为重檐歇山或庑殿顶，是城中等级最高的建筑之一。' },
@@ -38476,7 +38487,7 @@ const byName = {};
   for (const k in PHOTOS) if (byName[k]) byName[k].photo = PHOTOS[k];
   let btn = null, panel = null, listPanel = null, cur = null, open = false;
 
-  function ensureBtn() {
+  async function ensureBtn() {
     if (btn) return;
     btn = document.createElement('div');
     btn.id = 'folkViewBtn';
@@ -38485,7 +38496,7 @@ const byName = {};
     window.__bindTap(btn, function () { if (cur) show(cur); });
   }
 
-  function show(d) {
+  async function show(d) {
     if (!d) return;
     try { achFolkSeen(d.name); } catch (eAch) {}   // 【fix507】古建筑之旅：记录已查看的古建光标
     if (!panel) {
@@ -38526,14 +38537,14 @@ const byName = {};
     if (btn) btn.style.display = 'none';
   }
 
-  function renderList() {
+  async function renderList() {
     if (!listPanel) return;
     const body = listPanel.querySelector('#dexBody');
     // 【fix534】图鉴列表也标出收集进度：已收集的条目换成绿底 + "✔ 已收集"
     const _gotN = INFO.filter(function (d) { return folkIsCollected(d.name); }).length;
     let h = '<div style="font-size:19px;font-weight:700;color:#5a3a1a;margin-bottom:6px">🏛 传统民居与古建图鉴</div>' +
             '<div style="font-size:12.5px;color:#2e8b57;font-weight:700;margin-bottom:10px">已收集 ' + _gotN + ' / ' + INFO.length + '</div>';
-    for (let i = 0; i < INFO.length; i++) {
+    for (let i = 0; i < INFO.length; i++) {await __cfYieldIfDue();
       const _got = folkIsCollected(INFO[i].name);
       h += '<div class="dexRow" data-n="' + i + '" style="padding:11px;margin-bottom:7px;border-radius:10px;background:' + (_got ? '#eefaf0' : '#fffaf0') + ';border:1px solid ' + (_got ? '#8fd6a4' : '#d8c49a') + '">' +
            '<div style="font-size:15.5px;font-weight:700;color:#3a2a12">' + INFO[i].name +
@@ -38543,7 +38554,7 @@ const byName = {};
     h += '<div id="dexClose" style="margin-top:8px;text-align:center;padding:12px;border-radius:10px;background:#5a3a1a;color:#f7f1e0;font-size:15px;font-weight:700">关闭</div>';
     body.innerHTML = h;
     const rows = body.querySelectorAll('.dexRow');
-    for (const r of rows) {
+    for (const r of rows) {await __cfYieldIfDue();
       window.__bindTap(r, function () {
         listPanel.style.display = 'none';
         window.__wikiKeep = performance.now() + 20000;
@@ -38553,7 +38564,7 @@ const byName = {};
     window.__bindTap(body.querySelector('#dexClose'), function () { listPanel.style.display = 'none'; });
   }
 
-  function openList() {
+  async function openList() {
     if (!listPanel) {
       listPanel = document.createElement('div');
       listPanel.id = 'folkList';
@@ -38561,7 +38572,7 @@ const byName = {};
       listPanel.innerHTML = '<div id="dexBody" style="width:min(92vw,460px);box-sizing:border-box;max-height:80vh;overflow:auto;background:linear-gradient(180deg,#f7f1e0,#efe6d2);border:1px solid #b79b6a;border-radius:14px;padding:18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6);color:#2b2218"></div>';
       document.body.appendChild(listPanel);
     }
-    renderList();
+    await renderList();
     listPanel.style.display = 'flex';
   }
 
@@ -38580,7 +38591,7 @@ if (location.search.indexOf('dbg') >= 0) {
     pos: function () { return [person.position.x, person.position.y, person.position.z]; }
   };
 }
-function tick() {
+async function tick() {
     try {
       const M = window.__folkMarkers || [];
       if (!M.length || typeof person === 'undefined' || !person) return;
@@ -38600,17 +38611,17 @@ function tick() {
       if (btn) btn.style.display = 'none';
       return;
     }
-      ensureBtn();
+      await ensureBtn();
       let best = null, bd = 1e9;
-      for (const m of M) {
+      for (const m of M) {await __cfYieldIfDue();
         const dd = Math.hypot(person.position.x - m.x, person.position.z - m.z);
         if (dd < bd) { bd = dd; best = m; }
       }
       // 【fix534】走近光柱（5 米内）就算"触发过"：变绿 + 名字牌显示已收集。
       // 放在自动弹百科之前，保证玩家第一次走进去的那一帧就变色。
-      if (best && bd < 5.0) folkCollectSpot(best);
+      if (best && bd < 5.0) await folkCollectSpot(best);
       if (open && bd > 10.5 && performance.now() > (window.__wikiKeep || 0)) { if (panel) panel.style.display = 'none'; open = false; window.__wikiCd = performance.now() + 2500; }
-      if (!open && bd < 5.0 && best && performance.now() > (window.__wikiCd || 0)) { cur = byName[best.name] || null; if (cur) { show(cur); return; } }
+      if (!open && bd < 5.0 && best && performance.now() > (window.__wikiCd || 0)) { cur = byName[best.name] || null; if (cur) { await show(cur); return; } }
       if (open) { btn.style.display = 'none'; return; }
       cur = (bd < 30 && best) ? (byName[best.name] || null) : null;
       if (cur) {
@@ -38747,7 +38758,7 @@ setInterval(function () {
     }
   } catch (err) {}}, 500);
 
-  function boot() {
+  async function boot() {
     if (document.getElementById('folkDex')) return;
     const b = document.createElement('div');
     b.id = 'folkDex';
@@ -38826,7 +38837,7 @@ try {
     { name: "主厅",   x: 1962, z: 248,  dx: -16,  dz: -11,  color: 0xd8b4ff }
 
   ];
-  for (const s of SPOTS) {
+  for (const s of SPOTS) {await __cfYieldIfDue();
     const px = s.x + s.dx, pz = s.z + s.dz;
     // 【fix280】这 5 根是 fix247 的老代码，**自己直接建网格**、没走 __folkAddSpot，
     // 所以既没有身份标记、也不会被去重清掉。结果就是同一栋楼旁边多出一根"看得见、走进去没反应"的死光柱。
@@ -38840,25 +38851,25 @@ try {
 } catch (e) { window.__folkErr = String(e); }
 
     // 花坛（石砌矮边 + 修剪成球的灌木）—— 江南园林里"一步一景"靠的就是这些
-    for (const [fx, fz] of [[1745, 96], [1745, 150], [1745, 204], [1925, 96], [1925, 204], [1890, 262]]) {
-      det(new THREE.CylinderGeometry(2.6, 2.8, 0.7, 8), 0xb0aa9a, fx, 0.35, fz);
-      det(new THREE.CylinderGeometry(2.3, 2.3, 0.2, 8), 0x4a3b28, fx, 0.72, fz);
-      det(new THREE.SphereGeometry(2.0, 9, 7), 0x466b34, fx, 1.9, fz);
-      det(new THREE.SphereGeometry(1.3, 8, 6), 0x517a3a, fx, 3.1, fz);
+    for (const [fx, fz] of [[1745, 96], [1745, 150], [1745, 204], [1925, 96], [1925, 204], [1890, 262]]) {await __cfYieldIfDue();
+      await det(new THREE.CylinderGeometry(2.6, 2.8, 0.7, 8), 0xb0aa9a, fx, 0.35, fz);
+      await det(new THREE.CylinderGeometry(2.3, 2.3, 0.2, 8), 0x4a3b28, fx, 0.72, fz);
+      await det(new THREE.SphereGeometry(2.0, 9, 7), 0x466b34, fx, 1.9, fz);
+      await det(new THREE.SphereGeometry(1.3, 8, 6), 0x517a3a, fx, 3.1, fz);
     }
     // 竹林（细竹竿 + 顶叶）
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 46; i++) {await __cfYieldIfDue();
       const bx = 1718 + Math.random() * 52, bz = 44 + Math.random() * 62;
       const bh = 4 + Math.random() * 3;
-      det(new THREE.CylinderGeometry(0.09, 0.11, bh, 5), 0x5d8f45, bx, bh / 2, bz);
-      det(new THREE.ConeGeometry(0.9, 1.5, 6), 0x4f8f4a, bx, bh + 0.4, bz, Math.random(), Math.random(), 0);
+      await det(new THREE.CylinderGeometry(0.09, 0.11, bh, 5), 0x5d8f45, bx, bh / 2, bz);
+      await det(new THREE.ConeGeometry(0.9, 1.5, 6), 0x4f8f4a, bx, bh + 0.4, bz, Math.random(), Math.random(), 0);
     }
     // 石径：月洞门 → 水榭 → 曲桥 → 六角亭
     const path = [[1870, 22, 5, 56], [1870, 96, 5, 40], [1838, 112, 34, 4], [1800, 150, 4, 40], [1800, 200, 4, 36], [1816, 240, 72, 4]];
-    for (const [px2, pz2, pw, pd] of path) pbox(pw, 0.08, pd, 'stone', px2, 0.12, pz2, 2.5);
+    for (const [px2, pz2, pw, pd] of path) await pbox(pw, 0.08, pd, 'stone', px2, 0.12, pz2, 2.5);
     // 几棵垂柳（fix112：统一换成分层树冠的乔木，颜色偏黄绿，和园子更搭）
-    for (const [tx, tz] of [[1952, 108], [1978, 236], [1728, 268], [1932, 60], [1746, 168]]) {
-      lushTree(tx, tz, 1.15, [0x5d8f3a, 0x6aa344, 0x4c7f2e]);
+    for (const [tx, tz] of [[1952, 108], [1978, 236], [1728, 268], [1932, 60], [1746, 168]]) {await __cfYieldIfDue();
+      await lushTree(tx, tz, 1.15, [0x5d8f3a, 0x6aa344, 0x4c7f2e]);
     }
     // 沿墙补一圈乔木 / 花木，把"空旷的草坪感"压下去
     const grove = [
@@ -38866,16 +38877,16 @@ try {
       [1968, 150], [2000, 190], [1962, 120], [1738, 246], [1786, 64], [1902, 226],
       [2006, 262], [1820, 268], [1866, 272], [1998, 96]
     ];
-    for (const [tx, tz] of grove) {
+    for (const [tx, tz] of grove) {await __cfYieldIfDue();
       const s = 0.9 + Math.random() * 0.55;
-      lushTree(tx, tz, s);
+      await lushTree(tx, tz, s);
     }
     // ===== FOLK-VILLAGE-START =====
     // 【fix120】中国传统民居村（参考用户给的 12 种建筑图鉴）
     // 位置：进园后月洞门正面的北草坪，一条石板街，街北 5 座、街南 3 座。
     // 碰撞规则（关键）：det() 登记碰撞时 minY 恒为 0，所以「跨在门洞上方」的构件
     // （门楣、窗、檐口、屋顶）必须用 put()（只画不登记），否则会在门口生成空气墙。
-    (function folkVillage() {
+    await (async function folkVillage() {
       const EARTH = 0xb98a55, DARKW = 0x453022, ROCK2 = 0x8d8b84, REDP = 0x9a3b2c;
       const TILE2 = 0x4a4f55, EAVE = 0x393e44, RAFT = 0x6a5140;
       const matDS = (hex) => new THREE.MeshLambertMaterial({ color: hex, side: THREE.DoubleSide });
@@ -38898,7 +38909,7 @@ try {
       // 贴一层 MeshBasicMaterial（不吃光照）的暖色内衬，看着就是点过灯的屋子。
       const matIn = new THREE.MeshBasicMaterial({ color: 0xd8cdb2 });
       const matIn2 = new THREE.MeshBasicMaterial({ color: 0xc4b899 });
-      function litRoom(cx, cz, w, d, h, y0) {
+      async function litRoom(cx, cz, w, d, h, y0) {
         const y = y0 + h / 2;
         putM(BX(w, h, 0.08), matIn, cx, y, cz - d / 2);
         putM(BX(w, h, 0.08), matIn, cx, y, cz + d / 2);
@@ -38908,12 +38919,12 @@ try {
       }
 
       // 石脚（民居都有，一截灰石基座，压住白墙不让它"浮"在草地上）
-      function plinth(cx, cz, w, d, h, hex) {
+      async function plinth(cx, cz, w, d, h, hex) {
         bx(w + 1.1, h, d + 1.1, hex || 0x8f8b82, cx, h / 2, cz);
         bx(w + 1.7, 0.16, d + 1.7, 0x9c9890, cx, h + 0.06, cz);
       }
       // 四坡瓦顶（和园里大殿同款：檐口 + 椽底 + 翘角，但全部 put()，不挡门）
-      function folkRoof(cx, cz, w, d, y0, rh) {
+      async function folkRoof(cx, cz, w, d, y0, rh) {
         bx(w + 3.4, 0.4, d + 3.4, EAVE, cx, y0 + 0.2, cz);
         bx(w + 2.9, 0.24, d + 2.9, RAFT, cx, y0 - 0.13, cz);
         const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.72, 1, 4, 1), detMat(TILE2));
@@ -38923,15 +38934,15 @@ try {
         add(roof);
         const along = w >= d;
         bx(along ? w * 0.5 : 0.45, 0.45, along ? 0.45 : d * 0.5, 0x2b3036, cx, y0 + 0.42 + rh + 0.1, cz);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {await __cfYieldIfDue();
           bx(3.0, 0.22, 0.5, 0x2f343a, cx + sx * (w / 2 + 0.8), y0 + 0.62, cz + sz * (d / 2 + 0.8), 0, sx * sz * Math.PI / 4, sz * 0.28);
         }
         return y0 + 0.4 + rh;
       }
       // 硬山双坡顶：两片斜板 + 正脊 + 两端山墙（脊沿 z 向）
-      function gableRoof(cx, cz, w, d, y0, rh, gableHex) {
+      async function gableRoof(cx, cz, w, d, y0, rh, gableHex) {
         const half = (w + 2.0) / 2, L = Math.sqrt(half * half + rh * rh), ang = Math.atan2(rh, half);
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           bx(L, 0.26, d + 1.9, TILE2, cx + s * half / 2, y0 + rh / 2, cz, 0, 0, -s * ang);
           bx(L * 0.94, 0.12, d + 2.1, EAVE, cx + s * half / 2, y0 + rh / 2 - 0.16, cz, 0, 0, -s * ang);
         }
@@ -38939,9 +38950,9 @@ try {
         bx(0.46, 0.4, d + 2.0, 0x2b3036, cx, y0 + rh + 0.06, cz);       // 正脊
         for (const s of [-1, 1]) bx(0.62, 0.5, 0.9, 0x2b3036, cx, y0 + rh + 0.14, cz + s * (d / 2 + 1.0));
         // 山墙（三角形，用两块薄板拼）
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const gx = cx + s * (w / 2);
-          for (let k = 0; k < 4; k++) {
+          for (let k = 0; k < 4; k++) {await __cfYieldIfDue();
             const hh = rh * (1 - k / 4), ww = (w + 0.2) * (1 - k / 4);
             if (ww < 0.8) break;
             // 【fix154】山墙原来是 4 层**几乎共面**的薄板（厚度相同、x 也相同），
@@ -38954,7 +38965,7 @@ try {
         return y0 + rh;
       }
       // 木格窗
-      function win(x, y, z, w, h, faceZ, frame) {
+      async function win(x, y, z, w, h, faceZ, frame) {
         bx(w + 0.5, h + 0.4, 0.2, frame || 0x6b4326, x, y, z + faceZ * 0.06);
         bx(w, h, 0.22, 0x231e19, x, y, z + faceZ * 0.12);
         for (let k = -1; k <= 1; k++) bx(0.1, h, 0.24, 0xc39a63, x + k * w / 3.2, y, z + faceZ * 0.16);
@@ -38962,10 +38973,10 @@ try {
         bx(w + 0.9, 0.14, 0.42, 0x9aa0a4, x, y - h / 2 - 0.25, z + faceZ * 0.16);
       }
       // 室内家什
-      function furnish(cx, cz) {
+      async function furnish(cx, cz) {
         bx(1.5, 0.12, 1.0, 0x5a3a22, cx, 0.9, cz);
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(0.13, 0.86, 0.13, 0x4a2f1c, cx + sx * 0.62, 0.45, cz + sz * 0.38);
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           bx(0.52, 0.1, 0.52, 0x5a3a22, cx + s * 1.5, 0.52, cz);
           bx(0.52, 0.55, 0.1, 0x5a3a22, cx + s * 1.5, 0.8, cz - 0.22);
           for (const a of [-1, 1]) for (const b of [-1, 1]) bx(0.08, 0.52, 0.08, 0x4a2f1c, cx + s * 1.5 + a * 0.19, 0.26, cz + b * 0.19);
@@ -38978,9 +38989,9 @@ try {
       }
 
       // ---------- 1) 徽派民居：白墙黛瓦 + 三级马头墙 ----------
-      (function huizhou(cx, cz) {
+      await (async function huizhou(cx, cz) {
         const w = 13, d = 10, h = 4.4, dw = 2.2;
-        plinth(cx, cz, w, d, 0.7);
+        await plinth(cx, cz, w, d, 0.7);
         solid(w, h, 0.6, WHITE, cx, h / 2, cz - d / 2);
         solid(0.6, h, d, WHITE, cx - w / 2, h / 2, cz);
         solid(0.6, h, d, WHITE, cx + w / 2, h / 2, cz);
@@ -38995,26 +39006,26 @@ try {
         bx(0.12, 0.12, 0.5, 0xc9a24a, cx, 2.62, cz + d / 2 + 0.2);
         bx(dw + 0.8, 0.16, 1.0, 0x8b8f92, cx, 0.72, cz + d / 2 + 0.3);
         bx(dw + 1.8, 0.22, 0.9, 0x6a6e73, cx, h - 0.1, cz + d / 2 + 0.12);
-        win(cx - w / 2 + 2.7, 3.3, cz + d / 2, 1.0, 0.75, 1, 0x9aa0a4);
-        win(cx + w / 2 - 2.7, 3.3, cz + d / 2, 1.0, 0.75, 1, 0x9aa0a4);
+        await win(cx - w / 2 + 2.7, 3.3, cz + d / 2, 1.0, 0.75, 1, 0x9aa0a4);
+        await win(cx + w / 2 - 2.7, 3.3, cz + d / 2, 1.0, 0.75, 1, 0x9aa0a4);
         // 马头墙：两端三级跌落的封火墙
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const ex = cx + s * (w / 2 + 0.1);
-          for (const [dz2, hh, tw] of [[0, 6.7, 1.1], [3.2, 6.0, 2.9], [-3.2, 6.0, 2.9]]) {
+          for (const [dz2, hh, tw] of [[0, 6.7, 1.1], [3.2, 6.0, 2.9], [-3.2, 6.0, 2.9]]) {await __cfYieldIfDue();
             bx(tw, hh - h + 0.6, 0.5, WHITE, ex + s * 0.5, h + (hh - h) / 2 - 0.02, cz + dz2);
             bx(tw + 0.36, 0.22, 0.72, 0x353a40, ex + s * 0.5, hh + 0.38, cz + dz2);
           }
         }
-        gableRoof(cx, cz, w, d, h + 0.05, 2.2, WHITE);
+        await gableRoof(cx, cz, w, d, h + 0.05, 2.2, WHITE);
         bx(w - 1.0, 0.1, d - 1.0, 0x8b8377, cx, 0.75, cz);
-        litRoom(cx, cz, w - 1.1, d - 1.1, h - 0.9, 0.72);
-        furnish(cx, cz);
+        await litRoom(cx, cz, w - 1.1, d - 1.1, h - 0.9, 0.72);
+        await furnish(cx, cz);
         for (let k = -1; k <= 1; k++) bx(w - 0.9, 0.2, 0.28, 0x53331e, cx, h - 0.3, cz + k * 2.6);
       })(1796, 46);
 try { if (window.__folkAddSpot) window.__folkAddSpot('徽派民居', 1796, 46, 9232639); } catch (eS) {}
 
       // ---------- 2) 北京四合院 ----------
-      (function siheyuan(cx, cz) {
+      await (async function siheyuan(cx, cz) {
         const W = 24, D = 20, WH2 = 3.2;
         bx(W + 1.2, 0.3, D + 1.2, 0x9a958c, cx, 0.15, cz);
         bx(W - 0.6, 0.16, D - 0.6, 0xa8a294, cx, 0.36, cz);
@@ -39032,10 +39043,10 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('徽派民居', 1796, 46, 9
         bx(0.14, 0.14, 0.14, 0xc9a24a, gx - 0.6, 2.2, gz + 1.22);
         bx(0.14, 0.14, 0.14, 0xc9a24a, gx + 0.6, 2.2, gz + 1.22);
         bx(3.6, 0.4, 1.4, 0x9aa0a4, gx, 3.75, gz + 1.1);
-        folkRoof(gx, gz + 0.6, 4.6, 2.6, 3.95, 1.3);
+        await folkRoof(gx, gz + 0.6, 4.6, 2.6, 3.95, 1.3);
         // 正房（北）
         const hx = cx, hz = cz - D / 2 + 3.4, HW = 13, HD = 6.2, HH = 4.0;
-        plinth(hx, hz, HW, HD, 0.55);
+        await plinth(hx, hz, HW, HD, 0.55);
         solid(HW, HH, 0.6, 0x9a958c, hx, HH / 2, hz - HD / 2);
         solid(0.6, HH, HD, 0x9a958c, hx - HW / 2, HH / 2, hz);
         solid(0.6, HH, HD, 0x9a958c, hx + HW / 2, HH / 2, hz);
@@ -39043,13 +39054,13 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('徽派民居', 1796, 46, 9
         solid(4.6, HH, 0.6, 0x9a958c, hx + 4.0, HH / 2, hz + HD / 2);
         bx(3.8, HH - 2.7, 0.8, 0x9a958c, hx, 2.7 + (HH - 2.7) / 2, hz + HD / 2);
         bx(1.1, 2.6, 0.15, 0x3a2a1c, hx - 1.5, 1.3, hz + HD / 2 + 0.6, 0, -0.95, 0);
-        for (const s of [-1, 1]) win(hx + s * 4.3, 2.8, hz + HD / 2, 2.2, 1.3, 1, 0x6b4326);
-        gableRoof(hx, hz, HW, HD, HH + 0.05, 2.1, 0x9a958c);
+        for (const s of [-1, 1]) await win(hx + s * 4.3, 2.8, hz + HD / 2, 2.2, 1.3, 1, 0x6b4326);
+        await gableRoof(hx, hz, HW, HD, HH + 0.05, 2.1, 0x9a958c);
         bx(HW - 1.2, 0.1, HD - 1.2, 0x8b8377, hx, 0.6, hz);
-        litRoom(hx, hz, HW - 1.1, HD - 1.1, HH - 0.8, 0.58);
-        furnish(hx, hz + 0.5);
+        await litRoom(hx, hz, HW - 1.1, HD - 1.1, HH - 0.8, 0.58);
+        await furnish(hx, hz + 0.5);
         // 东西厢房
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const wx = cx + s * (W / 2 - 2.6), wz = cz + 1.0, WW = 4.8, WD = 9.4, WHh = 3.5;
           bx(WW + 1, 0.3, WD + 1, 0x9a958c, wx, 0.15, wz);
           solid(WW, WHh, 0.55, 0x9a958c, wx, WHh / 2, wz - WD / 2);
@@ -39059,7 +39070,7 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('徽派民居', 1796, 46, 9
           solid(0.55, WHh, 3.4, 0x9a958c, wx + s * (WW / 2), WHh / 2, wz + 3.0);
           bx(0.55, WHh - 2.5, 0.9, 0x9a958c, wx + s * (WW / 2), 2.5 + (WHh - 2.5) / 2, wz);
           bx(0.24, 2.4, 1.6, 0x3a2a1c, wx + s * (WW / 2), 1.2, wz);
-          gableRoof(wx, wz, WW, WD, WHh + 0.05, 1.7, 0x9a958c);
+          await gableRoof(wx, wz, WW, WD, WHh + 0.05, 1.7, 0x9a958c);
           bx(WW - 0.7, 0.1, WD - 0.7, 0x8b8377, wx, 0.5, wz);
         }
         // 倒座房（南，沿街）
@@ -39083,9 +39094,9 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('徽派民居', 1796, 46, 9
 try { if (window.__folkAddSpot) window.__folkAddSpot('北京四合院', 1840, 46, 16767370); } catch (eS) {}
 
       // ---------- 3) 贵州石板房 ----------
-      (function shibanfang(cx, cz) {
+      await (async function shibanfang(cx, cz) {
         const w = 12, d = 9.5, h = 3.2, dw = 1.9;
-        plinth(cx, cz, w, d, 0.5, 0x7f7c75);
+        await plinth(cx, cz, w, d, 0.5, 0x7f7c75);
         // 石墙：整面墙 + 外贴石块（石块只做装饰，不登记碰撞）
         solid(w, h, 0.7, 0x8f8c85, cx, h / 2, cz - d / 2);
         solid(0.7, h, d, 0x8f8c85, cx - w / 2, h / 2, cz);
@@ -39094,14 +39105,14 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('北京四合院', 1840, 46
         solid((w - dw) / 2, h, 0.7, 0x8f8c85, cx + (dw / 2 + (w - dw) / 4), h / 2, cz + d / 2);
         bx(dw + 1.4, h - 2.5, 0.8, 0x8f8c85, cx, 2.5 + (h - 2.5) / 2, cz + d / 2);
         const tones = [0x9a978f, 0x817f78, 0xa5a29a, 0x8d8b84];
-        for (let r = 0; r < 4; r++) {
+        for (let r = 0; r < 4; r++) {await __cfYieldIfDue();
           const n = 8 - r, cw = (w - 2.4) / n;
-          for (let k = 0; k < n; k++) {
+          for (let k = 0; k < n; k++) {await __cfYieldIfDue();
             const sx2 = cx - w / 2 + 1.2 + cw * (k + 0.5) + (r % 2) * cw / 2;
             bx(cw - 0.14, 0.5, 0.14, tones[(r * 3 + k) % 4], sx2, 0.62 + r * 0.62, cz + d / 2 + 0.32);
             bx(cw - 0.14, 0.5, 0.14, tones[(r * 3 + k + 1) % 4], sx2, 0.62 + r * 0.62, cz - d / 2 - 0.32);
           }
-          for (let k = 0; k < 6; k++) {
+          for (let k = 0; k < 6; k++) {await __cfYieldIfDue();
             const sz2 = cz - d / 2 + 1.6 + (d - 3.2) / 6 * (k + 0.5);
             bx(0.14, 0.5, (d - 3.2) / 6 - 0.14, tones[(r + k) % 4], cx - w / 2 - 0.32, 0.62 + r * 0.62, sz2);
             bx(0.14, 0.5, (d - 3.2) / 6 - 0.14, tones[(r * 2 + k) % 4], cx + w / 2 + 0.32, 0.62 + r * 0.62, sz2);
@@ -39111,20 +39122,20 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('北京四合院', 1840, 46
         for (const s of [-1, 1]) bx(0.4, 2.6, 0.6, 0x9a978f, cx + s * (dw / 2 + 0.2), 1.3, cz + d / 2 + 0.12);
         bx(dw + 1.0, 0.34, 0.7, 0x9a978f, cx, 2.7, cz + d / 2 + 0.12);
         bx(dw * 0.52, 2.4, 0.15, 0x4a3423, cx - dw / 2 + 0.4, 1.2, cz + d / 2 + 0.55, 0, -0.95, 0);
-        win(cx + 3.5, 2.2, cz + d / 2, 0.9, 0.7, 1, 0x9a978f);
-        win(cx - 3.5, 2.2, cz + d / 2, 0.9, 0.7, 1, 0x9a978f);
+        await win(cx + 3.5, 2.2, cz + d / 2, 0.9, 0.7, 1, 0x9a978f);
+        await win(cx - 3.5, 2.2, cz + d / 2, 0.9, 0.7, 1, 0x9a978f);
         // 石板屋顶：两坡 + 一层层石片（只贴三层，不再叠成楼梯）
         const rh = 2.3;
-        gableRoof(cx, cz, w, d, h + 0.05, rh, 0x8f8c85);
+        await gableRoof(cx, cz, w, d, h + 0.05, rh, 0x8f8c85);
         const ang2 = Math.atan2(rh, (w + 2) / 2), Ls = Math.sqrt(((w + 2) / 2) ** 2 + rh * rh);
-        for (let i = 0; i < 3; i++) {
-          for (const s of [-1, 1]) {
+        for (let i = 0; i < 3; i++) {await __cfYieldIfDue();
+          for (const s of [-1, 1]) {await __cfYieldIfDue();
             const t = (i + 0.5) / 3;
             bx(Ls / 3.1, 0.1, d + 2.2, i % 2 ? 0x74777a : 0x8a8d90,
               cx + s * ((w + 2) / 2) * (0.5 - t * 0.5) * 0.98, h + rh * (1 - t) * 0.5 + 0.06, cz, 0, 0, -s * ang2);
           }
         }
-        litRoom(cx, cz, w - 1.2, d - 1.2, h - 0.8, 0.52);
+        await litRoom(cx, cz, w - 1.2, d - 1.2, h - 0.8, 0.52);
         bx(w - 1.0, 0.1, d - 1.0, 0x8a8478, cx, 0.55, cz);
         putM(new THREE.CylinderGeometry(1.0, 1.1, 0.6, 10), detMat(0x6d7378), cx - 3, 0.9, cz - 1.8);
         putM(new THREE.CylinderGeometry(0.9, 0.9, 0.1, 10), detMat(0x2b2620), cx - 3, 1.22, cz - 1.8);
@@ -39135,9 +39146,9 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('北京四合院', 1840, 46
 try { if (window.__folkAddSpot) window.__folkAddSpot('石板房', 1880, 46, 14079702); } catch (eS) {}
 
       // ---------- 4) 湘西吊脚楼（下层架空，可走进去） ----------
-      (function diaojiao(cx, cz) {
+      await (async function diaojiao(cx, cz) {
         const w = 12, d = 10, floorY = 2.5;
-        for (const sx of [-1, 1]) for (const k of [-1.5, -0.5, 0.5, 1.5]) {
+        for (const sx of [-1, 1]) for (const k of [-1.5, -0.5, 0.5, 1.5]) {await __cfYieldIfDue();
           solid(0.5, floorY, 0.5, 0x5a3a22, cx + sx * (w / 2 - 1.2), floorY / 2, cz + k * (d / 3.2));
         }
         bx(w + 0.6, 0.4, d + 0.6, 0x6b4a2c, cx, floorY + 0.2, cz);
@@ -39153,8 +39164,8 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('石板房', 1880, 46, 1407
         for (let k = -4; k <= 4; k++) bx(0.12, 1.0, 0.12, 0x53331e, cx + k * 1.45, floorY + 0.78, cz + d / 2 + 1.6);
         bx(w + 2.2, 0.14, 0.16, 0x53331e, cx, floorY + 1.32, cz + d / 2 + 1.6);
         bx(w + 2.2, 0.44, 0.14, 0xb98a55, cx, floorY + 1.0, cz + d / 2 + 1.5);
-        for (const s of [-1, 1]) win(cx + s * 3.4, floorY + 1.85, cz + d / 2 - 0.05, 2.0, 1.3, 1, 0x6b4326);
-        gableRoof(cx, cz, w, d, floorY + 3.1, 2.0, 0x7c4a2c);
+        for (const s of [-1, 1]) await win(cx + s * 3.4, floorY + 1.85, cz + d / 2 - 0.05, 2.0, 1.3, 1, 0x6b4326);
+        await gableRoof(cx, cz, w, d, floorY + 3.1, 2.0, 0x7c4a2c);
         for (let i = 0; i < 6; i++) bx(1.5, 0.16, 0.55, 0x6b4a2c, cx + w / 2 + 1.5, 0.32 + i * 0.37, cz + 2.4 - i * 0.52);
         for (let i = 0; i < 5; i++) putM(new THREE.CylinderGeometry(0.13, 0.13, 0.5, 6), detMat(0x6b4a2c), cx - 3 + i * 0.3, 0.35, cz - 2.4, 0, 0, Math.PI / 2);
         bx(1.6, 0.7, 1.2, 0x53331e, cx - 3, 0.35, cz - 2.4);
@@ -39166,10 +39177,10 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('石板房', 1880, 46, 1407
 try { if (window.__folkAddSpot) window.__folkAddSpot('吊脚楼', 1910, 47, 10354628); } catch (eS) {}
 
       // ---------- 5) 福建土楼 ----------
-      (function tulou(cx, cz) {
+      await (async function tulou(cx, cz) {
         const R = 11, H = 9.6, TH = 1.6, SEG = 24;
         const matEarth = new THREE.MeshLambertMaterial({ color: EARTH });
-        for (let i = 0; i < SEG; i++) {
+        for (let i = 0; i < SEG; i++) {await __cfYieldIfDue();
           const a = (i + 0.5) / SEG * Math.PI * 2;
           // 大门朝南（+z）：留 2 段
           if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a)) - Math.PI / 2) < 0.24) continue;
@@ -39181,12 +39192,12 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('吊脚楼', 1910, 47, 1035
             Math.max(1.5, Math.abs(Math.sin(a)) * segW + TH * Math.abs(Math.cos(a))), H);
           putM(BX(segW + 0.3, 0.3, TH + 0.55), detMat(0x4a4f55), px, H + 0.12, pz, 0, -a + Math.PI / 2, 0);
           // 夯土分层线（每 1.5m 一道，土楼的标志性横纹）
-          for (let f = 1; f <= 5; f++) {
+          for (let f = 1; f <= 5; f++) {await __cfYieldIfDue();
             putM(BX(segW - 0.05, 0.1, TH + 0.08), detMat(0xa87a48), px, f * 1.55, pz, 0, -a + Math.PI / 2, 0);
           }
           // 外墙小窗（三层）
           const wa = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)) - Math.PI / 2);
-          if (wa > 0.35) for (let f = 0; f < 3; f++) {
+          if (wa > 0.35) for (let f = 0; f < 3; f++) {await __cfYieldIfDue();
             putM(BX(0.75, 1.0, 0.24), detMat(0x2b2620), cx + Math.cos(a) * (R + TH / 2), 2.6 + f * 2.5, cz + Math.sin(a) * (R + TH / 2), 0, -a + Math.PI / 2, 0);
           }
         }
@@ -39196,15 +39207,15 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('吊脚楼', 1910, 47, 1035
         putM(new THREE.CylinderGeometry(R + 2.0, R + 2.0, 0.26, 30, 1, true), matDS(EAVE), cx, H + 0.22, cz);
         putM(new THREE.CylinderGeometry(R - 2.3, R - 2.3, 0.3, 30, 1, true), matDS(0x3a3f45), cx, H + 2.95, cz);
         // 内环三层木廊
-        for (let f = 0; f < 3; f++) {
+        for (let f = 0; f < 3; f++) {await __cfYieldIfDue();
           const yy = 2.3 + f * 2.9;
           putM(new THREE.CylinderGeometry(R - TH - 0.15, R - TH - 0.15, 0.16, 30, 1, true), matDS(0x7c4a2c), cx, yy, cz);
-          for (let i = 0; i < 18; i++) {
+          for (let i = 0; i < 18; i++) {await __cfYieldIfDue();
             const a = i / 18 * Math.PI * 2;
             putM(new THREE.CylinderGeometry(0.1, 0.1, 2.8, 5), detMat(0x6b4326), cx + Math.cos(a) * (R - TH - 0.15), yy + 1.45, cz + Math.sin(a) * (R - TH - 0.15));
           }
           // 内立面门洞（黑洞感）
-          for (let i = 0; i < 18; i++) {
+          for (let i = 0; i < 18; i++) {await __cfYieldIfDue();
             const a = (i + 0.5) / 18 * Math.PI * 2;
             putM(BX(1.5, 2.1, 0.2), detMat(0x231e19), cx + Math.cos(a) * (R - TH - 0.08), yy + 1.2, cz + Math.sin(a) * (R - TH - 0.08), 0, -a + Math.PI / 2, 0);
           }
@@ -39229,9 +39240,9 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('吊脚楼', 1910, 47, 1035
 try { if (window.__folkAddSpot) window.__folkAddSpot('福建土楼', 1945, 44, 16761994); } catch (eS) {}
 
       // ---------- 6) 蒙古包 ----------
-      (function yurt(cx, cz) {
+      await (async function yurt(cx, cz) {
         const R = 5.2, H = 2.2, SEG = 12;
-        for (let i = 0; i < SEG; i++) {
+        for (let i = 0; i < SEG; i++) {await __cfYieldIfDue();
           const a = (i + 0.5) / SEG * Math.PI * 2;
           if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a)) + Math.PI / 2) < 0.32) continue;
           const px = cx + Math.cos(a) * R, pz = cz + Math.sin(a) * R;
@@ -39244,7 +39255,7 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('福建土楼', 1945, 44, 1
         // 顶部天窗（毡盖 + 三角木架）
         putM(new THREE.CylinderGeometry(1.15, 1.3, 0.4, 12), detMat(0xd9d1bf), cx, H + R * 0.6 + 0.1, cz);
         putM(new THREE.CylinderGeometry(0.95, 0.95, 0.1, 12), detMat(0x6b4a2c), cx, H + R * 0.6 + 0.48, cz);
-        for (const yy of [0.35, 1.35]) {
+        for (const yy of [0.35, 1.35]) {await __cfYieldIfDue();
           putM(new THREE.CylinderGeometry(R + 0.05, R + 0.05, 0.14, 26, 1, true), matDS(yy < 1 ? 0x9a3b2c : 0x2f6b8a), cx, yy, cz);
         }
         // 门：木框 + 红门帘
@@ -39262,7 +39273,7 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('福建土楼', 1945, 44, 1
 try { if (window.__folkAddSpot) window.__folkAddSpot('蒙古包', 1800, 76, 13625599); } catch (eS) {}
 
       // ---------- 7) 陕北窑洞（窑口朝北，对着街） ----------
-      (function yaodong(cx, cz) {
+      await (async function yaodong(cx, cz) {
         const n = 3, ww = 4.4, gap = 1.7, span = n * ww + (n + 1) * gap, dep = 8, H2 = 3.2;
         const zf = cz, zc = cz + dep / 2, zb = cz + dep;
         // 盖在窑洞顶上的黄土 + 崖顶草皮（不能挡窑口，所以只盖在 zf 之后）
@@ -39272,7 +39283,7 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('蒙古包', 1800, 76, 1362
         // 窑洞背后那堵厚土
         bx(span + 4, H2 + 2.9, 5, EARTH, cx, (H2 + 2.9) / 2, zb + 2.5);
         bx(span + 5, 0.5, 6.2, 0x9c7343, cx, H2 + 3.1, zb + 2.5);
-        for (let i = 0; i < n; i++) {
+        for (let i = 0; i < n; i++) {await __cfYieldIfDue();
           const ox = cx - span / 2 + gap + ww / 2 + i * (ww + gap);
           // 窑腿（两侧墙垛）：实心、有碰撞
           solid(gap + 0.1, H2 + 0.3, dep, EARTH, ox - ww / 2 - gap / 2, (H2 + 0.3) / 2, zc);
@@ -39313,9 +39324,9 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('蒙古包', 1800, 76, 1362
 try { if (window.__folkAddSpot) window.__folkAddSpot('陕北窑洞', 1848, 80, 16765088); } catch (eS) {}
 
       // ---------- 8) 广东镬耳屋（门朝北，对着街） ----------
-      (function wokhouse(cx, cz) {
+      await (async function wokhouse(cx, cz) {
         const w = 14, d = 10, h = 4.2, dw = 2.4, fz = cz - d / 2;
-        plinth(cx, cz, w, d, 0.6);
+        await plinth(cx, cz, w, d, 0.6);
         solid(w, h, 0.65, 0xe8e2d4, cx, h / 2, cz + d / 2);
         solid(0.65, h, d, 0xe8e2d4, cx - w / 2, h / 2, cz);
         solid(0.65, h, d, 0xe8e2d4, cx + w / 2, h / 2, cz);
@@ -39327,34 +39338,34 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('陕北窑洞', 1848, 80, 1
         bx(dw * 0.52, 2.6, 0.16, 0x3a2a1c, cx - dw / 2 + 0.42, 1.3, fz - 0.62, 0, 0.95, 0);
         for (const a of [-1, 1]) for (const b of [-1, 1]) bx(0.1, 0.1, 0.1, 0xc9a24a, cx + a * 0.6, 1.9 + b * 0.35, fz - 0.16);
         bx(dw + 0.8, 0.16, 1.0, 0x8b8f92, cx, 0.62, fz - 0.3);
-        for (const s of [-1, 1]) win(cx + s * 4.5, 2.9, fz, 1.2, 0.9, -1, 0x9aa0a4);
-        for (const s of [-1, 1]) {
+        for (const s of [-1, 1]) await win(cx + s * 4.5, 2.9, fz, 1.2, 0.9, -1, 0x9aa0a4);
+        for (const s of [-1, 1]) {await __cfYieldIfDue();
           const ex = cx + s * (w / 2 + 0.05);
           putM(new THREE.TorusGeometry(2.3, 0.62, 8, 18, Math.PI), detMat(0x4a4f55), ex, h + 0.9, cz);
           bx(1.0, 2.6, d * 0.5, 0xe8e2d4, ex, h + 0.9, cz);
           bx(1.0, 0.28, d * 0.86, 0x4a4f55, ex, h + 2.05, cz);
           for (const sz of [-1, 1]) bx(0.9, 0.7, 0.9, 0xe8e2d4, ex, h + 0.75, cz + sz * (d * 0.25));
         }
-        gableRoof(cx, cz, w, d, h + 0.05, 2.0, 0xe8e2d4);
+        await gableRoof(cx, cz, w, d, h + 0.05, 2.0, 0xe8e2d4);
         bx(w - 1.0, 0.1, d - 1.0, 0x8b8377, cx, 0.65, cz);
-        litRoom(cx, cz, w - 1.2, d - 1.2, h - 0.8, 0.62);
-        furnish(cx, cz + 0.5);
+        await litRoom(cx, cz, w - 1.2, d - 1.2, h - 0.8, 0.62);
+        await furnish(cx, cz + 0.5);
       })(1892, 76);
 try { if (window.__folkAddSpot) window.__folkAddSpot('广东镬耳屋', 1892, 76, 14202111); } catch (eS) {}
 
       // ---------- 石板街 + 街沿 + 石凳 + 竹丛 + 村口牌坊 ----------
-      pbox(200, 0.09, 7.0, 'stone', 1868, 0.05, 62, 2.5);
-      pbox(6.4, 0.09, 48, 'stone', 1870, 0.05, 40, 2.5);
-      for (const s of [-1, 1]) {
+      await pbox(200, 0.09, 7.0, 'stone', 1868, 0.05, 62, 2.5);
+      await pbox(6.4, 0.09, 48, 'stone', 1870, 0.05, 40, 2.5);
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
         bx(0.7, 0.32, 200, 0x9a958c, 1868 + s * 3.7, 0.16, 62);
         for (let i = 0; i < 13; i++) bx(0.55, 0.28, 0.55, 0x8d8b84, 1868 + s * 3.7, 0.46, 16 + i * 7.4);
       }
-      for (const [sx2, sz2] of [[1816, 57], [1862, 57], [1900, 57], [1826, 67], [1876, 67], [1930, 57]]) {
+      for (const [sx2, sz2] of [[1816, 57], [1862, 57], [1900, 57], [1826, 67], [1876, 67], [1930, 57]]) {await __cfYieldIfDue();
         bx(2.2, 0.28, 0.62, 0x9a958c, sx2, 0.55, sz2);
         for (const s of [-1, 1]) bx(0.36, 0.5, 0.55, 0x8d8b84, sx2 + s * 0.85, 0.25, sz2);
       }
-      for (const [bx2, bz2] of [[1770, 28], [1824, 28], [1900, 30], [1968, 28], [1772, 98], [1922, 96]]) {
-        for (let i = 0; i < 7; i++) {
+      for (const [bx2, bz2] of [[1770, 28], [1824, 28], [1900, 30], [1968, 28], [1772, 98], [1922, 96]]) {await __cfYieldIfDue();
+        for (let i = 0; i < 7; i++) {await __cfYieldIfDue();
           const px = bx2 + (Math.random() - 0.5) * 2.4, pz = bz2 + (Math.random() - 0.5) * 2.4;
           const hh = 4.5 + Math.random() * 2.5;
           putM(new THREE.CylinderGeometry(0.09, 0.12, hh, 5), detMat(0x6f8a3e), px, hh / 2, pz);
@@ -39362,13 +39373,13 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('广东镬耳屋', 1892, 76
         }
       }
       // 村口牌坊（两柱一间）
-      for (const s of [-1, 1]) {
+      for (const s of [-1, 1]) {await __cfYieldIfDue();
         solid(0.7, 4.6, 0.7, 0x9a3b2c, 1868 + s * 4.3, 2.3, 22);
         bx(1.2, 0.4, 1.2, 0x9aa0a4, 1868 + s * 4.3, 0.2, 22);
         put(new THREE.SphereGeometry(0.42, 10, 8), 0xd94a3a, 1868 + s * 4.3, 4.0, 22, 0, 0, 0, true);
       }
       bx(10.4, 0.5, 1.2, 0x6a5140, 1868, 4.9, 22);
-      folkRoof(1868, 22, 9.0, 2.6, 5.15, 1.7);
+      await folkRoof(1868, 22, 9.0, 2.6, 5.15, 1.7);
       bx(3.6, 1.0, 0.16, 0xd8cfae, 1868, 4.0, 21.42);
       bx(3.1, 0.52, 0.1, 0x2b2620, 1868, 4.0, 21.34);
     })();
@@ -39387,39 +39398,39 @@ try { if (window.__folkAddSpot) window.__folkAddSpot('广东镬耳屋', 1892, 76
 // 5) 演出期间每帧 clearInput()，玩家自然动不了，不必去改移动逻辑。
 // 6) 演出期间会把雾推远（否则 1600m 外的新城被雾完全吃掉），结束后恢复原值。
 
-var FLIGHT = null;                       // 过场状态对象（null = 未激活）
+;await __cfYieldIfDue();var FLIGHT = null;                       // 过场状态对象（null = 未激活）
 // 各阶段结束时刻（秒）。总时长约 53s。【fix54】已按用户要求移除跳过功能。
-const FLIGHT_T = { taxi: 14.0, rotate: 15.2, lift: 16.8, climb: 20.5, cruise: 26.5, descend: 31.5, land: 34.0, done: 35.5 };   // 【fix191】留 14 秒给人物爬舷梯（原来 6 秒就滑跑，人还在梯子上），全程仍比原来 53 秒快
-const FLIGHT_BOARD_END = 4.0;            // 登机段结束（之后飞机开始滑跑）
+;await __cfYieldIfDue();const FLIGHT_T = { taxi: 14.0, rotate: 15.2, lift: 16.8, climb: 20.5, cruise: 26.5, descend: 31.5, land: 34.0, done: 35.5 };   // 【fix191】留 14 秒给人物爬舷梯（原来 6 秒就滑跑，人还在梯子上），全程仍比原来 53 秒快
+;await __cfYieldIfDue();const FLIGHT_BOARD_END = 4.0;            // 登机段结束（之后飞机开始滑跑）
 // 【占位新城】—— 用户说"另一个城市一会给你说后续的开发"，所以这里先放一座**占位城市**：
 // 一条跑道 + 一片楼群天际线 + 城市名标牌，够飞机降落、够看出"到了另一座城"。
 // TODO(待用户给需求)：把这里换成真正的第二座城市（路网/街区/可交互内容）。
-const DEST = { x: 1550, z: -285, runwayHalf: 200 };
+;await __cfYieldIfDue();const DEST = { x: 1550, z: -285, runwayHalf: 200 };
 // 布局（自西向东，全部绝对世界坐标；DEST = 临海市中心）：
 //   x 1010~1230  临海市机场跑道（飞机沿 +X 从西边进近落地）
 //   x 1250~1490  西岸 CBD（现代）
 //   x 1510~1630  河流（宽 120，沿 Z 贯穿全城）
 //   x 1650~1930  东岸中式古建群
 // ⚠️ 跑道必须放在最西侧：原来的跑道（x 1350~1750）会**横跨河流**，是硬冲突。
-const LH = {
+;await __cfYieldIfDue();const LH = {
   rwyCx: DEST.x - 430, rwyHalf: 110,
   cdX0: DEST.x - 300, cdX1: DEST.x - 60,
   rivX0: DEST.x - 40, rivX1: DEST.x + 80,
   ancX0: DEST.x + 100, ancX1: DEST.x + 630,   // 【fix105】380→630：古建城东扩，给传统院落/木塔留地
   z0: DEST.z - 480, z1: DEST.z + 200
 };
-window.__LHRDY = 1;
+;await __cfYieldIfDue();window.__LHRDY = 1;
 // 【fix79】直接**指向 buildings 数组**，而不是另建一个列表！
 // 原因：钩爪/射线/碰撞（boxHitsBuildings、hasLineOfSight、grappleTarget 等）走的都是
 // buildings，而它们在**加载期**就会被调用（addOutskirts 等），那时 const person 还在 TDZ ——
 // 所以那些地方既不能引用 person、也不能靠它判断坐标。让 LH_BLD 就是 buildings 本身，
 // 建城时 push 进去的盒子自然对所有遍历生效，且完全不碰 person。
-var LH_BLD = buildings;
-const LH_WATER = { mesh: null, tex: null };   // 水面波纹层（每帧平移 UV）
-const LH_GROUND = { mesh: null };             // 临海市地面（雨天要压暗成"湿路面"）
+;await __cfYieldIfDue();var LH_BLD = buildings;
+;await __cfYieldIfDue();const LH_WATER = { mesh: null, tex: null };   // 水面波纹层（每帧平移 UV）
+;await __cfYieldIfDue();const LH_GROUND = { mesh: null };             // 临海市地面（雨天要压暗成"湿路面"）
 // 飞机关键帧：[时刻, x, y, 俯仰角]。y = 5.552 时主轮正好贴地（见 addAirport 里的 PLANE_GEAR_Y）。
-const FLIGHT_KEY_Y = 3.47 * 1.6;
-const FLIGHT_KEYS = [
+;await __cfYieldIfDue();const FLIGHT_KEY_Y = 3.47 * 1.6;
+;await __cfYieldIfDue();const FLIGHT_KEYS = [
   [0,                 -100, FLIGHT_KEY_Y, 0.000],   // 停机待发（跑道西端）
   // ★ 滑跑/抬轮/离地必须压在跑道长度之内：跑道半长只有 105m（x ∈ [-105,105]）。
   //   fix43 第一版把滑跑终点写到 x=262，结果飞机早就冲出跑道端、在草地上继续加速，
@@ -39433,9 +39444,9 @@ const FLIGHT_KEYS = [
   [FLIGHT_T.land,     1120, FLIGHT_KEY_Y, 0.000],   // ★ 临海市机场跑道触地（城市最西侧）
   [FLIGHT_T.done,     1255, FLIGHT_KEY_Y, 0.000]    // 滑行减速停住（跑道东端）
 ];
-const flightCloud = { group: null, mat: null };
+;await __cfYieldIfDue();const flightCloud = { group: null, mat: null };
 // ---- 关键帧插值：找到 t 所在区间做 smoothstep，保证速度连续、没有折角 ----
-function flightSample(t) {
+;await __cfYieldIfDue();function flightSample(t) {
   const K = FLIGHT_KEYS;
   if (t <= K[0][0]) return { x: K[0][1], y: K[0][2], pitch: K[0][3] };
   for (let i = 1; i < K.length; i++) {
@@ -39449,18 +39460,18 @@ function flightSample(t) {
   const L = K[K.length - 1];
   return { x: L[1], y: L[2], pitch: L[3] };
 }
-function smooth01(a, b, t) { const u = Math.min(1, Math.max(0, (t - a) / Math.max(1e-6, b - a))); return u * u * (3 - 2 * u); }
+;await __cfYieldIfDue();function smooth01(a, b, t) { const u = Math.min(1, Math.max(0, (t - a) / Math.max(1e-6, b - a))); return u * u * (3 - 2 * u); }
 
 // ---- 舱门世界坐标：用矩阵变换算，飞机位置改了也不用改这里 ----
 // 注意返回的是**共享临时向量**，调用方只能立即取数（不要长期持有）——
 // 这个函数每帧都会被"登机提示"的判断调用，顺手 clone 一份就是每帧一次对象分配。
-const _doorTmp = new THREE.Vector3();
-function flightDoorWorld() {
+;await __cfYieldIfDue();const _doorTmp = new THREE.Vector3();
+;await __cfYieldIfDue();function flightDoorWorld() {
   // 前客舱门在机身局部 (R+0.03, -0.02, 6.9)
   return _doorTmp.set(1.28 + 0.03, -0.02, 6.9).applyMatrix4(AIRLINER.matrixWorld);
 }
 // ---- 初始化演出专用布景：远海 + 占位新城 + 云 + 舱门板 + 登机梯 ----
-function initFlightScenery() {
+;await __cfYieldIfDue();async function initFlightScenery() {
   // (1) 远海：地图地面只到 ±500，飞出去就是虚空，所以要在**地图之外**铺海面兜住。
   // ⚠️ 范围只能从 x=500 起，绝不能铺成本城也覆盖的大平面：
   //    本城乡村丘陵有低于海平面的低谷（地形会到 -4m 左右），海平面一盖上去，
@@ -39474,7 +39485,7 @@ function initFlightScenery() {
 // 【fix168】用户："右边那个深蓝色的也做成这种" —— 两城之间的海也换成同款反光涟漪水面。
 const _seaCv = document.createElement('canvas'); _seaCv.width = _seaCv.height = 256;
 const _seaCtx = _seaCv.getContext('2d');
-for (let i = 0; i < 620; i++) {
+for (let i = 0; i < 620; i++) {await __cfYieldIfDue();
   const _x = Math.random() * 256, _y = Math.random() * 256, _w = 12 + Math.random() * 40;
   _seaCtx.strokeStyle = 'rgba(220,248,255,' + (0.12 + Math.random() * 0.3).toFixed(3) + ')';
   _seaCtx.lineWidth = 1 + Math.random() * 1.8;
@@ -39501,16 +39512,16 @@ window.__woodBridge = { x0: 1492, x1: 1648, z: -120, hw: 3.4, y: 2.9 };   // 【
   const _wB = new THREE.MeshLambertMaterial({ color: 0x6d3f1c });   // 深棕：栏杆/立柱
   const _span = _wb.x1 - _wb.x0;
   // 桥面板（横板一块块铺）
-  for (let x = _wb.x0; x < _wb.x1; x += 1.6) {
+  for (let x = _wb.x0; x < _wb.x1; x += 1.6) {await __cfYieldIfDue();
     const _pl = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.22, _wb.hw * 2), (Math.round((x - _wb.x0) / 1.6) % 3 === 0) ? _wB : _wA);
     _pl.position.set(x + 0.7, _wb.y, _wb.z); _br.add(_pl);
   }
-  for (const _s of [-1, 1]) {
+  for (const _s of [-1, 1]) {await __cfYieldIfDue();
     const _bm = new THREE.Mesh(new THREE.BoxGeometry(_span, 0.4, 0.34), _wB);
     _bm.position.set((_wb.x0 + _wb.x1) / 2, _wb.y - 0.24, _wb.z + _s * (_wb.hw - 0.18)); _br.add(_bm);
     const _rl = new THREE.Mesh(new THREE.BoxGeometry(_span, 0.16, 0.18), _wA);
     _rl.position.set((_wb.x0 + _wb.x1) / 2, _wb.y + 1.05, _wb.z + _s * (_wb.hw - 0.18)); _br.add(_rl);
-    for (let x = _wb.x0 + 3; x <= _wb.x1 - 3; x += 7) {
+    for (let x = _wb.x0 + 3; x <= _wb.x1 - 3; x += 7) {await __cfYieldIfDue();
       const _po = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.4, 0.3), _wB);
       _po.position.set(x, _wb.y + 0.45, _wb.z + _s * (_wb.hw - 0.18)); _br.add(_po);
       const _lg = new THREE.Mesh(new THREE.BoxGeometry(0.42, 5.4, 0.42), _wB);
@@ -39543,12 +39554,12 @@ window.__woodBridge = { x0: 1492, x1: 1648, z: -120, hw: 3.4, y: 2.9 };   // 【
   const dgcv = document.createElement('canvas'); dgcv.width = dgcv.height = 256;
   const dgcx = dgcv.getContext('2d');
   dgcx.fillStyle = '#ffffff'; dgcx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 3000; i++) {
+  for (let i = 0; i < 3000; i++) {await __cfYieldIfDue();
     const g2 = Math.round(198 + Math.random() * 57);
     dgcx.fillStyle = 'rgb(' + g2 + ',' + g2 + ',' + g2 + ')';
     dgcx.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2);
   }
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 80; i++) {await __cfYieldIfDue();
     const g2 = Math.round(186 + Math.random() * 64);
     dgcx.fillStyle = 'rgba(' + g2 + ',' + g2 + ',' + g2 + ',0.42)';
     dgcx.beginPath(); dgcx.arc(Math.random() * 256, Math.random() * 256, 5 + Math.random() * 11, 0, 7); dgcx.fill();
@@ -39560,7 +39571,7 @@ window.__woodBridge = { x0: 1492, x1: 1648, z: -120, hw: 3.4, y: 2.9 };   // 【
   const dgPos = dgGeo.attributes.position;
   const dgCol = new Float32Array(dgPos.count * 3);
   const _dc = new THREE.Color(), _dc2 = new THREE.Color();
-  for (let i = 0; i < dgPos.count; i++) {
+  for (let i = 0; i < dgPos.count; i++) {await __cfYieldIfDue();
     const wx = dgPos.getX(i) + DEST.x, wz = dgPos.getZ(i) + DEST.z;
     // 【fix91】x<900 必须用 terrainHeight，与主城地形**完全同源**！
     // 之前这里一律用 linhaiHeight，而主城地形用的是 terrainHeight —— 接缝处高度并不相等；
@@ -39588,17 +39599,17 @@ window.__woodBridge = { x0: 1492, x1: 1648, z: -120, hw: 3.4, y: 2.9 };   // 【
   destGround.position.set(DEST.x - 95, 0, DEST.z);   // 【fix74】中心 1470→1460、y 0.03→0：覆盖 x∈[500,2420] 且与主城地形同高，消除间隙与闪烁 g.add(destGround);
   LH_GROUND.mesh = destGround;   // 交给天气系统：下雨时压暗，读起来像"湿路面"
   // ---------- 城区（临海市）：河流 + 两岸 + CBD 路网与天际线 + 中式古建群 ----------
-  buildLinhaiCity(g);
+  await buildLinhaiCity(g);
   // 跑道（沿 X，飞机一路向东进近）。★ 必须放在城市**最西侧**：
   // 原来的跑道以 DEST.x 为中心，会直接横跨河流 —— 那是硬冲突。
   const rw = new THREE.Mesh(new THREE.BoxGeometry(LH.rwyHalf * 2, 0.14, 32), new THREE.MeshLambertMaterial({ color: 0x2e3134 }));
   rw.position.set(LH.rwyCx, 0.1, DEST.z); g.add(rw);
   const rwMid = new THREE.MeshLambertMaterial({ color: 0xe8eaec });
-  for (let x = -LH.rwyHalf + 14; x <= LH.rwyHalf - 14; x += 34) {
+  for (let x = -LH.rwyHalf + 14; x <= LH.rwyHalf - 14; x += 34) {await __cfYieldIfDue();
     const d = new THREE.Mesh(new THREE.BoxGeometry(18, 0.16, 0.7), rwMid);
     d.position.set(LH.rwyCx + x, 0.19, DEST.z); g.add(d);
   }
-  for (const s of [-1, 1]) {
+  for (const s of [-1, 1]) {await __cfYieldIfDue();
     const edge = new THREE.Mesh(new THREE.BoxGeometry(LH.rwyHalf * 2, 0.16, 0.5), rwMid);
     edge.position.set(LH.rwyCx, 0.19, DEST.z + s * 15); g.add(edge);
   }
@@ -39637,10 +39648,10 @@ window.__woodBridge = { x0: 1492, x1: 1648, z: -120, hw: 3.4, y: 2.9 };   // 【
   // (3) 云：46 个云团（压扁的球拼出来），整组顶点色融合成 1~2 个网格 —— 否则是近 200 次调用
   const cg = new THREE.Group();
   const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 46; i++) {await __cfYieldIfDue();
     const cx3 = 120 + Math.random() * 1560, cy = 150 + Math.random() * 180, cz = -1000 + Math.random() * 1300;
     const n = 3 + (Math.random() * 3 | 0);
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < n; k++) {await __cfYieldIfDue();
       const s = 24 + Math.random() * 32;
       const geo = new THREE.SphereGeometry(s, 7, 5);
       geo.scale(1, 0.42, 1);
@@ -39669,24 +39680,24 @@ window.__woodBridge = { x0: 1492, x1: 1648, z: -120, hw: 3.4, y: 2.9 };   // 【
   const steelMat = new THREE.MeshLambertMaterial({ color: 0x8d949b });
   const car = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 5.0), bodyMat);
   car.position.set(0, 0.75, 0); tv.add(car);
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 4; i++) {await __cfYieldIfDue();
     const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 10), new THREE.MeshLambertMaterial({ color: 0x15181c }));
     wh.rotation.z = Math.PI / 2;
     wh.position.set(i % 2 ? 1.5 : -1.5, 0.42, i < 2 ? 1.9 : -1.9); tv.add(wh);
   }
   // 台阶：从地面爬到平台（14 级）
   const STEPS = 14, stepTopY = 4.95;
-  for (let i = 0; i < STEPS; i++) {
+  for (let i = 0; i < STEPS; i++) {await __cfYieldIfDue();
     const st = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 0.42), steelMat);
     st.position.set(0, (i + 1) * (stepTopY / STEPS), 1.2 - i * 0.44); tv.add(st);
   }
   const plat = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 2.4), steelMat);
   plat.position.set(0, stepTopY, -4.9); tv.add(plat);
-  for (const s of [-1, 1]) {                                   // 扶手
+  for (const s of [-1, 1]) {await __cfYieldIfDue();                                   // 扶手
     const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 7.4), steelMat);
     rail.position.set(s * 0.95, stepTopY * 0.62 + 1.0, -1.3);
     rail.rotation.x = -0.62; tv.add(rail);
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 4; k++) {await __cfYieldIfDue();
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.0, 0.07), steelMat);
       p.position.set(s * 0.95, 0.5 + k * 1.1, 0.4 - k * 0.44 * 2.2); tv.add(p);
     }
@@ -39778,14 +39789,14 @@ window.__woodBridge = { x0: 1492, x1: 1648, z: -120, hw: 3.4, y: 2.9 };   // 【
 // ---- 登机提示：玩家走到舱门附近就提示「按 E 登机」----
 // 只在"刚靠近 / 刚离开"时写一次 hint，之后让游戏自己的提示逻辑接管 ——
 // 每帧抢着写会和开车/任务提示打架。
-var boardPromptOn = false;
-function nearAirlinerDoor() {
+;await __cfYieldIfDue();var boardPromptOn = false;
+;await __cfYieldIfDue();function nearAirlinerDoor() {
   if (!AIRLINER || FLIGHT) return false;
   if (state !== 'walk') return false;                 // 开着车就别提示登机了
   const d = flightDoorWorld();
   return Math.hypot(person.position.x - d.x, person.position.z - d.z) < 15;
 }
-function updateBoardPrompt() {
+;await __cfYieldIfDue();function updateBoardPrompt() {
   if (!AIRLINER) return;
   const near = nearAirlinerDoor();
   if (near === boardPromptOn) return;
@@ -39800,12 +39811,12 @@ function updateBoardPrompt() {
 //   棕噪声（低频更重，听感像发动机）→ 两级低通滤波 → 增益包络 + 7.5Hz 轻微调制（转速起伏）。
 // 音量刻意压得很低（峰值约 0.085），是"轻微"的底噪而不是轰鸣。
 // 注意：浏览器要求先有用户交互才能出声 —— 玩家是点了"买票"按钮才进来的，所以满足条件。
-var FLIGHT_AUDIO = null;
+;await __cfYieldIfDue();var FLIGHT_AUDIO = null;
 // 【fix147】飞机起飞・下雨音效（原 60KB opus 重压成 33KB 后内嵌，避免二次请求）
-const RAIN_SND_URL = 'music/flight-rain.mp3';   // 【fix424】起飞雨天音效：mp3 外链（原来内嵌 61KB ogg，iPhone 不支持 ogg 容器，所以手机没声）
-let rainSndEl = null;
-let _rainSndWant = false;
-function playRainSnd() {
+;await __cfYieldIfDue();const RAIN_SND_URL = 'music/flight-rain.mp3';   // 【fix424】起飞雨天音效：mp3 外链（原来内嵌 61KB ogg，iPhone 不支持 ogg 容器，所以手机没声）
+;await __cfYieldIfDue();let rainSndEl = null;
+;await __cfYieldIfDue();let _rainSndWant = false;
+;await __cfYieldIfDue();function playRainSnd() {
   _rainSndWant = true;
   try {
     if (!rainSndEl) { rainSndEl = new Audio(RAIN_SND_URL); rainSndEl.loop = true; rainSndEl.volume = 0.55; rainSndEl.preload = 'auto'; }
@@ -39818,10 +39829,10 @@ function playRainSnd() {
     });
   } catch (e) { console.warn('[rain snd]', e); }
 }
-function stopRainSnd() { _rainSndWant = false; try { if (rainSndEl) { rainSndEl.pause(); rainSndEl.currentTime = 0; } } catch (e) {} }
-window.__rainDbg = () => ({ n: rainSndEl ? 1 : 0, d: rainSndEl ? Math.round((rainSndEl.duration || 0) * 10) / 10 : -1, t: rainSndEl ? Math.round(rainSndEl.currentTime * 10) / 10 : -1, paused: rainSndEl ? rainSndEl.paused : null, want: _rainSndWant, urlLen: (typeof RAIN_SND_URL === 'string') ? RAIN_SND_URL.length : -1 });
+;await __cfYieldIfDue();function stopRainSnd() { _rainSndWant = false; try { if (rainSndEl) { rainSndEl.pause(); rainSndEl.currentTime = 0; } } catch (e) {} }
+;await __cfYieldIfDue();window.__rainDbg = () => ({ n: rainSndEl ? 1 : 0, d: rainSndEl ? Math.round((rainSndEl.duration || 0) * 10) / 10 : -1, t: rainSndEl ? Math.round(rainSndEl.currentTime * 10) / 10 : -1, paused: rainSndEl ? rainSndEl.paused : null, want: _rainSndWant, urlLen: (typeof RAIN_SND_URL === 'string') ? RAIN_SND_URL.length : -1 });
 
-function flightAudioStart() {
+;await __cfYieldIfDue();function flightAudioStart() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -39874,7 +39885,7 @@ function flightAudioStart() {
   FLIGHT_AUDIO = { ctx: ctx, src: src, lfo: lfo, gain: gain, lp: lp, rainSrc: rainSrc, rainGain: rainGain };
   } catch (e) { console.error('[flight audio]', e); }
 }
-function flightAudioSet(v) {                    // v = 0..1 推力强度
+;await __cfYieldIfDue();function flightAudioSet(v) {                    // v = 0..1 推力强度
   const A = FLIGHT_AUDIO; if (!A) return;
   try {
     const t = A.ctx.currentTime;
@@ -39882,14 +39893,14 @@ function flightAudioSet(v) {                    // v = 0..1 推力强度
     A.lp.frequency.setTargetAtTime(170 + v * 190, t, 0.40);
   } catch (e) {}
 }
-function flightAudioStop() {
+;await __cfYieldIfDue();function flightAudioStop() {
   const A = FLIGHT_AUDIO; if (!A) return;
   FLIGHT_AUDIO = null;
   try {
     A.gain.gain.setTargetAtTime(0.0001, A.ctx.currentTime, 0.30);
     setTimeout(function () { try { A.src.stop(); A.lfo.stop(); if (A.rainSrc) A.rainSrc.stop(); A.ctx.close(); } catch (e) {} }, 1500);
   } catch (e) {}
-}function startFlightShow() {
+};await __cfYieldIfDue();function startFlightShow() {
   // 【fix133】开车冲到登机口也会弹出机票面板 → 人在车里就起飞了：车载音乐一路跟着响，
   // 落地后相机还绑在那辆停在登机口的车上（用户："卡回登机口"）。
   // 登机必须下车：还在驾驶状态就直接拦下来。
@@ -39943,10 +39954,10 @@ function flightAudioStop() {
   clearInput();
 }
 // ---- 跳过：直接到演出末尾 ----
-function skipFlightShow() { if (FLIGHT) FLIGHT.t = FLIGHT_T.done; }
+;await __cfYieldIfDue();function skipFlightShow() { if (FLIGHT) FLIGHT.t = FLIGHT_T.done; }
 // ---- 沿登机路径取点（按累计弧长）----
-const _fpA = new THREE.Vector3(), _fpB = new THREE.Vector3();
-function flightPathPoint(u) {
+;await __cfYieldIfDue();const _fpA = new THREE.Vector3(), _fpB = new THREE.Vector3();
+;await __cfYieldIfDue();function flightPathPoint(u) {
   const p = FLIGHT.path, seg = FLIGHT.seg;
   let d = u * FLIGHT.pathLen;
   for (let i = 0; i < seg.length; i++) {
@@ -39963,9 +39974,9 @@ function flightPathPoint(u) {
 // 用户："把那个返程的固定翼飞机的动画也做一下，不要直接就回来。"
 // 做法：黑场 → 把人送到主城机场 → 客机从跑道滑回来停稳 → 黑场淡出交还操作。
 // 全程 10 秒，可点「跳过」直接结束（跳过后同样落在机场、镜头归位）。
-var RET = null;
-var _retOverlay = null;
-function retOverlayEl() {
+;await __cfYieldIfDue();var RET = null;
+;await __cfYieldIfDue();var _retOverlay = null;
+;await __cfYieldIfDue();function retOverlayEl() {
   if (!_retOverlay) {
     _retOverlay = document.createElement('div');
     _retOverlay.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:80';
@@ -39973,7 +39984,7 @@ function retOverlayEl() {
   }
   return _retOverlay;
 }
-function startReturnFlight() {
+;await __cfYieldIfDue();function startReturnFlight() {
   if (window.__retTest) {}
   if (FLIGHT || RET) return;
   RET = { t: 0, swapped: false, home: null };
@@ -39984,7 +39995,7 @@ function startReturnFlight() {
   try { flightAudioStart(); } catch (e) {}
   clearInput();
 }
-function retFinish() {
+;await __cfYieldIfDue();function retFinish() {
   const el = retOverlayEl(); el.style.opacity = '0';
   // 【fix445】兜底：黑罩彻底隐藏、视觉参数还原、相机不许埋进地面或海里
   try { el.style.display = 'none'; } catch (eH) {}
@@ -40020,7 +40031,7 @@ function retFinish() {
   setHint('已回到主城机场 · 欢迎回来');
 }
 // 【fix445】看门狗：没在返程却还留着黑罩 → 强制关掉（防偶发全黑）
-setInterval(function () {
+;await __cfYieldIfDue();setInterval(function () {
   try {
     if (!RET && _retOverlay && _retOverlay.style.display !== 'none' && parseFloat(_retOverlay.style.opacity || '0') > 0.02) {
       _retOverlay.style.opacity = '0';
@@ -40028,9 +40039,9 @@ setInterval(function () {
     }
   } catch (eW) {}
 }, 600);
-window.startReturnFlight = startReturnFlight;   // 调试/兜底出口
-window.__retInfo = function () { return RET ? { t: Math.round(RET.t * 10) / 10, swapped: !!RET.swapped, camY: Math.round(camera.position.y) } : null; };
-function retTick(dt) {
+;await __cfYieldIfDue();window.startReturnFlight = startReturnFlight;   // 调试/兜底出口
+;await __cfYieldIfDue();window.__retInfo = function () { return RET ? { t: Math.round(RET.t * 10) / 10, swapped: !!RET.swapped, camY: Math.round(camera.position.y) } : null; };
+;await __cfYieldIfDue();function retTick(dt) {
   if (RET && RET.t > 20) { retFinish(); return; }   // 【fix160】超过 20 秒一律结束，杜绝卡死
   const R = RET; if (!R) return;
   // 【fix495】返程演出和去程一样会让 update() 整段 return，常规 updateDayNight 不跑。
@@ -40089,7 +40100,7 @@ function retTick(dt) {
   }
 }
 
-function flightTick(dt) {
+;await __cfYieldIfDue();function flightTick(dt) {
   // 【fix54】发动机声随阶段变化（轻微底噪，不吵）
   { const _tt = FLIGHT.t; let _vv = 0.30;
     if (_tt < FLIGHT_T.taxi) _vv = 0.22;
@@ -40176,8 +40187,8 @@ function flightTick(dt) {
   if (t >= FLIGHT_T.done) endFlightShow();
 }
 // ---- 电影化运镜 ----
-const _cA = new THREE.Vector3(), _cB = new THREE.Vector3();
-function flightCamera(t, ks, dt) {
+;await __cfYieldIfDue();const _cA = new THREE.Vector3(), _cB = new THREE.Vector3();
+;await __cfYieldIfDue();function flightCamera(t, ks, dt) {
   const F = FLIGHT;
   const plane = AIRLINER.position;
   const PZ = DEST.z;
@@ -40232,7 +40243,7 @@ function flightCamera(t, ks, dt) {
   if (Math.abs(camera.fov - wantFov) > 0.05) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
 }
 // ---- 结束/复位 ----
-function endFlightShow() {
+;await __cfYieldIfDue();function endFlightShow() {
   achUnlock('newland');    // 【fix507】发现新大陆：第一次乘坐飞机到达荷芷市（送三种传送卷各一张）
   // 【fix134】落地保险期：结束演出的瞬间清掉按键/触摸残留，1 秒内不允许开火
   _noFireUntil = performance.now() + 1000;
@@ -40276,7 +40287,7 @@ function endFlightShow() {
   clearInput();
 }
 // 初始化布景（必须在 AIRLINER 就位之后）
-try { initFlightScenery(); } catch (e) {
+;await __cfYieldIfDue();try { await initFlightScenery(); } catch (e) {
   console.error('[flight scenery]', e);
   // 【fix64】把建城异常**显示到屏幕上**：我手动加载一直是正常的，无法复现用户说的
   // "重启后荷芷市整个消失、人泡在海面"（手机实测）。看不到真实报错就只能靠猜，
@@ -40293,7 +40304,7 @@ try { initFlightScenery(); } catch (e) {
 // 建城之后再补跑一次合批，把新城并进来。
 // 重复运行是安全的：合批对"已经合并过的网格"再合并一次结果相同（幂等），
 // 而所有需要单独驱动的对象（水面/云/光柱/飞机/梯车）都已经 registerDynamicObject 排除在外。
-try { batchStaticScene(); } catch (error) { console.error('[Static batch 2 error]', error); }
+;await __cfYieldIfDue();try { await batchStaticScene(); } catch (error) { console.error('[Static batch 2 error]', error); }
 
 // ===== 【fix127】河畔新城的地面兜底 =====
 // 现象：新城市（机场/CBD/古建城）脚下的地面在很多机器上"漏空"，直接露出底下那片海，
@@ -40301,7 +40312,7 @@ try { batchStaticScene(); } catch (error) { console.error('[Static batch 2 error
 // 历史上这里是靠一块 1040×1040 的沙色平板垫着（也就是用户嫌丑的那片浅黄）。
 // 现在换成：一张带**铺装接缝 + 颗粒 + 大块色差**的程序化地面，铺在整块新城底下，
 // 颜色是暖石灰，靠近河岸带一点沙色、外围带一点草色，不再是单一纯色。
-(function districtGroundPatch() {
+;await __cfYieldIfDue();(function districtGroundPatch() {
   const DW = 1920, DCX = DEST.x - 95, DCZ = DEST.z;
   const S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
   const cx = cv.getContext('2d');
@@ -40357,7 +40368,7 @@ try { batchStaticScene(); } catch (error) { console.error('[Static batch 2 error
 // 新城区车流。关键：**不设 roadIdx** → interFor() 直接返回 null，跳过主城路口相位
 // （新城区没接那套 INTERSECTIONS 红绿灯网格；trafficDetourSide 遇到 undefined 会安全返回 0）。
 // ncMin/ncMax → updateTraffic 用自己的街区边界掉头，而不是被主城 CITY-8 判定成"已出界"原地卡死。
-function ncSpawnTrafficCar(count) {
+;await __cfYieldIfDue();function ncSpawnTrafficCar(count) {
   for (let n = 0; n < count; n++) {
     const v = makeTrafficVehicle();
     const vertical = Math.random() < 0.5;
@@ -40395,7 +40406,7 @@ function ncSpawnTrafficCar(count) {
 }
 // 新城区行人。用便服路人（faction -1、不持枪），避免在新城刷出一堆会开火的帮派；
 // 之后 recyclePedestrians 还会按玩家位置把远处的人继续搬过来（randomSidewalkSpot 已支持新城）。
-function ncSpawnResidents(count) {
+;await __cfYieldIfDue();function ncSpawnResidents(count) {
   for (let k = 0; k < count; k++) {
     const clanIdx = k % 7;
     const bodyColor = CIVILIAN_CLAN_COLORS[clanIdx];
@@ -40420,7 +40431,7 @@ function ncSpawnResidents(count) {
     });
   }
 }
-(function newCityLife() {
+;await __cfYieldIfDue();(function newCityLife() {
   // ① 路灯三件套：主城每盏灯是「灯杆 + 灯泡 + 地面光斑 pool + 灯头光晕 halo + STREET_LAMPS 登记」，
   //    新城区只有前两件，所以夜里灯头亮着、地面却是全黑（用户截图）。
   // 【fix535·2026-11-18·用户："新城市路灯照映的效果随视角移动不停变化，非常刺眼"】
@@ -40462,7 +40473,7 @@ function ncSpawnResidents(count) {
 })();
 // 【fix523】军事基地高杆灯接入主城路灯 updater：和新城 fix493 一样放在 batchStaticScene 之后，
 // 否则新建的 pool/halo 会被静态合批摘掉，逐帧 visible 控制失效。
-(function registerMilitaryBaseLamps() {
+;await __cfYieldIfDue();(function registerMilitaryBaseLamps() {
   if (!BASE_LAMPS.length || !STREET_LAMPS) return;
   const poolGeo = new THREE.CircleGeometry(16, 24);   // 基地泛光灯照得比街灯宽
   for (const p of BASE_LAMPS) {
@@ -40487,10 +40498,10 @@ function ncSpawnResidents(count) {
   }
 })();
 // 【fix129】新城建筑已全部登记进 buildings，这里把它们的可站立面网格建起来
-try { ncBuildGrid(); } catch (e) { console.error('[nc grid]', e); }
+;await __cfYieldIfDue();try { ncBuildGrid(); } catch (e) { console.error('[nc grid]', e); }
 // 【fix132】返程点光柱：用户"回程机票的位置在哪里" —— 原来返程是个**看不见的触发圈**，
 // 站在跑道东端才会突然被送回主城。这里给它一根绿色光柱 + 地面光环，走过去一眼就能看见。
-try {
+;await __cfYieldIfDue();try {
   (function returnBeacon() {
     const bg = new THREE.Group();
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.6, 16, 14, 1, true),
@@ -40514,7 +40525,7 @@ try {
 //   · 一致      → 什么都不做
 //   · 线上更新了 → 自动带 ?v=<新版本> 重载一次，从而绕开 HTML 缓存
 // 用 sessionStorage 记住"已经为这个版本重载过"，避免刷新死循环。
-(function autoUpdateGuard() {
+;await __cfYieldIfDue();(function autoUpdateGuard() {
   // 只在 http/https 下工作：file:// 直接打开时 fetch 会被拦，跳过即可
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
   const KEY = 'cf_build_reloaded';
@@ -40555,20 +40566,20 @@ try {
 // 手机根本没有键盘，所以这条路在手机上永远走不通 —— 而 PC 的"上车"之所以手机能用，
 // 是因为它走的是 tryToggle()，手机另有 HUD 按钮。
 // 改成"走到光柱自动弹对话面板"后：面板就是普通 HTML，手机上直接点按钮，两端行为一致。
-var flightPanelOpen = false;
-var flightPillarMiss = 0;                 // 关掉面板后的冷却，避免站在边缘反复弹
-var _retTicketCd = 0;                    // 【fix131】返程售票提示的冷却（没钱时别每帧刷屏）
-var _noFireUntil = 0;                    // 【fix134】这个时间戳之前禁止开火（下飞机防误触）
-const FLIGHT_PRICE_PERM = 10000;          // 永久往返机票
-const FLIGHT_PRICE_ONCE = 500;            // 单次前往机票
-function flightHasPass() { return !!(PROGRESS && PROGRESS.flightPass); }
+;await __cfYieldIfDue();var flightPanelOpen = false;
+;await __cfYieldIfDue();var flightPillarMiss = 0;                 // 关掉面板后的冷却，避免站在边缘反复弹
+;await __cfYieldIfDue();var _retTicketCd = 0;                    // 【fix131】返程售票提示的冷却（没钱时别每帧刷屏）
+;await __cfYieldIfDue();var _noFireUntil = 0;                    // 【fix134】这个时间戳之前禁止开火（下飞机防误触）
+;await __cfYieldIfDue();const FLIGHT_PRICE_PERM = 10000;          // 永久往返机票
+;await __cfYieldIfDue();const FLIGHT_PRICE_ONCE = 500;            // 单次前往机票
+;await __cfYieldIfDue();function flightHasPass() { return !!(PROGRESS && PROGRESS.flightPass); }
 // 玩家到光柱的水平距离（光柱位置由 initFlightScenery 写进 AIRLINER.userData）
-function flightPillarDist() {
+;await __cfYieldIfDue();function flightPillarDist() {
   const pil = AIRLINER && AIRLINER.userData && AIRLINER.userData.pillarPos;
   if (!pil) return 1e9;
   return Math.hypot(person.position.x - pil.x, person.position.z - pil.z);
 }
-function openFlightPanel() {
+;await __cfYieldIfDue();function openFlightPanel() {
   const p = document.getElementById('flightPanel');
   if (!p || flightPanelOpen) return;
   const permed = flightHasPass();
@@ -40589,7 +40600,7 @@ function openFlightPanel() {
 // 按钮状态单独抽出来，**面板开着时每帧刷新** ——
 // fix47 第一版只在打开面板时算一次 disabled，于是"先没钱 → 后来赚到钱"（或开发者模式加钱）时
 // 按钮会一直灰着点不动（实测点击无效、金币扣不掉）。
-function refreshFlightBtns() {
+;await __cfYieldIfDue();function refreshFlightBtns() {
   const permed = flightHasPass();
   const permBtn = document.getElementById('flBuyPerm');
   const onceBtn = document.getElementById('flBuyOnce');
@@ -40605,13 +40616,13 @@ function refreshFlightBtns() {
     onceBtn.style.filter = onceBtn.disabled ? 'grayscale(0.8)' : '';
   }
 }
-function closeFlightPanel() {
+;await __cfYieldIfDue();function closeFlightPanel() {
   const p = document.getElementById('flightPanel');
   if (p) p.style.display = 'none';
   flightPanelOpen = false;
   flightPillarMiss = 1.5;    // 关掉后给 1.5 秒冷却：要先走开再回来才会重新弹
 }
-function flightBuy(kind) {
+;await __cfYieldIfDue();function flightBuy(kind) {
   if (kind === 'cancel') { closeFlightPanel(); setHint('已取消：想飞的时候再走到光柱这边'); return; }
   const permed = flightHasPass();
   if (kind === 'perm' && !permed) {
@@ -40632,8 +40643,8 @@ function flightBuy(kind) {
   startFlightShow();                              // 付完款直接进入登机→起飞→降落演出
 }
 // 【fix232】返程也做成机票面板（和主城「新的旅途」一样），手机点按钮就能回
-var retPanelOpen = false;
-function refreshRetBtns() {
+;await __cfYieldIfDue();var retPanelOpen = false;
+;await __cfYieldIfDue();function refreshRetBtns() {
   const permed = flightHasPass();
   const d = document.getElementById('retDesc');
   const n = document.getElementById('retNote');
@@ -40651,7 +40662,7 @@ const bP = document.getElementById('retPerm');
     bO.style.opacity = (permed || gold >= FLIGHT_PRICE_ONCE) ? '1' : '0.5';
   }
 }
-function retBuy(kind) {
+;await __cfYieldIfDue();function retBuy(kind) {
   if (kind === 'cancel') { closeRetPanel(); window.__retPanelCd = performance.now() + 5000; setHint('已取消：想回去时再点绿色光柱旁边（5 秒内不会自动弹）'); return; }
   const permed = flightHasPass();
   if (kind === 'perm' && !permed) {
@@ -40667,7 +40678,7 @@ function retBuy(kind) {
   closeRetPanel();
   try { startReturnFlight(); } catch (e) { setHint('返程启动失败：' + e); }
 }
-function openRetPanel() {
+;await __cfYieldIfDue();function openRetPanel() {
   if (retPanelOpen) { refreshRetBtns(); return; }
   let p = document.getElementById('retPanel');
   if (!p) {
@@ -40691,16 +40702,16 @@ function openRetPanel() {
   p.style.display = 'flex';
   retPanelOpen = true;
 }
-function closeRetPanel() {
+;await __cfYieldIfDue();function closeRetPanel() {
   const p = document.getElementById('retPanel');
   if (p) p.style.display = 'none';
   retPanelOpen = false;
 }
-window.retBuy = retBuy;
-window.openRetPanel = openRetPanel;
-window.closeRetPanel = closeRetPanel;
+;await __cfYieldIfDue();window.retBuy = retBuy;
+;await __cfYieldIfDue();window.openRetPanel = openRetPanel;
+;await __cfYieldIfDue();window.closeRetPanel = closeRetPanel;
 // 每帧检查（非过场时）：走到光柱旁就自动弹出对话，走远了自动收起
-function updateFlightPillar(dt) {
+;await __cfYieldIfDue();function updateFlightPillar(dt) {
   if (!AIRLINER || FLIGHT) return;
   const g = AIRLINER.userData.pillarGroup;
   if (g) {                                        // 光柱缓慢自转 + 亮度脉动：远处更容易被注意到
@@ -40723,18 +40734,18 @@ function updateFlightPillar(dt) {
 // 用户要求"动态天气系统：晴天/多云/阴天/小雨，雨天路面湿润反光、雨滴与涟漪"。
 // 做法：**不另起一套光照**，而是在 updateDayNight 算完"时刻参数"之后乘一个天气系数 ——
 // 这样昼夜与天气可以叠加（黄昏+小雨、正午+多云都成立），也不会和现有昼夜逻辑打架。
-var WEATHER = { kind: 'clear', timer: 0, changeIn: 42 };
-const WEATHER_LIST = ['clear', 'clear', 'cloudy', 'overcast', 'rain'];   // 晴天权重高一些
-const WEATHER_PRESET = {
+;await __cfYieldIfDue();var WEATHER = { kind: 'clear', timer: 0, changeIn: 42 };
+;await __cfYieldIfDue();const WEATHER_LIST = ['clear', 'clear', 'cloudy', 'overcast', 'rain'];   // 晴天权重高一些
+;await __cfYieldIfDue();const WEATHER_PRESET = {
   clear:    { fogFar: 1.00, tint: 0xffffff, sun: 1.00, hemi: 0.94, wet: 0.00, name: '晴' },
   cloudy:   { fogFar: 0.84, tint: 0xdfe6ee, sun: 0.70, hemi: 1.06, wet: 0.00, name: '多云' },
   overcast: { fogFar: 0.64, tint: 0xc4cbd3, sun: 0.40, hemi: 1.22, wet: 0.18, name: '阴' },
   rain:     { fogFar: 0.46, tint: 0xa6b3c0, sun: 0.24, hemi: 1.30, wet: 1.00, name: '小雨' }
 };
-const _wxCur = { fogFar: 1, sun: 1, hemi: 1, wet: 0 };
-const _wxTint = new THREE.Color(), _wxMix = new THREE.Color();
-const RAIN = { pts: null, n: 1100 };
-function initRain() {
+;await __cfYieldIfDue();const _wxCur = { fogFar: 1, sun: 1, hemi: 1, wet: 0 };
+;await __cfYieldIfDue();const _wxTint = new THREE.Color(), _wxMix = new THREE.Color();
+;await __cfYieldIfDue();const RAIN = { pts: null, n: 1100 };
+;await __cfYieldIfDue();function initRain() {
   // ⚠️ 用 LineSegments 而不是 Points：PointsMaterial 画出来是**正方形点**，
   // 实测像"下雪/飘纸片"。雨应该是细长的线，所以每条雨两个端点。
   const geo = new THREE.BufferGeometry();
@@ -40754,7 +40765,7 @@ function initRain() {
 }
 // 每帧：推进天气状态机 → 平滑过渡 → 施加到光照 / 雾 / 雨 / 湿地面
 // ⚠️ 必须排在 updateDayNight 之后（它先算出昼夜基准，这里再乘天气系数）。
-function updateWeather(dt) {
+;await __cfYieldIfDue();function updateWeather(dt) {
   WEATHER.timer += dt;
   if (WEATHER.timer >= WEATHER.changeIn) {
     WEATHER.timer = 0;
@@ -40820,9 +40831,9 @@ function updateWeather(dt) {
 }
 
 // 雨点系统在初始化时建好（1100 个点 = 1 次 draw call，平时 visible=false 不占开销）
-try { initRain(); } catch (e) { console.error('[rain init]', e); }
+;await __cfYieldIfDue();try { initRain(); } catch (e) { console.error('[rain init]', e); }
 
-const frameLoop = () => {
+;await __cfYieldIfDue();const frameLoop = () => {
   // 【2026-10-20·fix28】GPU 上下文丢失期间先别画：往一个已经失效的上下文里反复 render，
   // 既会刷一屏黑，又很容易触发二次丢失（表现为"黑屏闪个不停"）。等 restored 事件恢复后再继续。
   if (_ctxLost) return;
@@ -41065,8 +41076,8 @@ const frameLoop = () => {
 // 灯光：three.js 的 Lambert 片元着色器会给场景里每一盏 PointLight/SpotLight 各跑一轮光照计算，
 // 强度是 0 也照样跑；项目里路灯/商铺/庙宇装饰灯是两位数，每个像素几十轮光照 → GPU 填充率被吃干。
 // 首帧前永久裁到 8 盏（手机端，强度降序、同强度保留先创建的），只执行一次，避免着色器反复重编译。
-let _lightsCapped = false, _gpuSampleAt = 0;
-function capSceneLights() {
+;await __cfYieldIfDue();let _lightsCapped = false, _gpuSampleAt = 0;
+;await __cfYieldIfDue();function capSceneLights() {
   if (!isMobile) return;
   const MAX_LIGHTS = 8;
   const pts = [];
@@ -41084,8 +41095,8 @@ function capSceneLights() {
 // 车辆合并：真机 1317 次 draw call 里 566 次来自车辆（8 辆 ≈ 70 网格/辆，上游新加的警用/军用载具
 // 没走 makeCar 的顶点色合并），每次调用约 36µs → 光车辆就 20ms。复用同一套合并函数，
 // 车轮/车门/司机/警灯/带贴图的贴花/keepAnimated 全部保留，其余不透明零件融成 1~2 个网格。
-let _mergeAt = 0;
-function mergeLateVehicleParts() {
+;await __cfYieldIfDue();let _mergeAt = 0;
+;await __cfYieldIfDue();function mergeLateVehicleParts() {
   if (!isMobile) return;
   const S = window.__cfStats || (window.__cfStats = {});
   let made = 0, touched = 0;
@@ -41124,11 +41135,11 @@ function mergeLateVehicleParts() {
 // 玩家进游戏后无法自行开启；修复：把 PROGRESS.showPerf 纳入显示条件，保留 ?debug=1 的老入口。
 // 【fix624·2026-12-04·用户："这个数据稍微往下移或者字再小一点，不要遮住小地图"】根因：浮层固定 top:8px，
 // 正好压在左上角小地图上；修复：按小地图实际底边动态下移 8px，并把字号/内边距收小一点。
-let _dbgHud = null, _dbgLast = 0, _dbgFrames = 0, _dbgFps = 0, _dbgRPrev = 0, _dbgShown = false;
+;await __cfYieldIfDue();let _dbgHud = null, _dbgLast = 0, _dbgFrames = 0, _dbgFps = 0, _dbgRPrev = 0, _dbgShown = false;
 // 【fix624】上游把「debug=1」的启动参数入口删了，只剩设置开关；测试仍需用 API 参数开面板，
 // 这里补一个缓存判断（小游戏没有地址栏，只能问启动参数），不重复调原生层。
-let _dbgQOn = null;
-function _dbgQueryOn() {
+;await __cfYieldIfDue();let _dbgQOn = null;
+;await __cfYieldIfDue();function _dbgQueryOn() {
   if (_dbgQOn !== null) return _dbgQOn;
   _dbgQOn = false;
   try {
@@ -41137,7 +41148,7 @@ function _dbgQueryOn() {
   } catch (e) {}
   return _dbgQOn;
 }
-function updateDebugHud() {
+;await __cfYieldIfDue();function updateDebugHud() {
   if (!PROGRESS.showPerf && !_dbgQueryOn() && !/[?&]debug(=|&|$)/.test(location.search || '')) { if (_dbgHud && _dbgShown) { _dbgHud.style.display = 'none'; _dbgShown = false; } return; }
   if (!_dbgHud) {
     _dbgHud = document.createElement('div');
@@ -41222,7 +41233,7 @@ function updateDebugHud() {
   const S = window.__cfStats || {};
   const ms = v => Math.round((v || 0) * 10) / 10;
   _dbgHud.textContent =
-    'FPS ' + _dbgFps + ' v1.0.49' +
+    'FPS ' + _dbgFps + ' v1.0.51' +
     '\n3D调用 ' + (S.calls || 0) + ' 三角 ' + Math.round((S.tris || 0) / 1000) + 'k' +
     '\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
@@ -41237,7 +41248,7 @@ function updateDebugHud() {
     '\n分辨率 ' + Math.round(renderer.getPixelRatio() * innerWidth) + 'x' + Math.round(renderer.getPixelRatio() * innerHeight);
 }
 // 【fix611】入侵战损比 HUD：开战时显示，只在数字变化时改 DOM，避免每帧重建。
-function updateInvWarScore() {
+;await __cfYieldIfDue();function updateInvWarScore() {
   const el = document.getElementById('invWarScore');
   if (!el) return;
   const on = !!invasionActive;
@@ -41249,7 +41260,7 @@ function updateInvWarScore() {
   if (el._invHtml !== html) { el.innerHTML = html; el._invHtml = html; }
 }
 // 赛车任务：上车开跑后，顶部显示比赛剩余时间倒计时；完成/失败/下车即自动消失
-function updateRaceCdHud() {
+;await __cfYieldIfDue();function updateRaceCdHud() {
   const el = document.getElementById('raceCdHud');
   if (!el) return;
   const q = QUESTS.find(v => v.id === 'race');
@@ -41266,8 +41277,12 @@ function updateRaceCdHud() {
 // 所以第一次显示时才现场编译着色器 + 上传 GPU —— 那一帧就会明显卡一下（之后有缓存就不卡了）。
 // three.js 的 renderer.compile() 用 scene.traverse（**包含隐藏对象**）把场景里所有材质
 // 提前编译好。放在主循环启动前，正好落在加载画面里，玩家感觉不到。
-try { if (window.__cfBootStage) window.__cfBootStage(2, renderer); } catch (eBoot2) {}
-try { renderer.compile(scene, camera); } catch (e) { console.warn('[precompile]', e); }
+;await __cfYieldIfDue();try { if (window.__cfBootStage) window.__cfBootStage(2, renderer); } catch (eBoot2) {}
+// 【fix644】v1.0.50：着色器预编译推迟到渲染循环启动后执行。同步 compile 在真机上单次 2~4 秒，
+// 连续阻塞主线程会触发抖音"卡住了，是否帮你重启小游戏"。先让主循环跑起来（帧率不为 0），
+// 再在后台 compile，避开启动期 watchdog。
+;await __cfYieldIfDue();window.__cfDeferCompile = window.__cfDeferCompile || [];
+;await __cfYieldIfDue();window.__cfDeferCompile.push(function () { try { renderer.compile(scene, camera); } catch (e) { console.warn('[precompile]', e); } });
 // ========== 【2026-10-21·fix38】手机 HUD 按钮布局自定义（位置 / 大小） ==========
 // 用户要求："除了人物属性，再弄一个设置，设置里边可以调整手机界面的那些按钮的位置
 // 还有大小，可以根据个人的喜好调整"。
@@ -41286,27 +41301,27 @@ try { renderer.compile(scene, camera); } catch (e) { console.warn('[precompile]'
 // 避免不同模式按钮互相重叠（之前全模式共用一套，开车的"前进/后退/转向条"和步行的"攻击/跳"等
 // 都挤在同一个默认坐标上，切换时就叠一块）。结构：btnLayout = { normal:{...}, weapon:{...},
 // drive:{...}, heli:{...}, tank:{...}, __joy:{x,y} }；每个模式里是和旧版一样的 per-button 比例存档。
-var LAYOUT_KEY = 'cityfree_btn_layout_v1';
-var LAYOUT_MODES = ['normal', 'weapon', 'drive', 'heli', 'tank'];
-var LAYOUT_MODE_LABELS = { normal: '正常(步行)', weapon: '拿武器', drive: '开车', heli: '直升机', tank: '坦克' };
+;await __cfYieldIfDue();var LAYOUT_KEY = 'cityfree_btn_layout_v1';
+;await __cfYieldIfDue();var LAYOUT_MODES = ['normal', 'weapon', 'drive', 'heli', 'tank'];
+;await __cfYieldIfDue();var LAYOUT_MODE_LABELS = { normal: '正常(步行)', weapon: '拿武器', drive: '开车', heli: '直升机', tank: '坦克' };
 // 每个模式**实际会出现的按钮**（只列这些，编辑/应用都只动这些；摇杆单独全局处理）：
 // 来源 = 下方 HUD 显隐逻辑（atk/btn/weaponBtn 等只在对应状态出现）。
-var MODE_BUTTONS = {
+;await __cfYieldIfDue();var MODE_BUTTONS = {
   normal: ['atk', 'btn', 'jump', 'weaponBtn', 'grappleBtn', 'sprintBtn', 'kickBtn', 'minimap'],
   weapon: ['atk', 'btn', 'jump', 'weaponBtn', 'grappleBtn', 'sprintBtn', 'kickBtn', 'scopeBtn', 'salvoBtn', 'minimap'],
   drive:  ['gasBtn', 'reverseBtn', 'steerPad', 'btn', 'minimap'],
   heli:   ['heliUpBtn', 'heliDownBtn', 'atk', 'btn', 'minimap'],
   tank:   ['atk', 'btn', 'minimap']
 };
-var ALL_BTN_IDS = (function () { const s = {}; for (const m of LAYOUT_MODES) for (const id of MODE_BUTTONS[m]) s[id] = 1; return Object.keys(s); })();
-var btnLayout = null;          // { normal:{atk:{x,y,w,h},...}, ..., __joy:{x,y} } —— x/y 是屏幕比例，w/h 像素
-var layoutEditMode = 'normal'; // 设置面板里当前正在编辑/套用的模式
-var lastLayoutMode = null;     // 上一次游戏模式，变了就重排 HUD 按钮位置（清旧内联+套新模式）
-var layoutEditing = false, layoutSel = null, layoutDrag = null, layoutBak = null;
+;await __cfYieldIfDue();var ALL_BTN_IDS = (function () { const s = {}; for (const m of LAYOUT_MODES) for (const id of MODE_BUTTONS[m]) s[id] = 1; return Object.keys(s); })();
+;await __cfYieldIfDue();var btnLayout = null;          // { normal:{atk:{x,y,w,h},...}, ..., __joy:{x,y} } —— x/y 是屏幕比例，w/h 像素
+;await __cfYieldIfDue();var layoutEditMode = 'normal'; // 设置面板里当前正在编辑/套用的模式
+;await __cfYieldIfDue();var lastLayoutMode = null;     // 上一次游戏模式，变了就重排 HUD 按钮位置（清旧内联+套新模式）
+;await __cfYieldIfDue();var layoutEditing = false, layoutSel = null, layoutDrag = null, layoutBak = null;
 // ===== 模式判定 / 存档读写 / 模式切换重排 =====
 // 当前游戏模式：步行空手=normal，步行持枪=weapon，开车(汽车/摩托/自行车)=drive，
 // 直升机=heli，坦克=tank。和下方 HUD 显隐逻辑保持一致（currentWeapon==='fist' 即空手）。
-function getCurMode() {
+;await __cfYieldIfDue();function getCurMode() {
   if (state === 'drive') {
     if (currentCar && currentCar.isTank) return 'tank';
     if (currentCar && currentCar.isHelicopter) return 'heli';
@@ -41315,9 +41330,9 @@ function getCurMode() {
   return (currentWeapon && currentWeapon !== 'fist') ? 'weapon' : 'normal';
 }
 // 某模式里某按钮是否存过自定义位置（存过 → 布局系统接管；没存过 → 交给 CSS/hudStyle 默认）
-function layStored(mode, id) { return !!(btnLayout && btnLayout[mode] && btnLayout[mode][id]); }
+;await __cfYieldIfDue();function layStored(mode, id) { return !!(btnLayout && btnLayout[mode] && btnLayout[mode][id]); }
 // 切换模式：先清掉所有按钮的内联定位，再按新模式套用，避免残留上个模式的位置导致重叠
-function relayoutForMode(mode) {
+;await __cfYieldIfDue();function relayoutForMode(mode) {
   mode = mode || getCurMode();
   for (const id of ALL_BTN_IDS) {
     const el = document.getElementById(id); if (!el) continue;
@@ -41327,13 +41342,13 @@ function relayoutForMode(mode) {
   applyBtnLayout(mode);
 }
 // 摇杆单独全局处理（所有模式共用一个停靠位），并存到 __joy
-function applyJoyLayout() {
+;await __cfYieldIfDue();function applyJoyLayout() {
   if (!btnLayout || !btnLayout.__joy) return;   // 没存过 → joyHomePos 用默认，不动
   // joyHomePos 已读 btnLayout.__joy，这里只需在「非编辑」时让停靠位立即生效
   if (!layoutEditing && typeof resetJoyHome === 'function') resetJoyHome();
 }
 // 可调按钮清单 + 默认几何（数值与原 CSS 逐条对齐，仅作文档与「恢复默认」的对照）
-var BTN_LAYOUT_DEF = {
+;await __cfYieldIfDue();var BTN_LAYOUT_DEF = {
   atk:         { right: 36,  bottom: 40,  w: 96,  h: 96 },
   btn:         { right: 120, bottom: 46,  w: 72,  h: 72 },
   jump:        { right: 120, bottom: 196, w: 62,  h: 62 },
@@ -41350,8 +41365,8 @@ var BTN_LAYOUT_DEF = {
   steerPad:    { left: 24,   bottom: 90,  w: 300, h: 64 },
   minimap:     { left: 12,   top: 12,     w: 110, h: 110 }
 };
-const LAYOUT_NAMES = { atk: '攻击', btn: '上车', jump: '跳', weaponBtn: '武器', grappleBtn: '钩爪', kickBtn: '踢飞', sprintBtn: '疾跑', scopeBtn: '瞄准', salvoBtn: '连发', gasBtn: '前进', reverseBtn: '后退', heliUpBtn: '直升升', heliDownBtn: '直升降', steerPad: '转向盘', minimap: '小地图', joy: '摇杆' };
-function loadBtnLayout() {
+;await __cfYieldIfDue();const LAYOUT_NAMES = { atk: '攻击', btn: '上车', jump: '跳', weaponBtn: '武器', grappleBtn: '钩爪', kickBtn: '踢飞', sprintBtn: '疾跑', scopeBtn: '瞄准', salvoBtn: '连发', gasBtn: '前进', reverseBtn: '后退', heliUpBtn: '直升升', heliDownBtn: '直升降', steerPad: '转向盘', minimap: '小地图', joy: '摇杆' };
+;await __cfYieldIfDue();function loadBtnLayout() {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'); } catch (e) { raw = null; }
   if (!raw || typeof raw !== 'object') { btnLayout = null; return; }
@@ -41367,7 +41382,7 @@ function loadBtnLayout() {
   }
   btnLayout = null;
 }
-function applyBtnLayout(mode) {
+;await __cfYieldIfDue();function applyBtnLayout(mode) {
   mode = mode || getCurMode();
   const set = MODE_BUTTONS[mode] || MODE_BUTTONS.normal;
   // 只套用"存过"的按钮（本模式优先，回退到 normal）；没存过的不碰，交给 CSS/hudStyle 默认。
@@ -41385,7 +41400,7 @@ function applyBtnLayout(mode) {
     el.style.fontSize = Math.max(10, Math.round(L.h * 0.2)) + 'px';
   }
 }
-function saveBtnLayout(silent) {
+;await __cfYieldIfDue();function saveBtnLayout(silent) {
   const mode = layoutEditMode || getCurMode();
   if (!btnLayout || typeof btnLayout !== 'object') btnLayout = {};
   if (!btnLayout[mode] || typeof btnLayout[mode] !== 'object') btnLayout[mode] = {};
@@ -41404,7 +41419,7 @@ function saveBtnLayout(silent) {
   try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(btnLayout)); } catch (e) {}
   if (!silent) floatText('布局已保存 (' + (LAYOUT_MODE_LABELS[mode] || mode) + ')', '#8ef58e');
 }
-function resetBtnLayout() {
+;await __cfYieldIfDue();function resetBtnLayout() {
   try { localStorage.removeItem(LAYOUT_KEY); } catch (e) {}
   btnLayout = null;
   for (const id of ALL_BTN_IDS) {
@@ -41416,7 +41431,7 @@ function resetBtnLayout() {
   if (layoutEditing) selectLayoutBtn(null);
   floatText('已恢复默认布局', '#8ef58e');
 }
-function selectLayoutBtn(id) {
+;await __cfYieldIfDue();function selectLayoutBtn(id) {
   if (layoutSel) { const o = document.getElementById(layoutSel); if (o) o.classList.remove('lay-sel'); }
   layoutSel = id || null;
   const nameEl = document.getElementById('layoutName');
@@ -41425,7 +41440,7 @@ function selectLayoutBtn(id) {
     if (nameEl) nameEl.textContent = '已选中：' + (LAYOUT_NAMES[layoutSel] || layoutSel) + '（－/＋ 调大小）';
   } else if (nameEl) nameEl.textContent = '拖动按钮移动位置';
 }
-function enterLayoutEdit() {
+;await __cfYieldIfDue();function enterLayoutEdit() {
   if (layoutEditing) return;
   // 关掉会盖住 HUD 按钮的全屏面板（地图 z95 / 属性 z96 / 设置 z96，按钮才 z20~25）
   document.getElementById('mapPanel').style.display = 'none';
@@ -41456,7 +41471,7 @@ function enterLayoutEdit() {
   if (tag) tag.textContent = '当前模式：' + (LAYOUT_MODE_LABELS[layoutEditMode] || layoutEditMode);
   selectLayoutBtn(null);
 }
-function exitLayoutEdit() {
+;await __cfYieldIfDue();function exitLayoutEdit() {
   if (!layoutEditing) return;
   layoutEditing = false;
   document.body.classList.remove('layout-editing');
@@ -41469,7 +41484,7 @@ function exitLayoutEdit() {
   // 退出后让游戏自己的可见性逻辑立刻接管（编辑期间世界是暂停的，update 没跑）
   try { updateJoyUi(); } catch (e) {}
 }
-function moveLayoutBtn(cx, cy) {
+;await __cfYieldIfDue();function moveLayoutBtn(cx, cy) {
   const el = document.getElementById(layoutDrag.id); if (!el) return;
   const r = el.getBoundingClientRect();
   if (layoutDrag.centered) {
@@ -41484,7 +41499,7 @@ function moveLayoutBtn(cx, cy) {
     el.style.right = 'auto'; el.style.bottom = 'auto';
   }
 }
-function resizeLayoutBtn(delta) {
+;await __cfYieldIfDue();function resizeLayoutBtn(delta) {
   if (!layoutSel) { floatText('先点一个按钮', '#ffd76a'); return; }
   const el = document.getElementById(layoutSel); if (!el) return;
   const r = el.getBoundingClientRect();
@@ -41501,7 +41516,7 @@ function resizeLayoutBtn(delta) {
   el.style.fontSize = Math.max(10, Math.round(h * 0.2)) + 'px';
   saveBtnLayout(true);
 }
-(function initLayoutEditInput() {
+;await __cfYieldIfDue();(function initLayoutEditInput() {
   const onDown = (x, y, e) => {
     if (!layoutEditing) return;
     const el = (e.target && e.target.closest) ? e.target.closest('[data-lay]') : null;
@@ -41534,13 +41549,13 @@ function resizeLayoutBtn(delta) {
 })();
 // ---- 设置面板 / 工具条 接线 ----
 // 【fix516】第一人称 / 第三人称切换按钮
-function syncViewModeButtons() {
+;await __cfYieldIfDue();function syncViewModeButtons() {
   const _f = document.getElementById('viewFirstBtn'), _t = document.getElementById('viewThirdBtn');
   if (_f) _f.classList.toggle('active', !!PROGRESS.firstPerson);
   if (_t) _t.classList.toggle('active', !PROGRESS.firstPerson);
 }
 // silent=true：只切视角、不写顶部提示（入侵结算/清理时用，避免覆盖结算文案）。
-function setViewMode(first, silent) {
+;await __cfYieldIfDue();function setViewMode(first, silent) {
   const want = !!first;
   if (!!PROGRESS.firstPerson === want) return;
   PROGRESS.firstPerson = want;
@@ -41553,70 +41568,70 @@ function setViewMode(first, silent) {
   try { saveGame(); } catch (e) {}
   if (!silent) { try { setHint(want ? '第一人称：镜头已放到人物眼睛前方' : '第三人称：背后跟随视角'); } catch (e) {} }
 }
-{
+;await __cfYieldIfDue();{
   const _f = document.getElementById('viewFirstBtn'), _t = document.getElementById('viewThirdBtn');
   if (_f) _f.addEventListener('click', () => setViewMode(true));
   if (_t) _t.addEventListener('click', () => setViewMode(false));
 }
-syncViewModeButtons();
+;await __cfYieldIfDue();syncViewModeButtons();
 // 【fix538】车辆视角拖动开关（默认关，随存档保存）
-function syncVehLookBtn() {
+;await __cfYieldIfDue();function syncVehLookBtn() {
   const b = document.getElementById('setVehLookBtn');
   if (b) b.textContent = '🚗 车辆视角拖动：' + (PROGRESS.vehicleFreeLook ? '开' : '关');
 }
-function setVehLook(on) {
+;await __cfYieldIfDue();function setVehLook(on) {
   PROGRESS.vehicleFreeLook = !!on;
   if (!PROGRESS.vehicleFreeLook) { vehCamYaw = 0; vehCamPitch = 0; }
   syncVehLookBtn();
   try { saveGame(); } catch (e) {}
   try { setHint(PROGRESS.vehicleFreeLook ? '车辆视角：右键/滑动屏幕可自由转视角' : '车辆视角：已固定跟随车头'); } catch (e) {}
 }
-{
+;await __cfYieldIfDue();{
   const _vb = document.getElementById('setVehLookBtn');
   if (_vb) _vb.addEventListener('click', () => setVehLook(!PROGRESS.vehicleFreeLook));
 }
-syncVehLookBtn();
+;await __cfYieldIfDue();syncVehLookBtn();
 // 【fix539】摩托车跳跃开关（默认关，随存档保存）
-function syncMotoJumpBtn() {
+;await __cfYieldIfDue();function syncMotoJumpBtn() {
   const b = document.getElementById('setMotoJumpBtn');
   if (b) b.textContent = '🏍 摩托车跳跃：' + (PROGRESS.motoJump ? '开' : '关');
 }
-function setMotoJump(on) {
+;await __cfYieldIfDue();function setMotoJump(on) {
   PROGRESS.motoJump = !!on;
   syncMotoJumpBtn();
   try { saveGame(); } catch (e) {}
   try { setHint(PROGRESS.motoJump ? '摩托车：按空格/跳跃键可以起跳' : '摩托车：跳跃已关闭'); } catch (e) {}
 }
-{
+;await __cfYieldIfDue();{
   const _mb = document.getElementById('setMotoJumpBtn');
   if (_mb) _mb.addEventListener('click', () => setMotoJump(!PROGRESS.motoJump));
 }
-syncMotoJumpBtn();
+;await __cfYieldIfDue();syncMotoJumpBtn();
 // 【fix622】性能数据浮层开关（默认关，随存档保存；?debug=1 仍可强制显示）
-function syncPerfBtn() {
+;await __cfYieldIfDue();function syncPerfBtn() {
   const b = document.getElementById('setPerfBtn');
   if (b) b.textContent = '📊 显示性能数据：' + (PROGRESS.showPerf ? '开' : '关');
 }
-function setPerf(on) {
+;await __cfYieldIfDue();function setPerf(on) {
   PROGRESS.showPerf = !!on;
   syncPerfBtn();
   try { saveGame(); } catch (e) {}
   try { setHint(PROGRESS.showPerf ? '性能数据：已打开（屏幕左上角）' : '性能数据：已关闭'); } catch (e) {}
 }
-{
+;await __cfYieldIfDue();{
   const _pb = document.getElementById('setPerfBtn');
   if (_pb) _pb.addEventListener('click', () => setPerf(!PROGRESS.showPerf));
 }
-syncPerfBtn();
+;await __cfYieldIfDue();syncPerfBtn();
 // 【fix623】视角/准星灵敏度滑块：拖动中只更新数值，松手后才写存档，避免高频 localStorage
-function syncLookSensRow() {
+;await __cfYieldIfDue();function syncLookSensRow() {
   const el = document.getElementById('setLookSens');
   const lab = document.getElementById('setLookSensVal');
   const v = lookSensMul();
   if (el && Number(el.value) !== v) el.value = String(v);
   if (lab) lab.textContent = v.toFixed(1) + '×';
 }
-function setLookSens(v, save) {
+;await __cfYieldIfDue();function setLookSens(v, save) {
   const n = Number(v);
   PROGRESS.lookSens = (isFinite(n) && n > 0) ? Math.max(0.4, Math.min(2, n)) : 1;
   syncLookSensRow();
@@ -41625,14 +41640,14 @@ function setLookSens(v, save) {
     try { setHint('视角/准星灵敏度：' + lookSensMul().toFixed(1) + '×'); } catch (e) {}
   }
 }
-{
+;await __cfYieldIfDue();{
   const _ls = document.getElementById('setLookSens');
   if (_ls) {
     _ls.addEventListener('input', () => setLookSens(_ls.value, false));
     _ls.addEventListener('change', () => setLookSens(_ls.value, true));
   }
 }
-syncLookSensRow();
+;await __cfYieldIfDue();syncLookSensRow();
 // ==================== 【fix567】画质档位 ====================
 // 用户反馈："手机上画质比较低，枪战很卡，有时候直接崩溃自动退出"。
 // 三个抱怨其实是一件事的两面：分辨率越高越清楚，但也越吃 GPU 填充率。
@@ -41644,20 +41659,20 @@ syncLookSensRow();
 //   自动：按帧率升降，下限 1.0（不会再糊成一片）
 // 【fix570】用户："没有那么卡，但是手机的画质还是比电脑的低"。根因是三处叠加：
 // 自动上限 1.25、升档要 50fps 且封顶 1.5、低档直接 0.8。fix569 已腾出 GPU 余量，这里统一上调。
-function gfxPreset(level) {
+;await __cfYieldIfDue();function gfxPreset(level) {
   if (level === 'low') return { pr: 1.0, eco: 3 };    // 【fix570】低档保留全部减负，但分辨率不再糊
   if (level === 'mid') return { pr: 1.45, eco: 0 };
   if (level === 'high') return { pr: Math.min(devicePixelRatio || 1, 2), eco: 0 };
   return null;   // auto
 }
-function syncGfxRow() {
+;await __cfYieldIfDue();function syncGfxRow() {
   const row = document.getElementById('gfxRow');
   if (!row) return;
   const cur = PROGRESS.gfx || 'auto';
   const tabs = row.querySelectorAll('.mode-tab');
   for (let i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-gfx') === cur);
 }
-function applyGfx(level, silent) {
+;await __cfYieldIfDue();function applyGfx(level, silent) {
   if (!/^(auto|low|mid|high)$/.test(level)) level = 'auto';
   PROGRESS.gfx = level;
   const p = gfxPreset(level);
@@ -41683,7 +41698,7 @@ function applyGfx(level, silent) {
     } catch (e) {}
   }
 }
-{
+;await __cfYieldIfDue();{
   const row = document.getElementById('gfxRow');
   if (row) {
     const tabs = row.querySelectorAll('.mode-tab');
@@ -41692,19 +41707,19 @@ function applyGfx(level, silent) {
     }
   }
 }
-syncGfxRow();
+;await __cfYieldIfDue();syncGfxRow();
 // 打开设置时：把模式标签同步到当前游戏模式（没在编辑时），高亮对应 tab
-function syncLayoutModeTabs() {
+;await __cfYieldIfDue();function syncLayoutModeTabs() {
   if (!layoutEditing) layoutEditMode = getCurMode();
   document.querySelectorAll('#layoutModeRow .mode-tab').forEach(x => x.classList.toggle('active', x.getAttribute('data-m') === layoutEditMode));
 }
-document.getElementById('settingsBtn').addEventListener('click', () => { document.getElementById('setPanel').style.display = 'block'; syncLayoutModeTabs(); syncViewModeButtons(); try { syncVehLookBtn(); } catch (e) {} try { syncMotoJumpBtn(); } catch (e) {} try { syncPerfBtn(); } catch (e) {} try { syncLookSensRow(); } catch (e) {} try { syncGfxRow(); } catch (e) {} });
+;await __cfYieldIfDue();document.getElementById('settingsBtn').addEventListener('click', () => { document.getElementById('setPanel').style.display = 'block'; syncLayoutModeTabs(); syncViewModeButtons(); try { syncVehLookBtn(); } catch (e) {} try { syncMotoJumpBtn(); } catch (e) {} try { syncPerfBtn(); } catch (e) {} try { syncLookSensRow(); } catch (e) {} try { syncGfxRow(); } catch (e) {} });
 // 【fix180】设置面板里的开发者入口
-const _setDevBtn = document.getElementById('setDevBtn');
-if (_setDevBtn) _setDevBtn.addEventListener('click', () => { try { openDevPanel(true); } catch (e) {} });
-document.getElementById('setClose').addEventListener('click', () => { document.getElementById('setPanel').style.display = 'none'; });
+;await __cfYieldIfDue();const _setDevBtn = document.getElementById('setDevBtn');
+;await __cfYieldIfDue();if (_setDevBtn) _setDevBtn.addEventListener('click', () => { try { openDevPanel(true); } catch (e) {} });
+;await __cfYieldIfDue();document.getElementById('setClose').addEventListener('click', () => { document.getElementById('setPanel').style.display = 'none'; });
 // 模式切换 tab：选中模式即更新高亮；正在编辑时切换 = 重进编辑（保留各自已存布局）
-document.querySelectorAll('#layoutModeRow .mode-tab').forEach(t => {
+;await __cfYieldIfDue();document.querySelectorAll('#layoutModeRow .mode-tab').forEach(t => {
   t.addEventListener('click', () => {
     layoutEditMode = t.getAttribute('data-m');
     document.querySelectorAll('#layoutModeRow .mode-tab').forEach(x => x.classList.toggle('active', x === t));
@@ -41713,14 +41728,14 @@ document.querySelectorAll('#layoutModeRow .mode-tab').forEach(t => {
     if (layoutEditing) { exitLayoutEdit(); enterLayoutEdit(); }
   });
 });
-document.getElementById('layoutEditBtn').addEventListener('click', enterLayoutEdit);
-document.getElementById('layoutResetBtn').addEventListener('click', resetBtnLayout);
-document.getElementById('layMinus').addEventListener('click', () => resizeLayoutBtn(-8));
-document.getElementById('layPlus').addEventListener('click', () => resizeLayoutBtn(8));
-document.getElementById('layReset').addEventListener('click', resetBtnLayout);
-document.getElementById('layDone').addEventListener('click', () => { saveBtnLayout(true); exitLayoutEdit(); });
+;await __cfYieldIfDue();document.getElementById('layoutEditBtn').addEventListener('click', enterLayoutEdit);
+;await __cfYieldIfDue();document.getElementById('layoutResetBtn').addEventListener('click', resetBtnLayout);
+;await __cfYieldIfDue();document.getElementById('layMinus').addEventListener('click', () => resizeLayoutBtn(-8));
+;await __cfYieldIfDue();document.getElementById('layPlus').addEventListener('click', () => resizeLayoutBtn(8));
+;await __cfYieldIfDue();document.getElementById('layReset').addEventListener('click', resetBtnLayout);
+;await __cfYieldIfDue();document.getElementById('layDone').addEventListener('click', () => { saveBtnLayout(true); exitLayoutEdit(); });
 // 启动：读档并应用（比例 → 像素）
-loadBtnLayout(); applyBtnLayout(); applyJoyLayout();
+;await __cfYieldIfDue();loadBtnLayout(); ;await __cfYieldIfDue();applyBtnLayout(); ;await __cfYieldIfDue();applyJoyLayout();
 // 【2026-10-21·fix38 用户反馈"第一次上车开车卡几下，之后就不卡了"】
 // 和钩爪（fix36）同属"懒编译"家族，但触发点全在**首次驾驶**这条路上，boot 时场景里没有：
 // ① 尾烟：updateCarExhaust 在第一次踩油门时才 new 出"无贴图 + 透明"的 MeshBasicMaterial，
@@ -41732,24 +41747,30 @@ loadBtnLayout(); applyBtnLayout(); applyJoyLayout();
 // ③ 车载音乐：musicEl 原来第一次上车才 new Audio() + 设 src，移动端首次 play() 要现建
 //    媒体管线（下载/解码/混音图），主线程卡一下。加载阶段就建好并 load() 预解码
 //    （只加载不播放，不需要用户手势；首次上车 playNextMusic 直接复用它）。
-try { if (window.__cfBootStage) window.__cfBootStage(3, renderer); } catch (eBoot3) {}
-try {
-  const _pwTrash = [];
-  for (const heavy of [false, true]) {
-    const pw = new THREE.Mesh(smokeGeometry(heavy),
-      new THREE.MeshBasicMaterial({ color: heavy ? 0x3a3a3a : 0x5a5a5a, transparent: true, opacity: heavy ? 0.33 : 0.42 }));
-    pw.visible = true; scene.add(pw); _pwTrash.push(pw);
-  }
+;await __cfYieldIfDue();try { if (window.__cfBootStage) window.__cfBootStage(3, renderer); } catch (eBoot3) {}
+// 【fix644】headSpot 必须在主循环启动前建好（updateDayNight 每帧会用），保留同步；
+// 烟材质预热 + compile 推迟到主循环后，避免阻塞启动。
+;await __cfYieldIfDue();try {
   if (!headSpot) {
     headSpot = new THREE.SpotLight(0xfff2d8, 0, 46, 0.62, 0.55, 1.4);
     headSpot.castShadow = false;          // 投影是夜里最大的一笔开销，不开
     scene.add(headSpot);
     scene.add(headSpot.target);
   }
-  renderer.compile(scene, camera);
-  for (const pw of _pwTrash) scene.remove(pw);
-} catch (e) { console.warn('[prewarm-drive]', e); }
-try {
+} catch (e) { console.warn('[prewarm-headspot]', e); }
+;await __cfYieldIfDue();window.__cfDeferCompile.push(function () {
+  try {
+    const _pwTrash = [];
+    for (const heavy of [false, true]) {
+      const pw = new THREE.Mesh(smokeGeometry(heavy),
+        new THREE.MeshBasicMaterial({ color: heavy ? 0x3a3a3a : 0x5a5a5a, transparent: true, opacity: heavy ? 0.33 : 0.42 }));
+      pw.visible = true; scene.add(pw); _pwTrash.push(pw);
+    }
+    renderer.compile(scene, camera);
+    for (const pw of _pwTrash) scene.remove(pw);
+  } catch (e) { console.warn('[prewarm-drive]', e); }
+});
+;await __cfYieldIfDue();try {
   if (!musicEl) {
     musicEl = new Audio();
     musicEl.volume = 0.35;
@@ -41768,7 +41789,7 @@ try {
        两层几乎共面，青砖被盖住 / 闪没了，看上去还是一块灰地。
        这里在 2.963 米（顶面 2.988）重新铺一条 14 米宽的青石板路，从大门(-104)
        铺到亲民堂前(-444)，正中再压一条 3.4 米宽的御路石（顶面 3.000），不再受旧面影响。 */
-    (function yamenStoneRoad() {
+    ;await __cfYieldIfDue();(function yamenStoneRoad() {
       try {
         function stoneTex(light, dark) {
           const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
@@ -41840,7 +41861,7 @@ try {
       } catch (eR) { window.__yamenRoadErr = String(eR); }
     })();
 // 【fix469】中镇山山顶（祠堂青砖广场）夜景灯光：夜里四角灯柱 + 祠堂门前暖光，城市里能看到山顶是亮的。
-(function () {
+;await __cfYieldIfDue();(function () {
   try {
     var SX = 694, SZ = 0;
     var base = (typeof personGroundY === 'function') ? personGroundY(SX, SZ) : 150;
@@ -41886,38 +41907,49 @@ try {
     window.__zzLights = { base: base, lights: 3, lamps: heads.length };
   } catch (e) { try { console.error('[zzLights]', e); } catch (e2) {} }
 })();
-try{setTimeout(function(){try{var _a=[];scene.traverse(function(o){if(o.isMesh)_a.push(o);});var _n=0;for(var _i=0;_i<_a.length;_i++){var _m=_a[_i];if(!_m.visible)continue;var _b=new THREE.Box3().setFromObject(_m);var _w=_b.max.x-_b.min.x,_d=_b.max.z-_b.min.z,_h=_b.max.y-_b.min.y,_cx=(_b.min.x+_b.max.x)/2,_cz=(_b.min.z+_b.max.z)/2;if(((_w>90&&_h<0.8&&_b.min.y>0.5&&_b.max.y<3.2)||((_w>10&&_w<90&&_d>12&&_d<90&&_h<1.6&&_b.min.y>-1&&_b.max.y<2.6)||(_w>20&&_d>8&&_h<3.0&&_b.min.y>0.6&&_b.max.y<3.2)||(_w>100&&_d<12&&_h<2.6&&_b.min.y>2.4&&_b.max.y<6.6)))&&_cz>-200&&_cz<-55&&Math.abs(_cx-2025)<175){_m.visible=false;_n++;}}window.__SLAB_N=_n;var _pn=0;for(var _j=0;_j<_a.length;_j++){var _r=_a[_j];try{var _g=_r.geometry&&_r.geometry.parameters?(_r.geometry.parameters.width)||0:0;var _dp=_r.geometry&&_r.geometry.parameters?(_r.geometry.parameters.depth)||0:0;if(_dp>300&&_g>=3&&_g<=16){var _mm=_r.material;if(Array.isArray(_mm)){for(var _k=0;_k<_mm.length;_k++){_mm[_k].polygonOffset=true;_mm[_k].polygonOffsetFactor=-10;_mm[_k].polygonOffsetUnits=-10;}}else if(_mm){_mm.polygonOffset=true;_mm.polygonOffsetFactor=-10;_mm.polygonOffsetUnits=-10;}_r.renderOrder=2;_pn++;}}catch(eX){}}var _g2=0;for(var _q=0;_q<_a.length;_q++){var _s=_a[_q];try{if(!_s.visible)continue;var _bb=new THREE.Box3().setFromObject(_s);var _ww=_bb.max.x-_bb.min.x,_dd=_bb.max.z-_bb.min.z,_hh=_bb.max.y-_bb.min.y;if(_ww>=15&&_dd>=8&&_hh<=3.6&&_bb.min.y>=0.25&&_bb.max.y<=3.8&&_bb.min.z>-210&&_bb.max.z>-40&&_bb.min.x<2260&&_bb.max.x>1890){_s.visible=false;_g2++;}}catch(eY){}}window.__SLAB_N=_n+_g2;var _g3=0;for(var _z=0;_z<_a.length;_z++){var _t2=_a[_z];try{if(!_t2.visible)continue;var _b3=new THREE.Box3().setFromObject(_t2);var _w3=_b3.max.x-_b3.min.x,_d3=_b3.max.z-_b3.min.z,_h3=_b3.max.y-_b3.min.y;var _cx3=(_b3.min.x+_b3.max.x)/2,_cz3=(_b3.min.z+_b3.max.z)/2;if(_h3<1.6&&_b3.min.y>0.35&&_b3.max.y<2.6&&_w3>10&&_d3>5&&_cx3>1850&&_cx3<2300&&_cz3>-460&&_cz3<-40){_t2.visible=false;_g3++;}}catch(eZ3){}}window.__SLAB_N=_n+_g2+_g3;window.__PO_N=_pn;window.__SLAB3=_g3;}catch(eQ){}},300);}catch(eR){}
-try { if (window.__cfBootStage) window.__cfBootStage(4, renderer); } catch (eBoot4) {}
-renderer.setAnimationLoop(frameLoop);
+;await __cfYieldIfDue();try{setTimeout(function(){try{var _a=[];scene.traverse(function(o){if(o.isMesh)_a.push(o);});var _n=0;for(var _i=0;_i<_a.length;_i++){var _m=_a[_i];if(!_m.visible)continue;var _b=new THREE.Box3().setFromObject(_m);var _w=_b.max.x-_b.min.x,_d=_b.max.z-_b.min.z,_h=_b.max.y-_b.min.y,_cx=(_b.min.x+_b.max.x)/2,_cz=(_b.min.z+_b.max.z)/2;if(((_w>90&&_h<0.8&&_b.min.y>0.5&&_b.max.y<3.2)||((_w>10&&_w<90&&_d>12&&_d<90&&_h<1.6&&_b.min.y>-1&&_b.max.y<2.6)||(_w>20&&_d>8&&_h<3.0&&_b.min.y>0.6&&_b.max.y<3.2)||(_w>100&&_d<12&&_h<2.6&&_b.min.y>2.4&&_b.max.y<6.6)))&&_cz>-200&&_cz<-55&&Math.abs(_cx-2025)<175){_m.visible=false;_n++;}}window.__SLAB_N=_n;var _pn=0;for(var _j=0;_j<_a.length;_j++){var _r=_a[_j];try{var _g=_r.geometry&&_r.geometry.parameters?(_r.geometry.parameters.width)||0:0;var _dp=_r.geometry&&_r.geometry.parameters?(_r.geometry.parameters.depth)||0:0;if(_dp>300&&_g>=3&&_g<=16){var _mm=_r.material;if(Array.isArray(_mm)){for(var _k=0;_k<_mm.length;_k++){_mm[_k].polygonOffset=true;_mm[_k].polygonOffsetFactor=-10;_mm[_k].polygonOffsetUnits=-10;}}else if(_mm){_mm.polygonOffset=true;_mm.polygonOffsetFactor=-10;_mm.polygonOffsetUnits=-10;}_r.renderOrder=2;_pn++;}}catch(eX){}}var _g2=0;for(var _q=0;_q<_a.length;_q++){var _s=_a[_q];try{if(!_s.visible)continue;var _bb=new THREE.Box3().setFromObject(_s);var _ww=_bb.max.x-_bb.min.x,_dd=_bb.max.z-_bb.min.z,_hh=_bb.max.y-_bb.min.y;if(_ww>=15&&_dd>=8&&_hh<=3.6&&_bb.min.y>=0.25&&_bb.max.y<=3.8&&_bb.min.z>-210&&_bb.max.z>-40&&_bb.min.x<2260&&_bb.max.x>1890){_s.visible=false;_g2++;}}catch(eY){}}window.__SLAB_N=_n+_g2;var _g3=0;for(var _z=0;_z<_a.length;_z++){var _t2=_a[_z];try{if(!_t2.visible)continue;var _b3=new THREE.Box3().setFromObject(_t2);var _w3=_b3.max.x-_b3.min.x,_d3=_b3.max.z-_b3.min.z,_h3=_b3.max.y-_b3.min.y;var _cx3=(_b3.min.x+_b3.max.x)/2,_cz3=(_b3.min.z+_b3.max.z)/2;if(_h3<1.6&&_b3.min.y>0.35&&_b3.max.y<2.6&&_w3>10&&_d3>5&&_cx3>1850&&_cx3<2300&&_cz3>-460&&_cz3<-40){_t2.visible=false;_g3++;}}catch(eZ3){}}window.__SLAB_N=_n+_g2+_g3;window.__PO_N=_pn;window.__SLAB3=_g3;}catch(eQ){}},300);}catch(eR){}
+;await __cfYieldIfDue();try { if (window.__cfBootStage) window.__cfBootStage(4, renderer); } catch (eBoot4) {}
+;await __cfYieldIfDue();renderer.setAnimationLoop(frameLoop);
+// 【fix645】主循环已启动：异步建城期间启动封面持续绘制保活，现在通知它撤掉。
+;await __cfYieldIfDue();try { if (window.__cfBootFinish) window.__cfBootFinish(); } catch (eBootFin) {}
+// 【fix644】主循环已启动（帧率不为 0），再在后台跑推迟的着色器预编译，避开启动期 watchdog。
+;await __cfYieldIfDue();try {
+  var __cfDcList = window.__cfDeferCompile;
+  if (__cfDcList && __cfDcList.length) {
+    setTimeout(function () {
+      for (var __cfDcI = 0; __cfDcI < __cfDcList.length; __cfDcI++) { try { __cfDcList[__cfDcI](); } catch (__cfDcErr) {} }
+    }, 0);
+  }
+} catch (eDC) {}
 // 页面隐藏（切后台/关标签页）：停音效与音乐；回来时恢复
-function pauseGameAudio() {
+;await __cfYieldIfDue();function pauseGameAudio() {
   gameActive = false;
   if (currentMusic) { try { currentMusic.pause(); } catch (e) {} }
   if (audioCtx) { try { audioCtx.suspend(); } catch (e) {} }
 }
-function resumeGameAudio() {
+;await __cfYieldIfDue();function resumeGameAudio() {
   gameActive = true;
   if (audioCtx) { try { if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {} }
   try { renderer.setAnimationLoop(frameLoop); } catch (e) {}
   if (state === 'drive' && !musicMuted && (!currentMusic || currentMusic.paused)) playNextMusic();
 }
-function shutdownGame() {
+;await __cfYieldIfDue();function shutdownGame() {
   saveGame();
   pauseGameAudio();
   try { renderer.setAnimationLoop(null); } catch (e) {}
   clearInput();
 }
-addEventListener('pagehide', shutdownGame);
-addEventListener('beforeunload', shutdownGame);
-document.addEventListener('visibilitychange', () => { if (document.hidden) shutdownGame(); else resumeGameAudio(); });
+;await __cfYieldIfDue();addEventListener('pagehide', shutdownGame);
+;await __cfYieldIfDue();addEventListener('beforeunload', shutdownGame);
+;await __cfYieldIfDue();document.addEventListener('visibilitychange', () => { if (document.hidden) shutdownGame(); else resumeGameAudio(); });
 // 【2026-10-20·fix28 手机黑屏闪一下】原来的 resize 处理是"来一次就 setSize 一次"：
 //   手机上地址栏收放、键盘弹出、旋转屏幕都会**连续触发几十次** resize，
 //   而 renderer.setSize 会**重新分配整个 framebuffer** —— 于是：
 //     ① 缓冲区被换掉但这一帧还没画 → 浏览器合成一张空画布 = 闪黑屏；
 //     ② 一串 resize = 连续重分配大块显存 = 明显卡顿。
 // 现在三道处理：微小变化直接忽略 → 去抖 150ms 把一串 resize 合并成一次 → setSize 之后立刻补渲染一帧。
-let _resizeTimer = 0, _lastRsW = 0, _lastRsH = 0;
-addEventListener('resize', () => {
+;await __cfYieldIfDue();let _resizeTimer = 0, _lastRsW = 0, _lastRsH = 0;
+;await __cfYieldIfDue();addEventListener('resize', () => {
   const w = innerWidth, h = innerHeight;
   if (Math.abs(w - _lastRsW) < 2 && Math.abs(h - _lastRsH) < 2) return;   // 地址栏抖 1~2px：不理它
   clearTimeout(_resizeTimer);
@@ -41935,17 +41967,17 @@ addEventListener('resize', () => {
     checkRotate();
   }, 150);
 });
-function checkRotate() { document.getElementById('rotate').style.display = (innerWidth < innerHeight) ? 'flex' : 'none'; }
-checkRotate();
-resizeNightVisionCanvas();   // 夜视仪方框层：先把画布尺寸对齐窗口
+;await __cfYieldIfDue();function checkRotate() { document.getElementById('rotate').style.display = (innerWidth < innerHeight) ? 'flex' : 'none'; }
+;await __cfYieldIfDue();checkRotate();
+;await __cfYieldIfDue();resizeNightVisionCanvas();   // 夜视仪方框层：先把画布尺寸对齐窗口
 // 【2026-10-13 用户报"手机版上方还有电脑版按键提示"】
 // 顶部提示行（#hintText）的**初始 HTML 文本**是写给电脑的：WASD / 鼠标左键 / 空格 / E / B。
 // 而 mobileHints() 只在 setHint()/hudText() 更新时才生效 —— 开局没有任何 setHint 调用，
 // 那段电脑键位就一直原样挂在手机屏幕顶上。这里开局按平台刷一次（手机走触屏说法）。
-setHint(isMobile
+;await __cfYieldIfDue();setHint(isMobile
   ? '左侧摇杆移动　·　右侧空白处滑动转视角　·　走到车旁点「上车」　·　点「攻击」键攻击'
   : 'WASD/方向键 移动　·　鼠标左键 攻击（准心跟随鼠标）　·　空格 跳跃　·　E 上车　·　B 商店');
-window.focus();
+;await __cfYieldIfDue();window.focus();
 
 
 /* =====================================================================
@@ -41953,7 +41985,7 @@ window.focus();
    —— 主城（|x|,|z|<=500）与荷芷市（x>=1010 有建筑）之间的航道里，
       用一条连续高度场堆起 7 座山峰的绵延山岭；玩家靠 terrainHeight 直接走上去。
    ===================================================================== */
-(function zhongzhenRange() {
+;await __cfYieldIfDue();(function zhongzhenRange() {
   'use strict';
   if (typeof THREE === 'undefined' || !THREE) return;
 
@@ -43516,7 +43548,7 @@ window.focus();
 // 【fix453】警车泛滥治理：没通缉时，远处的警车自动撤走；叠在一起的车只留一辆。
 // 原因：通缉时按星级补车，降星后只是标 retire，被 dispatch 过的车不参与回收 → 越积越多，
 // 最后在城管局门口排成一长串。
-(function zzCopCleanup() {
+;await __cfYieldIfDue();(function zzCopCleanup() {
   try {
     if (typeof policeCars === 'undefined') return;
     function dist2(a, b, c, d) { var dx = a - c, dz = b - d; return dx * dx + dz * dz; }
@@ -43573,7 +43605,7 @@ window.focus();
 })();
 
 // 【fix432】中镇山三期：山道石灯 + 观景点石桌石凳（全部贴地由 terrainHeight 求高度，不加碰撞）
-(function zzPolish() {
+;await __cfYieldIfDue();(function zzPolish() {
   try {
     var _th = (typeof terrainHeight === "function") ? terrainHeight : null;
     if (!_th) return;
@@ -43624,7 +43656,7 @@ window.focus();
 })();
 
 // 【fix434】中镇山四期：山顶环形石栏 + 香炉砖台 + 瀑布潭边湿石
-(function zzPolish2() {
+;await __cfYieldIfDue();(function zzPolish2() {
   try {
     var _th = (typeof terrainHeight === "function") ? terrainHeight : null;
     if (!_th) return;
@@ -43686,7 +43718,7 @@ window.focus();
 
     // 【fix460】东肩观景台（重写 fix436）：原版把南北两侧的栏杆立柱按纵轴摆，
     // 立柱跑到台面外半空里。这里按"边长"逐根生成，并让 4 根柱脚各自落到地面。
-    (function zzDeck2() {
+    ;await __cfYieldIfDue();(function zzDeck2() {
       try {
         var _th = terrainHeight;
         var DX = 812, DZ = -66, W = 10, D = 8, HW = W / 2, HD = D / 2;
@@ -43749,7 +43781,7 @@ window.focus();
 
     // 【fix460】瀑布水潭（重写 fix437）：原来只是一块悬空的蓝色圆盘。
     // 现在补了石砌池壁（下沉 4 米）+ 池沿石圈，水面才像真的盛在潭里。
-    (function zzPoolAndPilgrims() {
+    ;await __cfYieldIfDue();(function zzPoolAndPilgrims() {
       try {
         var _th = terrainHeight;
         var PX = 846, PZ = 19;
@@ -43807,7 +43839,7 @@ window.focus();
 
 
 // 【fix438】许愿牌：玩家自己写祝福语，挂在中镇祠的碑旁绳子上，刷新后还在（localStorage）
-(function zzWish() {
+;await __cfYieldIfDue();(function zzWish() {
   try {
     var _th = (typeof terrainHeight === "function") ? terrainHeight : null;
     if (!_th || typeof scene === "undefined") return;
@@ -43929,7 +43961,7 @@ window.focus();
 // 这就是"山顶没有青砖"的真正原因。所以这里 frustumCulled = false。
 // 高度：砖面 = 地形(y=150) + 0.10 米，砂浆底 +0.04 米 —— 都离开地形 4 厘米以上，不可能 z-fighting，
 // 也不和祠堂台基（+0.12）、祈福台（+0.14）、石凳（+0.10 底面）共面。
-(function zzPlaza() {
+;await __cfYieldIfDue();(function zzPlaza() {
   try {
     var _th = (typeof terrainHeight === "function") ? terrainHeight : null;
     if (!_th || typeof scene === "undefined") return;
@@ -43993,7 +44025,7 @@ window.focus();
 // 这版放宽：① 半径 16→22（截图玩家在 -231,-181，离中心约 6m，但尖刺可能铺开）② 高度 1.6→4.0
 // ③ 颜色阈值 0.42→0.60（深夜近黑的多边形 RGB 和会略高于 0.42）。仍保留：尺寸 >26 的整体网格
 // 不碰（防误删合批地面/建筑）、只隐藏不删除、近距离限定。清不掉整块合并网格是可接受的（不误伤）。
-(function purgeBlackBlob() {
+;await __cfYieldIfDue();(function purgeBlackBlob() {
   var TX = -237, TZ = -182, R = 22;
   function sweep() {
     try {
@@ -44045,7 +44077,7 @@ window.focus();
 
 // 【fix448】车流治理：① 被玩家拽出马路/放下的车，安静一会儿后自己回到原车道继续开；
 // ② 长时间卡死的车（玩家看不见时）沿车道前跳一段，避免越堵越长。
-(function zzTrafficFix() {
+;await __cfYieldIfDue();(function zzTrafficFix() {
   try {
     if (typeof traffic === 'undefined' || typeof cars === 'undefined') return;
     var tick = 0;
@@ -44126,7 +44158,7 @@ window.focus();
          Z 蓝 = 高度（+ 上 / - 下）
        引擎内部仍是 three.js 的 y-up（world.x / world.z / world.y），
        显示层做了映射：显示 X = world.x，显示 Y = world.z，显示 Z = world.y。 */
-    (function zzCoordFrameZUp() {
+    ;await __cfYieldIfDue();(function zzCoordFrameZUp() {
       try {
         var G = new THREE.Group();
         G.position.set(0, 0, 0);
@@ -44201,3 +44233,5 @@ window.focus();
         window.__zzAxes = { x: 0, y: 0, z: 0, kids: G.children.length, mode: 'z-up' };
       } catch (eAx) { try { console.error('[zzCoordFrameZUp]', eAx); } catch (e9) { } }
     })();
+
+})().catch(function(e){try{console.error("[main-async]",e&&e.message,e);}catch(_){}try{if(window.__cfBootFinish)window.__cfBootFinish();}catch(_){}});

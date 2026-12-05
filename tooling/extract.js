@@ -1,6 +1,7 @@
 // 从《城市自由人》H5 单文件里抽取：主游戏脚本 / HUD CSS / HUD 标记（打包成 JS 字符串模块）
 const fs = require('fs');
 const path = require('path');
+const { applyYieldTransform } = require('./_yield_transform');
 
 const SRC = 'C:\\Users\\lenovo\\OneDrive\\Desktop\\10.13CITYFREE\\城市自由人.html';
 const OUT = 'C:\\Users\\lenovo\\OneDrive\\Desktop\\10.13CITYFREE\\douyin';
@@ -611,7 +612,7 @@ const LOD_FAR_RIG_DISTANCE = isMobile ? 55 : 200;      // 【fix597】超过此�
   // 【fix622】debug=1 时每 3 秒用 gl.finish() 采一次 GPU 真实耗时：
   // 3D 那行只是 CPU 提交耗时，只有 finish 才能看出"到底是不是 GPU 画不完"。
   const _gpuNow = performance.now();
-  if (debugHudEnabled() && _gpuNow - _gpuSampleAt > 3000) {
+  if ((_dbgQueryOn() || PROGRESS.showPerf) && _gpuNow - _gpuSampleAt > 3000) {
     _gpuSampleAt = _gpuNow;
     const _gt0 = performance.now();
     renderer.render(scene, camera);
@@ -670,11 +671,324 @@ function capSceneLights() {
     '\\n3D ' + ms(S.ms3d) + 'ms 逻辑 ' + ms(S.msUpdate) + 'ms' +
     '\\nGPU ' + (S.gpu ? ms(S.gpu) : '?') + 'ms 灯光 ' + (window.__cfLightN || S.lights || 0) + (S.lightsOrig && S.lightsOrig > S.lights ? '(原' + S.lightsOrig + ')' : '') +
     '\\nHUD ' + ms(S.msDraw) + 'ms @PR' + (S.hudPr || '?') + ' 次/s ' + (S.hudRate || 0).toFixed(1) + ' R' + _rPer.toFixed(1) +
-    '\\n画质 ' + (PROGRESS.gfx || 'auto') + ' eco' + (_cpuEco | 0) + ' PR' + renderer.getPixelRatio() +`);
+    '\\n画质 ' + (PROGRESS.gfx || 'auto') + ' eco' + (_cpuEco | 0) + ' PR' + renderer.getPixelRatio() +`)
+  // ===== 【fix623】v1.0.38：运行时车辆零件合并（3D 调用 1317 次里车辆占 566）=====
+  .replace(`  // 【fix622】首帧前把场景灯光裁到上限（见 capSceneLights 注释）
+  if (!_lightsCapped) { _lightsCapped = true; try { capSceneLights(); } catch (eL) {} }`, `  // 【fix622】首帧前把场景灯光裁到上限（见 capSceneLights 注释）
+  if (!_lightsCapped) {
+    _lightsCapped = true;
+    try { capSceneLights(); } catch (eL) {}
+    // 【fix623】车辆零件合并：真机 1317 次 draw call 里 566 次来自车辆（上游新加的
+    // 警用/军用载具没走 makeCar 的顶点色合并），每次调用的固定开销约 36µs → 光车辆就 20ms。
+    try { mergeLateVehicleParts(); } catch (eM) {}
+    _mergeAt = performance.now() + 10000;
+  } else if (_mergeAt && performance.now() > _mergeAt) {
+    // 之后每 4 秒补扫一次：警察增援/新刷车流是运行时创建的，创建时还没合并过
+    _mergeAt = performance.now() + 4000;
+    try { mergeLateVehicleParts(); } catch (eM) {}
+    // 【fix632】战斗中新加的探照灯/警灯会突破 8 盏上限（真机战斗时又从 8 涨到 15）
+    try { capSceneLights(); } catch (eL2) {}
+  }`)
+  // ===== 【fix632】v1.0.44：无人机打不中（null.isHelicopter 崩溃）=====
+  .replace(`!cars.some(v => v.isHelicopter && !v.exploded)`, `!cars.some(v => v && v.isHelicopter && !v.exploded)`)
+  .replace(`if (!cars.some(v => v.isHelicopter && !v.exploded) && window.spawnMilitaryHeli) window.spawnMilitaryHeli();`, `if (!cars.some(v => v && v.isHelicopter && !v.exploded) && window.spawnMilitaryHeli) window.spawnMilitaryHeli();`)
+  .replace(`    if (!c.isHelicopter || c === currentCar || c.exploded) continue;`, `    if (!c || !c.isHelicopter || c === currentCar || c.exploded) continue;`)
+  .replace(`  S.lights = MAX_LIGHTS;
+}`, `  S.lights = MAX_LIGHTS;
+}
+// ===== 【fix623】运行时车辆零件合并（只合并"不会动"的零件）=====
+// 背景：真机 3D 调用 1317 次 / 3D 48ms，其中 车 566 个网格（8 辆车 ≈ 70 个/辆）。
+// 主城 makeCar 出来的车已经用 mergeVehicleByVertexColor 合过了，但这批上游新加的
+// 警用/军用/城管载具是另一条创建路径，零件全散着 —— 每辆车几十次绘制调用。
+// 这里复用同一套合并函数（同样的安全规则：车轮/车门/司机/警灯/带贴图的贴花/keepAnimated 全部保留），
+// 把剩下的不透明零件按"顶点色材质"融成 1~2 个网格。每辆车只处理一次（_vcDone 标记）。
+let _mergeAt = 0;
+function mergeLateVehicleParts() {
+  if (!isMobile) return;
+  const S = window.__cfStats || (window.__cfStats = {});
+  let made = 0, touched = 0;
+  const one = v => {
+    const g = v && v.group;
+    if (!g || !g.isObject3D) return;
+    if (g.userData && g.userData._vcDone) return;
+    g.userData._vcDone = true;
+    const ud = g.userData || {};
+    const keep = [];
+    const push = o => { if (o && o.isObject3D) keep.push(o); };
+    if (ud.wheels) for (const w of ud.wheels) push(w && w.group ? w.group : w);
+    push(ud.doorL); push(ud.doorR); push(ud.driver);
+    push(ud.lightbar); push(ud.lightbarR); push(ud.lightbarB);
+    push(ud.lightbarFlareR); push(ud.lightbarFlareB);
+    push(ud.detail); push(ud.lod);
+    try {
+      g.traverse(o => {
+        if (!o.isMesh) return;
+        if (o.userData && (o.userData.keepAnimated || o.userData.copDecal)) keep.push(o);
+        if (o.material && !Array.isArray(o.material) && o.material.map) keep.push(o);
+      });
+      const n = mergeVehicleByVertexColor(g, keep);
+      if (n > 0) { made += n; touched++; }
+    } catch (e) {}
+  };
+  for (const list of [cars, traffic, policeCars]) {
+    if (!list) continue;
+    for (let i = 0; i < list.length; i++) one(list[i]);
+  }
+  S.vcMerged = (S.vcMerged || 0) + made;
+  S.vcCars = (S.vcCars || 0) + touched;
+}`)
+  .replace(`    'FPS ' + _dbgFps + ' v1.0.37' +`, `    'FPS ' + _dbgFps + ' v1.0.44' +`)
+  .replace(`    '\\n绘制 静' + nStatic + ' 人' + nPeople + ' 车' + nCar + ' 其他' + nOther +`, `    '\\n绘制 静' + nStatic + ' 人' + nPeople + ' 车' + nCar + ' 其他' + nOther + ' 合' + (S.vcMerged || 0) +`)
+  // ===== 【fix624】恢复「debug=1」启动参数入口（上游改成只认设置开关，测试二维码进不去面板）=====
+  .replace(`function updateDebugHud() {
+  if (!PROGRESS.showPerf && !/[?&]debug(=|&|\$)/.test(location.search)) { if (_dbgHud) _dbgHud.style.display = 'none'; return; }`, `// 【fix624】上游把「debug=1」的启动参数入口删了，只剩设置开关；测试仍需用 API 参数开面板，
+// 这里补一个缓存判断（小游戏没有地址栏，只能问启动参数），不重复调原生层。
+let _dbgQOn = null;
+function _dbgQueryOn() {
+  if (_dbgQOn !== null) return _dbgQOn;
+  _dbgQOn = false;
+  try {
+    const q = (typeof tt !== 'undefined' && tt.getLaunchOptionsSync && tt.getLaunchOptionsSync().query) || {};
+    if (q && (q.debug === '1' || q.debug === 1 || q.debug === true)) _dbgQOn = true;
+  } catch (e) {}
+  return _dbgQOn;
+}
+function updateDebugHud() {
+  if (!PROGRESS.showPerf && !_dbgQueryOn() && !/[?&]debug(=|&|\$)/.test(location.search || '')) { if (_dbgHud && _dbgShown) { _dbgHud.style.display = 'none'; _dbgShown = false; } return; }`)
+  // ===== 【fix627】补齐 1.0.38 漏掉的灯光上限 + 车辆合并定义（上游改锚点导致整段没插进去 → 黑屏）=====
+  .replace(`// ===== 调试 HUD（URL 加 ?debug=1，或设置里打开「显示性能数据」才显示：FPS/渲染调用/三角形/可见人数）=====`, `// ===== 【fix627】场景灯光上限 + 车辆零件合并（1.0.38 因上游改了下方注释锚点，这段被整段漏掉，
+// 导致 frameLoop 里引用未声明的 _lightsCapped → 首帧 ReferenceError → 黑屏。这里补齐并稳定锚点）=====
+// 灯光：three.js 的 Lambert 片元着色器会给场景里每一盏 PointLight/SpotLight 各跑一轮光照计算，
+// 强度是 0 也照样跑；项目里路灯/商铺/庙宇装饰灯是两位数，每个像素几十轮光照 → GPU 填充率被吃干。
+// 首帧前永久裁到 8 盏（手机端，强度降序、同强度保留先创建的），只执行一次，避免着色器反复重编译。
+let _lightsCapped = false, _gpuSampleAt = 0;
+function capSceneLights() {
+  if (!isMobile) return;
+  const MAX_LIGHTS = 8;
+  const pts = [];
+  scene.traverse(o => { if (o.isPointLight || o.isSpotLight) pts.push(o); });
+  const S = window.__cfStats || (window.__cfStats = {});
+  S.lightsOrig = pts.length;
+  S.lights = pts.length;
+  if (pts.length <= MAX_LIGHTS) return;
+  pts.sort((a, b) => (b.intensity || 0) - (a.intensity || 0));
+  for (const L of pts.slice(MAX_LIGHTS)) {
+    try { if (L.parent) L.parent.remove(L); if (L.dispose) L.dispose(); } catch (eL) {}
+  }
+  S.lights = MAX_LIGHTS;
+}
+// 车辆合并：真机 1317 次 draw call 里 566 次来自车辆（8 辆 ≈ 70 网格/辆，上游新加的警用/军用载具
+// 没走 makeCar 的顶点色合并），每次调用约 36µs → 光车辆就 20ms。复用同一套合并函数，
+// 车轮/车门/司机/警灯/带贴图的贴花/keepAnimated 全部保留，其余不透明零件融成 1~2 个网格。
+let _mergeAt = 0;
+function mergeLateVehicleParts() {
+  if (!isMobile) return;
+  const S = window.__cfStats || (window.__cfStats = {});
+  let made = 0, touched = 0;
+  const one = v => {
+    const g = v && v.group;
+    if (!g || !g.isObject3D) return;
+    if (g.userData && g.userData._vcDone) return;
+    g.userData._vcDone = true;
+    const ud = g.userData || {};
+    const keep = [];
+    const push = o => { if (o && o.isObject3D) keep.push(o); };
+    if (ud.wheels) for (const w of ud.wheels) push(w && w.group ? w.group : w);
+    push(ud.doorL); push(ud.doorR); push(ud.driver);
+    push(ud.lightbar); push(ud.lightbarR); push(ud.lightbarB);
+    push(ud.lightbarFlareR); push(ud.lightbarFlareB);
+    push(ud.detail); push(ud.lod);
+    try {
+      g.traverse(o => {
+        if (!o.isMesh) return;
+        if (o.userData && (o.userData.keepAnimated || o.userData.copDecal)) keep.push(o);
+        if (o.material && !Array.isArray(o.material) && o.material.map) keep.push(o);
+      });
+      const n = mergeVehicleByVertexColor(g, keep);
+      if (n > 0) { made += n; touched++; }
+    } catch (e) {}
+  };
+  for (const list of [cars, traffic, policeCars]) {
+    if (!list) continue;
+    for (let i = 0; i < list.length; i++) one(list[i]);
+  }
+  S.vcMerged = (S.vcMerged || 0) + made;
+  S.vcCars = (S.vcCars || 0) + touched;
+}
+// ===== 调试 HUD（URL 加 ?debug=1，或设置里打开「显示性能数据」才显示：FPS/渲染调用/三角形/可见人数）=====`)
+  // ===== 【fix630】v1.0.42：战斗杂物距离剔除 + 调试行新增杂物数量 =====
+  .replace(`    try { updatePropCull(px, pz); } catch (eP) {}`, `    try { updatePropCull(px, pz); } catch (eP) {}
+    // 【fix630】战斗杂物（残骸/尸体/掉落/烟尘/爆炸粒子/曳光弹）也要距离剔除：
+    // 它们不在合批名单里（会动/会消失），每个都是一次独立绘制；开战后数量暴涨，
+    // 真机战斗时 3D 调用从 279 冲到 1200 主要就是这批东西 + 增援警车。
+    // 这些物件在手机上本来就只有几个像素，远处隐藏肉眼无感。
+    try {
+      const cullFar = (list, maxD) => {
+        if (!list) return;
+        const m2 = maxD * maxD;
+        for (let i = 0; i < list.length; i++) {
+          const it = list[i];
+          if (!it) continue;
+          if (it.keepVisible || it.questAlwaysVisible) continue;
+          const g = it.group || it.mesh || (it.isObject3D ? it : null);
+          if (!g || !g.isObject3D) continue;
+          const dx = g.position.x - px, dz = g.position.z - pz;
+          const vis = dx * dx + dz * dz <= m2;
+          if (g.visible !== vis) g.visible = vis;
+        }
+      };
+      cullFar(drops, 26);
+      cullFar(smokes, 45);
+      cullFar(wrecks, 60);
+      cullFar(ragdolls, 35);
+      cullFar(effects, 40);
+    } catch (eC) {}`)
+  .replace(`    '\\n车流 ' + (traffic ? traffic.length : 0) + ' 城管车 ' + (policeCars ? policeCars.length : 0) +`, `    '\\n车流 ' + (traffic ? traffic.length : 0) + ' 城管车 ' + (policeCars ? policeCars.length : 0) +
+    '\\n杂物 骸' + wrecks.length + ' 尸' + ragdolls.length + ' 掉' + drops.length + ' 效' + effects.length + ' 弹' + tracers.length +`)
+  // ===== 【fix643】v1.0.49：pre-main 启动页在同步建城的稳定阶段主动刷新 =====
+  .replace(`// ========== 地形 / 城市 ==========`, `// 【fix643】启动页：同步建城期间在稳定阶段主动刷新，避免只有第一帧海报后长时间静止。
+try { if (window.__cfBootStage) window.__cfBootStage(1, renderer); } catch (eBoot1) {}
+// ========== 地形 / 城市 ==========`)
+  .replace(`try { renderer.compile(scene, camera); } catch (e) { console.warn('[precompile]', e); }`, `try { if (window.__cfBootStage) window.__cfBootStage(2, renderer); } catch (eBoot2) {}
+try { renderer.compile(scene, camera); } catch (e) { console.warn('[precompile]', e); }`)
+  .replace(`try {
+  const _pwTrash = [];`, `try { if (window.__cfBootStage) window.__cfBootStage(3, renderer); } catch (eBoot3) {}
+try {
+  const _pwTrash = [];`)
+  .replace(`renderer.setAnimationLoop(frameLoop);
+// 页面隐藏（切后台/关标签页）：停音效与音乐；回来时恢复`, `try { if (window.__cfBootStage) window.__cfBootStage(4, renderer); } catch (eBoot4) {}
+renderer.setAnimationLoop(frameLoop);
+// 页面隐藏（切后台/关标签页）：停音效与音乐；回来时恢复`)
+  // ===== 【fix644】v1.0.50：启动期着色器预编译推迟到渲染循环后，避免阻塞触发"卡住了" =====
+  // 真机上两次 renderer.compile 同步执行要 4~8 秒，主线程占满、帧率归零，超过抖音 watchdog
+  // 阈值就弹"卡住了，是否帮你重启小游戏"。改成主循环先启动（帧率不为 0），再后台 compile。
+  .replace(`try { if (window.__cfBootStage) window.__cfBootStage(2, renderer); } catch (eBoot2) {}
+try { renderer.compile(scene, camera); } catch (e) { console.warn('[precompile]', e); }`, `try { if (window.__cfBootStage) window.__cfBootStage(2, renderer); } catch (eBoot2) {}
+// 【fix644】v1.0.50：着色器预编译推迟到渲染循环启动后执行。同步 compile 在真机上单次 2~4 秒，
+// 连续阻塞主线程会触发抖音"卡住了，是否帮你重启小游戏"。先让主循环跑起来（帧率不为 0），
+// 再在后台 compile，避开启动期 watchdog。
+window.__cfDeferCompile = window.__cfDeferCompile || [];
+window.__cfDeferCompile.push(function () { try { renderer.compile(scene, camera); } catch (e) { console.warn('[precompile]', e); } });`)
+  .replace(`try { if (window.__cfBootStage) window.__cfBootStage(3, renderer); } catch (eBoot3) {}
+try {
+  const _pwTrash = [];
+  for (const heavy of [false, true]) {
+    const pw = new THREE.Mesh(smokeGeometry(heavy),
+      new THREE.MeshBasicMaterial({ color: heavy ? 0x3a3a3a : 0x5a5a5a, transparent: true, opacity: heavy ? 0.33 : 0.42 }));
+    pw.visible = true; scene.add(pw); _pwTrash.push(pw);
+  }
+  if (!headSpot) {
+    headSpot = new THREE.SpotLight(0xfff2d8, 0, 46, 0.62, 0.55, 1.4);
+    headSpot.castShadow = false;          // 投影是夜里最大的一笔开销，不开
+    scene.add(headSpot);
+    scene.add(headSpot.target);
+  }
+  renderer.compile(scene, camera);
+  for (const pw of _pwTrash) scene.remove(pw);
+} catch (e) { console.warn('[prewarm-drive]', e); }`, `try { if (window.__cfBootStage) window.__cfBootStage(3, renderer); } catch (eBoot3) {}
+// 【fix644】headSpot 必须在主循环启动前建好（updateDayNight 每帧会用），保留同步；
+// 烟材质预热 + compile 推迟到主循环后，避免阻塞启动。
+try {
+  if (!headSpot) {
+    headSpot = new THREE.SpotLight(0xfff2d8, 0, 46, 0.62, 0.55, 1.4);
+    headSpot.castShadow = false;          // 投影是夜里最大的一笔开销，不开
+    scene.add(headSpot);
+    scene.add(headSpot.target);
+  }
+} catch (e) { console.warn('[prewarm-headspot]', e); }
+window.__cfDeferCompile.push(function () {
+  try {
+    const _pwTrash = [];
+    for (const heavy of [false, true]) {
+      const pw = new THREE.Mesh(smokeGeometry(heavy),
+        new THREE.MeshBasicMaterial({ color: heavy ? 0x3a3a3a : 0x5a5a5a, transparent: true, opacity: heavy ? 0.33 : 0.42 }));
+      pw.visible = true; scene.add(pw); _pwTrash.push(pw);
+    }
+    renderer.compile(scene, camera);
+    for (const pw of _pwTrash) scene.remove(pw);
+  } catch (e) { console.warn('[prewarm-drive]', e); }
+});`)
+  .replace(`try { if (window.__cfBootStage) window.__cfBootStage(4, renderer); } catch (eBoot4) {}
+renderer.setAnimationLoop(frameLoop);`, `try { if (window.__cfBootStage) window.__cfBootStage(4, renderer); } catch (eBoot4) {}
+renderer.setAnimationLoop(frameLoop);
+// 【fix644】主循环已启动（帧率不为 0），再在后台跑推迟的着色器预编译，避开启动期 watchdog。
+try {
+  var __cfDcList = window.__cfDeferCompile;
+  if (__cfDcList && __cfDcList.length) {
+    setTimeout(function () {
+      for (var __cfDcI = 0; __cfDcI < __cfDcList.length; __cfDcI++) { try { __cfDcList[__cfDcI](); } catch (__cfDcErr) {} }
+    }, 0);
+  }
+} catch (eDC) {}`)
+  // ===== 【fix633】v1.0.45：战斗帧率压测——万花筒曳光弹透明叠加把 GPU 填充率压到个位数 =====
+  // 真机 v1.0.44 最卡帧：GPU 47.8ms / FPS 9，其中 透 215 里约 120 个是曳光弹网格（每条=头+晕+长束+珠），
+  // 万花筒一轮 13 条、~11 发/秒把 TRACER_CAP 顶满。以下只减"视觉绘制"，命中/伤害/DPS 全部保留。
+  .replace(`const TRACER_CAP = isMobile ? 24 : 100;           // 【fix581】轨迹变长后略提上限，仍远低于粒子上限`, `const TRACER_CAP = isMobile ? 16 : 100;           // 【fix633】手机 24→16：每条曳光弹=头+晕+束+珠 多次透明绘制，24 条叠画把 GPU 填充率压到个位数`)
+  .replace(`    const len = Math.hypot(dx, dy, dz);
+    if (len > 0.02) {
+      tr.beam.visible = true;
+      tr.beam.scale.y = len;
+      tr.beam.position.set((tr.sx + ex) / 2, (tr.sy + ey) / 2, (tr.sz + ez) / 2);
+      tr.beam.quaternion.setFromUnitVectors(_tFrom, _tTo.set(dx / len, dy / len, dz / len));
+    } else {
+      tr.beam.visible = false;
+    }`, `    const len = Math.hypot(dx, dy, dz);
+    if (len > 0.02) {
+      tr.beam.visible = true;
+      // 【fix633】手机端长弹道只画枪口前 56m：180m 全束是透明长圆柱，十几条叠画是填充率杀手；
+      // 远端在屏上只有几个像素，截短肉眼无感，方向与落点仍由弹头（走完全程）读出。
+      let visLen = len;
+      if (isMobile && len > 56) visLen = 56;
+      const ux = dx / len, uy = dy / len, uz = dz / len;   // 方向归一化（始终用全长）
+      tr.beam.scale.y = visLen;
+      // 束锚在枪口、指向目标：截短时从枪口往目标方向量 visLen/2
+      tr.beam.position.set(tr.sx + ux * visLen * 0.5, tr.sy + uy * visLen * 0.5, tr.sz + uz * visLen * 0.5);
+      tr.beam.quaternion.setFromUnitVectors(_tFrom, _tTo.set(ux, uy, uz));
+    } else {
+      tr.beam.visible = false;
+    }`)
+  .replace(`  const _fpMagic = !!(typeof PROGRESS !== 'undefined' && PROGRESS.firstPerson && state === 'walk');
+  for (const sp of volley) {
+    const a = baseA + sp.s + (Math.random() - 0.5) * (sp.k === 'shotgun' ? 0.030 : 0.022);`, `  const _fpMagic = !!(typeof PROGRESS !== 'undefined' && PROGRESS.firstPerson && state === 'walk');
+  // 【fix633】手机端视觉降载：13 条弹道的命中/伤害全部保留（DPS / 手感不变），但曳光弹只画一半
+  // （火箭弹必画，给爆炸反馈）。万花筒满屏光柱本就看不清每条，少画一半透明绘制直降，GPU 回暖。
+  let _mvIdx = 0;
+  for (const sp of volley) {
+    const _drawTracer = !isMobile || sp.rkt || (_mvIdx % 2 === 0);
+    const a = baseA + sp.s + (Math.random() - 0.5) * (sp.k === 'shotgun' ? 0.030 : 0.022);`)
+  .replace(`    spawnTracer(px + dx * 0.6, _visY0, pz + dz * 0.6, tx, _visTy, tz, sp.k === 'shotgun' ? 'pistol' : sp.k, sp.rkt ? 0.5 : 0.34);`, `    if (_drawTracer) spawnTracer(px + dx * 0.6, _visY0, pz + dz * 0.6, tx, _visTy, tz, sp.k === 'shotgun' ? 'pistol' : sp.k, sp.rkt ? 0.5 : 0.34);`)
+  .replace(`        inv588MagicBlast(tx, tz, R, dmg, sp.rkt, ty);
+      } catch (e) {}
+    });
+  }
+}`, `        inv588MagicBlast(tx, tz, R, dmg, sp.rkt, ty);
+      } catch (e) {}
+    });
+    _mvIdx++;
+  }
+}`)
+  .replace(`  const cap = isMobile ? 12 : 30;   // 【fix418】齐发四发需要十几个火球，原来 5 个上限把前面的顶掉了`, `  const cap = isMobile ? ((typeof invasionActive !== 'undefined' && invasionActive) ? 8 : 12) : 30;   // 【fix633】战斗中再降：加色半透明大球叠画是填充率大户`)
+  .replace(`  const cap = isMobile ? 8 : 18;   // 【fix418】冲击波上限同步放大`, `  const cap = isMobile ? ((typeof invasionActive !== 'undefined' && invasionActive) ? 5 : 8) : 18;   // 【fix633】战斗中再降：大面积加色贴地圆环填充率很贵`)
+  // ===== 【fix640】v1.0.47：战损比手机端适配 + 消除被错误撑高的灰色背景框 =====
+  .replace(`  const html = '⚔ 战损比' +
+    '<span class="ws-sep">异族击杀我方</span><span class="ws-foe">' + INV_WAR_SCORE.foe + '</span>' +
+    '<span class="ws-sep">:</span><span class="ws-def">' + INV_WAR_SCORE.def + '</span><span class="ws-sep">我方击杀异族</span>';`, `  // 【fix640】HUD shim 会把行内 span 高度竖向累加，导致面板变成大灰框；
+  // 手机端改为纯文本单行，宽度/高度都按完整文字测量，保留全部信息。
+  el.textContent = '⚔ 异族杀我 ' + INV_WAR_SCORE.foe + ' : 我杀异族 ' + INV_WAR_SCORE.def;`)
+  .replace(`    'FPS ' + _dbgFps + ' v1.0.44' +`, `    'FPS ' + _dbgFps + ' v1.0.49' +`)
+  .replace(`    'FPS ' + _dbgFps + ' v1.0.49' +`, `    'FPS ' + _dbgFps + ' v1.0.50' +`)
+  // 【fix645】v1.0.51：主循环启动后通知启动封面撤掉（main.js 已异步化，封面要持续绘制到循环启动）
+  .replace(`    'FPS ' + _dbgFps + ' v1.0.50' +`, `    'FPS ' + _dbgFps + ' v1.0.51' +`)
+  .replace(`renderer.setAnimationLoop(frameLoop);`, `renderer.setAnimationLoop(frameLoop);\n// 【fix645】主循环已启动：异步建城期间启动封面持续绘制保活，现在通知它撤掉。\ntry { if (window.__cfBootFinish) window.__cfBootFinish(); } catch (eBootFin) {}`)
+  ;;
+// 【fix645】v1.0.51：把同步建城分帧异步化（真实时间门控 800ms 让步），避免主线程超 8s 触发抖音卡死弹窗。
+mainCode = applyYieldTransform(mainCode);
 
 const cssStart = lines.findIndex(l => l.trim() === '<style>');
 const cssEnd = lines.findIndex((l, i) => i > cssStart && l.trim() === '</style>');
-const css = lines.slice(cssStart + 1, cssEnd).join('\n');
+const css = lines.slice(cssStart + 1, cssEnd).join('\n')
+  // 【fix639】战损比手机端：字号 13→12、收窄内边距、限宽防溢出（#ffe9e5 是该条独有的文字色，保证只改这一处）
+  .replace('border-radius: 8px; padding: 6px 14px; color: #ffe9e5; font-size: 13px; font-weight: bold;', 'border-radius: 8px; padding: 5px 12px; color: #ffe9e5; font-size: 12px; font-weight: bold; max-width: 96vw; box-sizing: border-box;');
 
 const bodyStart = lines.findIndex(l => l.includes('<div id="hud">'));
 let firstScriptAfterBody = bodyStart;

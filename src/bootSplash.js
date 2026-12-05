@@ -237,7 +237,7 @@
     function maybeRun() {
       if (!readyToRun || !startCallback || mainStarted || finishing || finished) return;
       mainStarted = true;
-      stopAsync();
+      // 【fix645】不再 stopAsync：rAF 动画循环要贯穿整个异步建城期，构建期靠它保活。
       if (image) { image.onload = null; image.onerror = null; }
       prepareForThree();
       var cb = startCallback;
@@ -257,14 +257,17 @@
 
     function animate() {
       rafId = 0;
-      if (mainStarted || finishing || finished) return;
+      // 【fix645】mainStarted 后不再停画：main.js 已改异步分帧，构建期每次 yield 都会让出主线程，
+      // 这里持续绘制既给用户看进度，更关键的是让"帧回调 + 渲染指令"持续触发，避开抖音 8s 卡死判定。
+      if (finishing || finished) return;
       drawWithoutBlocking();
-      if (armed) {
-        armedFrames++;
-        if (armedFrames >= 2) {
-          readyToRun = true;
-          maybeRun();
-          return;
+      if (!mainStarted) {
+        if (armed) {
+          armedFrames++;
+          if (armedFrames >= 2) {
+            readyToRun = true;
+            maybeRun();
+          }
         }
       }
       rafId = raf(animate);
@@ -307,7 +310,8 @@
     function stage(index, renderer) {
       if (!mainStarted || finishing || finished) return;
       stageIndex = Math.max(0, Math.min(TIPS.length - 1, index | 0));
-      try { draw(renderer); } catch (e) { try { console.error('[boot] splash stage', e && e.message); } catch (e2) {} }
+      // 【fix644】同步建城期间主线程被占满，这里 draw 既上不了屏，全屏 getImageData/texImage2D
+      // 还会徒增 100~300ms 阻塞、把启动推过 watchdog 阈值。只更新提示序号，画面刷新交给主循环。
     }
 
     function finish() {

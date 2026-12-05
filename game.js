@@ -192,16 +192,17 @@ function runMain() {
   mark(8, 'require main');
   try {
     require('./src/main.js');
-    mark(9, 'main ok');
+    // 【fix645】main.js 已改为异步分帧执行：require 返回只代表脚本开始运行，不代表建城完成。
+    // 封面释放改由 main.js 主循环启动后调用 window.__cfBootFinish() 触发，不能在此提前撤掉。
+    mark(9, 'main required');
   } catch (e) {
     mark(9, 'main fail ' + (e && e.message));
     console.error('[boot] 游戏主逻辑失败', e && e.message, e && e.stack);
+    if (bootSplash) { try { bootSplash.finish(); } catch (eFin) {} }
   }
 
   G.__cfDiag.glMain = !!(mainCanvas.getContext && mainCanvas.getContext('webgl'));
   mark(11, 'main webgl ' + G.__cfDiag.glMain);
-  // 主循环已启动；封面模块再等两帧释放资源，由正常 3D + HUD 接替画面。
-  if (bootSplash) bootSplash.finish();
 }
 // 海报或回退背景真正上屏后再跑同步主逻辑；封面自身失败也不能阻断游戏。
 if (bootSplash) bootSplash.ready(runMain);
